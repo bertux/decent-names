@@ -100,7 +100,7 @@ Set a contenthash on the name and the gateway serves it, with no per-name DNS an
 
 ```
 https://alice.gwei.limo      ->  the website of alice.gwei
-https://alice.gwei.domains   ->  same site, longer domain
+https://alice.ethic.domains   ->  same site, longer domain
 ```
 
 - **IPFS, IPNS and Swarm** contenthashes all work. With **IPNS** the owner updates the site with no new transaction.
@@ -114,7 +114,7 @@ Any name or subname can publish posts, whose text travels in EIP-4844 blobs (spe
 
 - A top-level name with no website shows them at `https://alice.gwei.limo/`.
 - Every name, including subnames and names with a website, has them at `https://posts.gwei.limo/alice.gwei/`, with an Atom feed at `/feed.xml` under the same path. Recent posts on all names are at `https://posts.gwei.limo/`.
-- The index is readable by anyone: `GET https://gwei.domains/api/posts/recent` and `GET https://gwei.domains/api/names/<tokenId as 0x + 64 hex>/posts`.
+- The index is readable by anyone: `GET https://ethic.domains/api/posts/recent` and `GET https://ethic.domains/api/names/<tokenId as 0x + 64 hex>/posts`.
 
 ## Give an agent an identity
 
@@ -193,5 +193,5 @@ setPrimaryName(uint256 tokenId)                               // reverse record 
 
 - **`@donnoh/gns-utils`** (npm): resolve, reverse-resolve, tokenIds, zero runtime dependencies.
 - **`@1001-digital/ethereum-names`** (npm): one resolver for GNS, ENS and WNS.
-- **App and registration:** https://gwei.domains
+- **App and registration:** https://ethic.domains
 - **Source:** https://github.com/lucadonnoh/gwei-names

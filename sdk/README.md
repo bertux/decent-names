@@ -1,6 +1,6 @@
 # gns-utils
 
-Utilities for the [Gwei Name Service](https://gwei.domains) (GNS). Resolve `.gwei` names to Ethereum addresses, reverse resolve addresses to names, and more.
+Utilities for the [Gwei Name Service](https://ethic.domains) (GNS). Resolve `.gwei` names to Ethereum addresses, reverse resolve addresses to names, and more.
 
 Zero runtime dependencies. Works in Node.js, browsers, and edge runtimes.
 
@@ -95,7 +95,7 @@ const clear = await gns.encodeClearContentContract('mysite.gwei')
 handling) and throws a readable error for a `web3://` URL that can't be stored — an unsupported
 chain, a malformed address, or a non-empty path, since the record holds only a chain and an address.
 
-A non-empty `contenthash` takes precedence at the gwei.domains gateway, so a name that already has
+A non-empty `contenthash` takes precedence at the ethic.domains gateway, so a name that already has
 one must clear it before its contract-hosted site is served.
 
 [6821]: https://eips.ethereum.org/EIPS/eip-6821

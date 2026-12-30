@@ -5,15 +5,15 @@ and the dapp from that commit and checks that the live sites serve it.
 
 | Part | Where it runs | How it ships | How to see what's live |
 |---|---|---|---|
-| Gateway (`gateway/`) | Cloudflare Worker `gwei-gateway` on `*.gwei.domains`, `*.gwei.limo`, `gwei.domains/api/*` | `deploy.yml` after CI on main | `https://gwei.domains/api/version` |
-| Dapp (`dapp/`, `Dockerfile`) | Railway service `gwei-dapp` (nginx, `dapp/nginx.conf.template`), `gwei.domains` | `deploy.yml` after CI on main | `https://gwei.domains/version.txt` |
+| Gateway (`gateway/`) | Cloudflare Worker `gwei-gateway` on `*.ethic.domains`, `*.gwei.limo`, `ethic.domains/api/*` | `deploy.yml` after CI on main | `https://ethic.domains/api/version` |
+| Dapp (`dapp/`, `Dockerfile`) | Railway service `gwei-dapp` (nginx, `dapp/nginx.conf.template`), `ethic.domains` | `deploy.yml` after CI on main | `https://ethic.domains/version.txt` |
 | Publisher (`posts/poster/`) | Docker on eth-node | `posts/poster/deploy.sh`, by hand | `gwei_poster.py status` on eth-node |
 | Mirror (`mirror/`) on our node | Docker on eth-node, against its Kubo | `mirror/deploy-eth-node.sh`, by hand | `docker logs gwei-mirror` on eth-node |
 | Mirror image | `ghcr.io/lucadonnoh/gwei-mirror` | the `mirror` job in `ci.yml`, on main | GHCR |
 | Contracts (`src/`) | Ethereum | `forge script`, by hand; immutable | Etherscan, Sourcify |
 | SDK, snap, mirror | npm | `pnpm pub`, `npm publish` (`mirror/`: `npm ci && npm publish`, which bundles it first), by hand | npm |
 
-The dapp's network stats come from the gateway (`gwei.domains/api/stats`, `gateway/stats-store.js`),
+The dapp's network stats come from the gateway (`ethic.domains/api/stats`, `gateway/stats-store.js`),
 which indexes NameNFT's events next to the post index; after a gateway deploy that resets the index,
 the stats section stays hidden until it has caught up (a few minutes).
 

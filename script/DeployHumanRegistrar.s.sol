@@ -37,8 +37,8 @@ contract DeployHumanRegistrar is Script {
 
     function run() external returns (HumanRegistrar hr, uint256 humanId) {
         humanId = INameOps(NAME_NFT).computeId("zkpassport.gwei");
-        // Domain the proof binds to. "gwei.domains" for prod; set HR_DOMAIN=localhost for local testing.
-        string memory hrDomain = vm.envOr("HR_DOMAIN", string("gwei.domains"));
+        // Domain the proof binds to. "ethic.domains" for prod; set HR_DOMAIN=localhost for local testing.
+        string memory hrDomain = vm.envOr("HR_DOMAIN", string("ethic.domains"));
         // allowDevMode MUST be false on mainnet. Set HR_ALLOW_DEVMODE=true only for a Sepolia mock test.
         bool allowDevMode = vm.envOr("HR_ALLOW_DEVMODE", false);
         // HR_DEPLOY_ONLY=true deploys the contract and skips configure + setApprovalForAll — for when the

@@ -1,12 +1,12 @@
 # gwei-mirror
 
-Keep a copy of every .gwei post on your IPFS node, so the posts stay online even if gwei.domains
+Keep a copy of every .gwei post on your IPFS node, so the posts stay online even if ethic.domains
 doesn't.
 
 Every post on a .gwei name is recorded on Ethereum by its hash, and IPFS can address data by that
 same hash. So your copy is checked against Ethereum and identical to everyone else's: anyone, or any
 website, that knows a post from the chain can fetch it from your node. You don't have to trust
-gwei.domains, and nobody has to coordinate.
+ethic.domains, and nobody has to coordinate.
 
 ## Run it
 
@@ -41,7 +41,7 @@ your router if you're at home. Without that your node still keeps a copy, it jus
 ```
 --ipfs <url>     your IPFS node's API (default: $IPFS_API or http://127.0.0.1:5001)
 --rpc <url>      an Ethereum RPC to read posts from, e.g. your own node; repeat for more
---source <url>   a gwei.domains-style API to fetch posts from; repeat for more
+--source <url>   a ethic.domains-style API to fetch posts from; repeat for more
 --state <file>   where to keep progress (default: ~/.gwei-mirror/state.json)
 --every <min>    minutes between checks (default: 10)
 --once           check once and exit
@@ -57,7 +57,7 @@ For each post the GnsPosts contract
 ([`0x7384…7981`](https://etherscan.io/address/0x73849f6f2785BA7fd2f41b5B4573B75554417981)) knows
 about:
 
-1. The post's bytes, from gwei.domains, IPFS or any `--source`, must hash (keccak-256) to the post
+1. The post's bytes, from ethic.domains, IPFS or any `--source`, must hash (keccak-256) to the post
    hash on Ethereum. Anything else is thrown away.
 2. A blob that was published on Ethereum must carry the post. The post's own blob is rebuilt from the
    post and checked against the blob's versioned hash with KZG; a blob holding several posts is

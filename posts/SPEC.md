@@ -5,7 +5,7 @@ travels in EIP-4844 blobs, and a small ownerless contract records who vouched fo
 of GNS, nothing here has an owner or an operator: anyone can publish, anyone can index, and every
 publisher's posts count the same.
 
-gwei.domains runs one publisher and one index, described at the end. Neither is special.
+ethic.domains runs one publisher and one index, described at the end. Neither is special.
 
 ## Contract
 
@@ -171,14 +171,14 @@ contract and no publisher are involved: the transaction is the reply, and its se
 **Sending.** A post page has a reply box, but a post page lives on its name's own host, where the
 owner's website takes over whenever they set one, or on the posts host every name shares (below), so a
 wallet is never connected there. The box's
-Reply opens `https://gwei.domains/#reply/<hash>/<name>/<text>` in a small window. Any site can open
+Reply opens `https://ethic.domains/#reply/<hash>/<name>/<text>` in a small window. Any site can open
 that link with any text, so the window only fills the text in, uses the name only to pick which of the
 post's authorizations to credit (it must be one), checks the post takes replies, and sends only when
 Send is pressed there and the wallet confirms. Once the transaction is in a block, the window posts
 `{ "type": "gwei-reply", "hash", "tx", "text" }` to the page that opened it, addressed only to that
-name's origins on gwei.limo and gwei.domains and to the posts host's (whose pages run no script but
+name's origins on gwei.limo and ethic.domains and to the posts host's (whose pages run no script but
 the post page's own, so only the post's page hears it), and closes; the post page shows the reply at once, as
-text, if the message came from that window on `https://gwei.domains` and is for its post. That
+text, if the message came from that window on `https://ethic.domains` and is for its post. That
 addressing only narrows who learns which browser sent a reply: anyone can authorize any post hash on
 their own name, open the window with that name (it then credits them), and hear back.
 
@@ -204,9 +204,9 @@ replies.
   by `publish`. If it doesn't within a day, call `refund`. Anyone else can also deliver the blob (the
   bytes and the authorization are public); the escrow only ever pays the publisher you named.
 
-## gwei.domains
+## ethic.domains
 
-**API.** The gateway serves its index at `https://gwei.domains/api`, readable from any origin:
+**API.** The gateway serves its index at `https://ethic.domains/api`, readable from any origin:
 
 | Request | Answer |
 |---|---|
@@ -245,7 +245,7 @@ everything that isn't a page (cards, avatars, covers, feeds). Like
 [posts.wei.domains](https://github.com/src-company/wei-names/blob/main/posts/SPEC.md), which it
 follows.
 
-**Publisher.** The gwei.domains publisher (`posts/poster/`) delivers blobs authors paid it for. It
+**Publisher.** The ethic.domains publisher (`posts/poster/`) delivers blobs authors paid it for. It
 rebuilds each blob from the post's bytes (`GET /api/posts/<hash>/raw`) and checks its versioned hash
 is the one the author named; when several posts claim the same blob it tries each, so a wrong claim
 can't block the right one. It counts as paid only the deposits for a blob that can't be refunded for

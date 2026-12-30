@@ -24,13 +24,13 @@ The result is a neutral public good: fixed rules nobody can change, and money no
 
 `NameNFT` takes no constructor args; `SubdomainRegistrar`'s constructor takes the deployed `NameNFT` address.
 
-**Dapp:** [`gwei.domains`](https://gwei.domains) — source at `dapp/gweiNS.html` (a single self-contained, network-aware HTML file).
+**Dapp:** [`ethic.domains`](https://ethic.domains) — source at `dapp/gweiNS.html` (a single self-contained, network-aware HTML file).
 
 **JS SDK:** [`gns-utils`](sdk/) — resolve `.gwei` names, reverse-resolve, compute IDs and fees. `createGnsClient()` defaults to the mainnet deployment.
 
 **MetaMask Snap:** [`@donnoh/gwei-name-service-snap`](https://www.npmjs.com/package/@donnoh/gwei-name-service-snap) — forward and reverse `.gwei` resolution in MetaMask. It reads GNS through MetaMask's Ethereum provider.
 
-**Gateway:** `name.gwei.limo` (or the longer `name.gwei.domains`) resolves a name to its IPFS, IPNS, or Swarm content.
+**Gateway:** `name.ethic.domains` resolves a name to its IPFS, IPNS, or Swarm content.
 
 **Posts:** blog posts on `.gwei` names, carried by EIP-4844 blobs ([posts/SPEC.md](posts/SPEC.md)). To keep a copy of every post on your IPFS node, run [`gwei-mirror`](mirror/).
 
@@ -329,7 +329,7 @@ Standard key-value text records via `setText` / `text`. Common keys: `avatar`, `
 
 ### Contenthash
 
-`setContenthash` / `contenthash` for IPFS/Swarm/etc. content addressing. Used by the gateway (`gwei.domains`) to serve websites. A name can instead point at a contract-hosted site through the `contentcontract` text record — see [Contract-hosted websites](#contract-hosted-websites-web3).
+`setContenthash` / `contenthash` for IPFS/Swarm/etc. content addressing. Used by the gateway (`ethic.domains`) to serve websites. A name can instead point at a contract-hosted site through the `contentcontract` text record — see [Contract-hosted websites](#contract-hosted-websites-web3).
 
 ---
 
@@ -669,11 +669,11 @@ Two notes on how this differs from the spec and from other gateways:
 
 ---
 
-## Gateway (gwei.domains)
+## Gateway (ethic.domains)
 
-The gateway is a Cloudflare Worker (or equivalent) on the `gwei.limo` and `gwei.domains` wildcard domains that:
+The gateway is a Cloudflare Worker (or equivalent) on the `ethic.domains` wildcard domains that:
 
-1. Extracts name from subdomain (`name.gwei.limo` or `name.gwei.domains`)
+1. Extracts name from subdomain (`name.ethic.domains`)
 2. Queries contract for contenthash, falling back to the `contentcontract` text record
 3. Decodes the IPFS, IPNS, or Swarm reference and fetches it from the matching public gateway, or
    calls the contract directly for a `contentcontract` record
@@ -694,9 +694,9 @@ is dropped, and the standard security headers are applied on top. Chunked respon
 (`web3-next-chunk`) are refused with a 501 rather than served truncated. `resolveMode` is cached for
 24h, resolutions for 5 minutes, and content per URL, so a warm page costs no RPC calls at all.
 
-**Root domain** (`gwei.domains`) resolves to `gns.gwei` (the official dapp).
+**Root domain** (`ethic.domains`) resolves to `gns.gwei` (the official dapp).
 
-> `gwei.domains` is the project's own gateway domain (the analogue of wei-names' `wei.domains`); it's the one piece of off-chain infrastructure GNS relies on. Until it's registered and the worker is deployed, name websites remain viewable through any public IPFS gateway (e.g. `https://ipfs.io/ipfs/<cid>`).
+> `ethic.domains` is the project's own gateway domain (the analogue of gwei-names' `gwei.domains`); it's the one piece of off-chain infrastructure GNS relies on. Until it's registered and the worker is deployed, name websites remain viewable through any public IPFS gateway (e.g. `https://ipfs.io/ipfs/<cid>`).
 
 ---
 
@@ -767,7 +767,7 @@ const results = await multicall.aggregate3([
 1. **Normalize input** with ENSIP-15 before registration (same as ENS)
 2. **Use the verification tool** or compute expected token IDs when buying on secondary markets
 3. **Display normalization warnings** for names that don't pass ENSIP-15
-4. **Link to the official dapp** (`gwei.domains/#name`) for name lookups
+4. **Link to the official dapp** (`ethic.domains/#name`) for name lookups
 5. **Check `isActive` state** before displaying resolver data — expired names return empty from all resolver reads
 6. **Handle refund failures** — if your contract calls `reveal` or `renew`, ensure it can receive ETH refunds
 
@@ -795,7 +795,7 @@ AI-assisted audits performed on the upstream codebase:
 
 ## Links
 
-- **Dapp:** [gwei.domains](https://gwei.domains) (source: `dapp/gweiNS.html`)
+- **Dapp:** [ethic.domains](https://ethic.domains) (source: `dapp/gweiNS.html`)
 - **JS SDK:** [`gns-utils`](sdk/)
 - **Agent skill:** [`skills/gns`](skills/gns/SKILL.md), how to resolve, register and integrate `.gwei` names
 - **Deployment (mainnet):** [NameNFT](https://etherscan.io/address/0x9D51D507BC7264d4fE8Ad1cf7Fe191933A0a81d6) · [SubdomainRegistrar](https://etherscan.io/address/0xc1D5245bfd98dDB7E73B33209B346b4FC0E03f3c) · [Universal Resolver](https://etherscan.io/address/0xD658131FFB6D732335d37f199374289F1b31564F) · [HumanRegistrar](https://etherscan.io/address/0xA4283D56f523d05bBd46e483f7861d6D10Cb330A) · [Integration Voting](https://etherscan.io/address/0xaA2c0f39F0b1a62A8aEB359bCd67874D2D145005)

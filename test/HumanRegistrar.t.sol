@@ -83,7 +83,7 @@ contract HumanRegistrarTest is Test {
         _registerName("zkpassport", owner);
 
         hr = new HumanRegistrar(
-            IZKPassportVerifier(address(mock)), ISubdomainRegistrar(address(registrar)), humanId, "gwei.domains", false
+            IZKPassportVerifier(address(mock)), ISubdomainRegistrar(address(registrar)), humanId, "ethic.domains", false
         );
 
         // Owner gates the registrar on the HumanRegistrar: free, flash-mode, minGateBalance 1.
@@ -299,7 +299,7 @@ contract HumanRegistrarTest is Test {
     function test_reentrant_verifier_is_blocked() public {
         ReentrantVerifier evil = new ReentrantVerifier();
         HumanRegistrar hrEvil = new HumanRegistrar(
-            IZKPassportVerifier(address(evil)), ISubdomainRegistrar(address(registrar)), humanId, "gwei.domains", false
+            IZKPassportVerifier(address(evil)), ISubdomainRegistrar(address(registrar)), humanId, "ethic.domains", false
         );
         evil.arm(hrEvil);
         vm.prank(alice);

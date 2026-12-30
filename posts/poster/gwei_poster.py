@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The gwei.domains publisher for GNS posts (posts/SPEC.md).
+"""The ethic.domains publisher for GNS posts (posts/SPEC.md).
 
 An author builds the blob for their post, computes its versioned hash and authorizes the post on
 GnsPosts against that hash, putting a fee in escrow for this publisher. The publisher fetches the
@@ -742,7 +742,7 @@ def build_from_env():
     if int(rpc("eth_chainId"), 16) != chain_id:
         raise SystemExit("the RPC is on a different chain than POSTER_CHAIN_ID")
     return Poster(
-        rpc=rpc, api=env.get("POSTER_API", "https://gwei.domains/api"), contract=env["POSTER_CONTRACT"],
+        rpc=rpc, api=env.get("POSTER_API", "https://ethic.domains/api"), contract=env["POSTER_CONTRACT"],
         from_block=int(env["POSTER_FROM_BLOCK"]), signer=Signer(read_key(env.get("POSTER_KEY_FILE", "/run/secrets/poster-key"))),
         db=db, setup=setup, ipfs_api=env.get("POSTER_IPFS_API"), notify=ntfy_from_env(), chain_id=chain_id,
         wrapper_version=int(env.get("POSTER_WRAPPER_VERSION", "1")),

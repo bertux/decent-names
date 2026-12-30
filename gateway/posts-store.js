@@ -478,7 +478,7 @@ export class PostStore {
     return result;
   }
 
-  // Newest posts across all names, for gwei.domains: one query, cached briefly. At most RECENT_PER_NAME
+  // Newest posts across all names, for ethic.domains: one query, cached briefly. At most RECENT_PER_NAME
   // per name first, so one name can't crowd out the others; room left over goes to more posts from the
   // same names. Owners are re-checked so a sold or expired name's old posts drop out.
   async recent(limit = 20) {
@@ -645,7 +645,7 @@ export class PostStore {
       }
       this.sql.exec('UPDATE room SET scanned = ? WHERE room = ?', at, room);
     }
-    await this.fillReplyTimes().catch(() => {});
+    await this.fillReplyTimes().catch(() => { });
     return found;
   }
 
@@ -738,7 +738,7 @@ export class PostStore {
       }
       const txs = new Map((block?.transactions || []).map((tx) => [lower(tx?.hash), tx]));
       let ts = null;
-      try { ts = Number(BigInt(block.timestamp)); } catch (_) {}
+      try { ts = Number(BigInt(block.timestamp)); } catch (_) { }
       for (const c of calls.filter((c) => c.block === number)) {
         if (sameTransaction(txs.get(lower(c.tx)), c)) confirmed.push({ ...c, ts: c.ts ?? ts });
         else console.error(JSON.stringify({ event: 'reply_unconfirmed', tx: c.tx, block: number }));
@@ -922,7 +922,7 @@ export class PostStore {
     }
     for (const attempt of attempts) {
       let hex = null;
-      try { hex = await attempt(); } catch (_) {}
+      try { hex = await attempt(); } catch (_) { }
       if (typeof hex !== 'string' || !/^0x[0-9a-fA-F]+$/.test(hex) || hex.length !== 2 + BLOB_BYTES * 2) continue;
       const bytes = hexToBytes(hex.slice(2));
       if (blobVersionedHash(bytes) === vh) return bytes;
@@ -950,13 +950,13 @@ export class PostStore {
     for (const gateway of this.ipfsGateways()) {
       try {
         const response = await this.fetchImpl(`${gateway}/ipfs/${postCid(hash)}`, {
-          headers: { 'user-agent': 'gwei.domains posts indexer' },
+          headers: { 'user-agent': 'ethic.domains posts indexer' },
           signal: AbortSignal.timeout(IPFS_TIMEOUT_MS),
         });
         const bytes = response.ok ? await readCapped(response, MAX_POST_BYTES) : null;
-        if (!response.ok) await response.body?.cancel().catch(() => {});
+        if (!response.ok) await response.body?.cancel().catch(() => { });
         if (bytes && postHash(bytes) === hash) return bytes;
-      } catch (_) {}
+      } catch (_) { }
     }
     return null;
   }
@@ -982,17 +982,17 @@ export class PostStore {
     try {
       const configured = JSON.parse(this.env.BLOB_SOURCES || 'null');
       if (configured && typeof configured === 'object') return { blobscan: configured.blobscan || null, beacons: configured.beacons || [] };
-    } catch (_) {}
+    } catch (_) { }
     return DEFAULT_BLOB_SOURCES;
   }
 
   async getJson(url) {
     const response = await this.fetchImpl(url, {
-      headers: { accept: 'application/json', 'user-agent': 'gwei.domains posts indexer' },
+      headers: { accept: 'application/json', 'user-agent': 'ethic.domains posts indexer' },
       signal: AbortSignal.timeout(BLOB_TIMEOUT_MS),
     });
     if (!response.ok) {
-      await response.body?.cancel().catch(() => {});
+      await response.body?.cancel().catch(() => { });
       return null;
     }
     return readRpcJson(response);
@@ -1015,7 +1015,7 @@ export class PostStore {
   async head() {
     const { preferred } = rpcEndpointConfig(1, this.env);
     if (preferred) {
-      try { return Number(BigInt(await this.rpcAt([preferred], 'eth_blockNumber', []))); } catch (_) {}
+      try { return Number(BigInt(await this.rpcAt([preferred], 'eth_blockNumber', []))); } catch (_) { }
     }
     const answers = await this.publicAnswers('eth_blockNumber', []);
     return Math.min(...answers.map((a) => Number(BigInt(a))));
@@ -1027,7 +1027,7 @@ export class PostStore {
       try {
         const logs = await this.rpcAt([preferred], 'eth_getLogs', [filter]);
         if (Array.isArray(logs)) return logs;
-      } catch (_) {}
+      } catch (_) { }
     }
     // Without the owner's node, a range counts only when two public endpoints return the same log
     // set. Endpoints that disagree are not an answer: ask the next one, and if no two agree, throw so
@@ -1075,7 +1075,7 @@ export class PostStore {
         if (preferredAuth && url === preferred) headers.authorization = preferredAuth;
         const response = await this.fetchImpl(url, { method: 'POST', headers, body, signal: AbortSignal.timeout(RPC_TIMEOUT_MS) });
         if (!response.ok) {
-          await response.body?.cancel().catch(() => {});
+          await response.body?.cancel().catch(() => { });
           failures.push(`${new URL(url).host}: HTTP ${response.status}`);
           continue;
         }
@@ -1133,18 +1133,18 @@ function normalizedName(name) {
 // A response body, or null once it passes `max` bytes.
 async function readCapped(response, max) {
   if (Number(response.headers.get('content-length')) > max) {
-    await response.body?.cancel().catch(() => {});
+    await response.body?.cancel().catch(() => { });
     return null;
   }
   const reader = response.body.getReader();
   const chunks = [];
   let size = 0;
-  for (;;) {
+  for (; ;) {
     const { done, value } = await reader.read();
     if (done) break;
     size += value.byteLength;
     if (size > max) {
-      await reader.cancel().catch(() => {});
+      await reader.cancel().catch(() => { });
       return null;
     }
     chunks.push(value);

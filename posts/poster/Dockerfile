@@ -1,4 +1,4 @@
-# The gwei.domains publisher for GNS posts (gwei_poster.py). Build: docker build -t gwei-poster .
+# The ethic.domains publisher for GNS posts (gwei_poster.py). Build: docker build -t gwei-poster .
 FROM python:3.12-slim
 
 COPY requirements.txt /opt/gwei-poster/

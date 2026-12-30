@@ -36,8 +36,8 @@ test('cards are valid 1200x630 indexed PNGs, small enough for every platform', a
     profileCard('alice.gwei', profile({ display: 'Alice', description: 'builds things' }, { primary: true }), PAGE),
     profileCard('alice.gwei', profile({ avatar: 'https://example.com/a.jpg' }), PAGE),
     postCard('alice.gwei', profile(), { title: 'Exploring the blobspace', time: 1667844963 }, PAGE),
-    unregisteredCard('nobody.gwei', 'https://nobody.gwei.domains/'),
-    { kind: 'site', title: 'yourname.gwei', lead: 'The ownerless and unruggable ENS alternative on Ethereum.', footer: 'gwei.domains' },
+    unregisteredCard('nobody.gwei', 'https://nobody.ethic.domains/'),
+    { kind: 'site', title: 'yourname.gwei', lead: 'The ownerless and unruggable ENS alternative on Ethereum.', footer: 'ethic.domains' },
   ];
   for (const card of cards) {
     const png = await renderCard(card);
@@ -120,7 +120,7 @@ test('a card’s version follows what it shows, and only that', () => {
   assert.equal(cardVersion(profileCard('alice.gwei', profile({ description: 'hi', 'com.twitter': 'bob' }), PAGE)), v, 'records the card leaves out');
   assert.notEqual(cardVersion(profileCard('alice.gwei', profile({ description: 'hello' }), PAGE)), v, 'the bio');
   assert.notEqual(cardVersion(profileCard('alice.gwei', profile({ description: 'hi' }, { page: { color: '#175640' } }), PAGE)), v, 'the accent');
-  assert.notEqual(cardVersion(profileCard('alice.gwei', profile({ description: 'hi' }), 'https://alice.gwei.domains/')), v, 'the host it shows');
+  assert.notEqual(cardVersion(profileCard('alice.gwei', profile({ description: 'hi' }), 'https://alice.ethic.domains/')), v, 'the host it shows');
   // What the card shows: the name's own labels on the page's domain, not the Punycode host.
   assert.equal(profileCard('🦄.gwei', profile(), 'https://xn--4s9h.gwei.limo/').host, '🦄.gwei.limo');
   assert.equal(profileCard('alice.gwei', profile({ display: 'Alice' }), PAGE).display, '', 'a display name repeating the label');

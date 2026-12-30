@@ -3,14 +3,14 @@ main = "index.js"
 compatibility_date = "2026-08-15"
 workers_dev = false
 
-# Runs the worker for every subdomain of gwei.domains. Requires a proxied wildcard
-# DNS record for *.gwei.domains (see README.md). The apex gwei.domains and the
-# diff.gwei.domains service are unaffected (apex isn't matched; diff is proxied through).
+# Runs the worker for every subdomain of ethic.domains. Requires a proxied wildcard
+# DNS record for *.ethic.domains (see README.md). The apex ethic.domains and the
+# diff.ethic.domains service are unaffected (apex isn't matched; diff is proxied through).
 routes = [
-  { pattern = "*.gwei.domains/*", zone_name = "gwei.domains" },
+  { pattern = "*.ethic.domains/*", zone_name = "ethic.domains" },
   # The posts API (posts/SPEC.md) lives on the dapp's own origin; every other apex path stays with the dapp.
-  { pattern = "gwei.domains/api/*", zone_name = "gwei.domains" },
-  # gwei.limo: the same name sites under a shorter domain; its apex redirects to gwei.domains.
+  { pattern = "ethic.domains/api/*", zone_name = "ethic.domains" },
+  # gwei.limo: the same name sites under a shorter domain; its apex redirects to ethic.domains.
   # Needs proxied DNS records for both * and the apex (see README.md).
   { pattern = "*.gwei.limo/*", zone_name = "gwei.limo" },
   { pattern = "gwei.limo/*", zone_name = "gwei.limo" },

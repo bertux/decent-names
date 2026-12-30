@@ -1,4 +1,4 @@
-// gwei.domains gateway — a Cloudflare Worker that turns `<name>.gwei.domains` (or `<name>.gwei.limo`) into the website
+// ethic.domains gateway — a Cloudflare Worker that turns `<name>.ethic.domains` (or `<name>.gwei.limo`) into the website
 // stored at that name's on-chain records.
 //
 // For each request it: reads the label from the Host, asks the NameNFT contract for the name's
@@ -8,7 +8,7 @@
 // Resolved name→content-reference lookups and fetched content are cached at the edge (Cloudflare Cache API);
 // every proxied response is hardened with security headers.
 //
-// Deploy on a `*.gwei.domains/*` route (see gateway/README.md).
+// Deploy on a `*.ethic.domains/*` route (see gateway/README.md).
 
 import { createGatewayPool, configuredGateways } from './content-gateways.js';
 
@@ -46,9 +46,9 @@ const PROTOCOLS = {
   ipns: { gateways: IPFS_GATEWAYS, prefix: '/ipns/', header: 'x-ipns-name' },
   swarm: { gateways: SWARM_GATEWAYS, prefix: '/bzz/', header: 'x-swarm-reference' },
 };
-// Name sites live under each of these (<name>.gwei.domains and the shorter <name>.gwei.limo). The
-// dapp and /api/* are on gwei.domains; the gwei.limo apex redirects there.
-const DAPP_HOST = 'gwei.domains';
+// Name sites live under each of these (<name>.ethic.domains and the shorter <name>.gwei.limo). The
+// dapp and /api/* are on ethic.domains; the gwei.limo apex redirects there.
+const DAPP_HOST = 'ethic.domains';
 const NAME_DOMAINS = [DAPP_HOST, 'gwei.limo'];
 // Subdomains that are real services, not gwei names — proxied through so the wildcard route
 // doesn't shadow them.
@@ -181,7 +181,7 @@ function decodeDnsName(name) {
 }
 
 // Browser-facing security headers, mirroring eth.limo's per-subdomain hardening. Each gwei name is
-// its own origin (`<name>.gwei.domains`), so this hardens every hosted site. We also normalize CORS:
+// its own origin (`<name>.ethic.domains`), so this hardens every hosted site. We also normalize CORS:
 // public content is world-readable, but we don't let an upstream gateway's CORS headers leak through.
 const SECURITY_HEADERS = {
   'x-content-type-options': 'nosniff',
@@ -447,7 +447,7 @@ const LOCATION_HINT = {
   AF: 'afr', AN: 'oc', AS: 'apac', EU: 'weur', NA: 'enam', OC: 'oc', SA: 'sam',
 };
 
-class RpcOverloadedError extends Error {}
+class RpcOverloadedError extends Error { }
 
 function rpcRoute(request, env) {
   const continent = request.cf?.continent;
@@ -515,7 +515,7 @@ export function pathLeavesRoot(pathname) {
 
 // --- posts --------------------------------------------------------------------------------------
 // Posts (posts/SPEC.md) are indexed by one PostIndex Durable Object, synced every minute by the cron
-// trigger. Name pages read it directly; gwei.domains/api/* exposes it to the dapp and to anyone else.
+// trigger. Name pages read it directly; ethic.domains/api/* exposes it to the dapp and to anyone else.
 const POSTS_CRON = '* * * * *';
 const postIndex = (env) => (env?.POST_INDEX?.getByName ? env.POST_INDEX.getByName('posts') : null);
 // A name's posts for its page and feed, cached at the edge for half a minute.
@@ -523,12 +523,12 @@ async function cachedPosts(index, token, owner, limit, cache, ctx) {
   const key = new Request(`${CACHE_BASE}/posts/${token}/${owner}/${limit}`);
   const hit = await cache.match(key);
   if (hit) {
-    try { return await hit.json(); } catch (_) {}
+    try { return await hit.json(); } catch (_) { }
   }
   const posts = await index.forToken(token, owner, limit);
   ctx.waitUntil(cache.put(key, new Response(JSON.stringify(posts), {
     headers: { 'content-type': 'application/json', 'cache-control': 'public, max-age=30' },
-  })).catch(() => {}));
+  })).catch(() => { }));
   return posts;
 }
 // A broken index must never take a profile page down with it.
@@ -569,12 +569,12 @@ async function readBody(request, max) {
   const reader = request.body.getReader();
   const chunks = [];
   let size = 0;
-  for (;;) {
+  for (; ;) {
     const { done, value } = await reader.read();
     if (done) break;
     size += value.byteLength;
     if (size > max) {
-      await reader.cancel().catch(() => {});
+      await reader.cancel().catch(() => { });
       return null;
     }
     chunks.push(value);
@@ -594,7 +594,7 @@ async function handleApi(request, url, env, ctx) {
     if (hit) return hit;
     const response = await answerApi(request, url, env);
     if (response.status === 200 && /max-age=[1-9]/.test(response.headers.get('cache-control') || '')) {
-      ctx?.waitUntil(caches.default.put(key, response.clone()).catch(() => {}));
+      ctx?.waitUntil(caches.default.put(key, response.clone()).catch(() => { }));
     }
     return response;
   }
@@ -617,7 +617,7 @@ function draftPage(post, given) {
   try {
     const normalized = ens_normalize(String(given || ''));
     if (/^[^.]+(?:\.[^.]+)*\.gwei$/.test(normalized)) name = normalized;
-  } catch (_) {}
+  } catch (_) { }
   return renderPostPage({
     name, pageUrl: `https://${POSTS_LABEL}.gwei.limo/${encodeURIComponent(name)}/`, profile: { seed: nameTokenId(name), text: {}, page: {} },
     post: { ...post, hash: '0x' + '0'.repeat(64), time: Math.floor(Date.now() / 1000), onchain: null }, repliesOff: !post.replies,
@@ -709,7 +709,7 @@ async function answerApi(request, url, env) {
   return apiJson({ error: 'Not found.' }, 404);
 }
 
-// Gateway pages (errors, "no website", name profiles) share gwei.domains' look via profile-page.js.
+// Gateway pages (errors, "no website", name profiles) share ethic.domains' look via profile-page.js.
 function page(title, body, status, cache = 'public, max-age=60') {
   return htmlResponse(renderLayout({ title, body }), status, cache);
 }
@@ -742,7 +742,7 @@ async function cardResponse(card, url, cache, ctx) {
   }
   ctx.waitUntil(cache.put(key, new Response(png, {
     headers: { 'content-type': 'image/png', 'cache-control': `public, max-age=${CARD_TTL}` },
-  })).catch(() => {}));
+  })).catch(() => { }));
   return new Response(png, { status: 200, headers });
 }
 
@@ -791,7 +791,7 @@ async function resolveName(name, route, cache, ctx) {
   const key = new Request(`${CACHE_BASE}/resolve/${encodeURIComponent(name)}`);
   const cached = await cache.match(key);
   if (cached) {
-    try { return await cached.json(); } catch (_) {}
+    try { return await cached.json(); } catch (_) { }
   }
 
   // Transient RPC failures aren't cached, so a retry recovers. Meanwhile the last known site serves.
@@ -826,13 +826,13 @@ async function resolveName(name, route, cache, ctx) {
       new Response(JSON.stringify(result), {
         headers: { 'content-type': 'application/json', 'cache-control': `public, max-age=${maxAge}` },
       }),
-    ).catch(() => {}),
+    ).catch(() => { }),
   );
   store(key, ttl);
   // The last-known-good copy only ever stands in for the latest answer: once a lookup says the name
   // has no website (expired, re-registered, cleared), an outage must not bring the old site back.
   if (result.kind) store(lkgKey, RESOLVE_LKG_TTL);
-  else ctx.waitUntil(Promise.resolve().then(() => cache.delete(lkgKey)).catch(() => {}));
+  else ctx.waitUntil(Promise.resolve().then(() => cache.delete(lkgKey)).catch(() => { }));
   return result;
 }
 
@@ -911,7 +911,7 @@ async function lookupName(name, route) {
             result.profile = profile;
           }
         }
-      } catch (_) {}
+      } catch (_) { }
       // Last, the name's address, if it is a contract that serves a site (addressSite).
       if (result.profile && await addressSite(result.profile.address, route)) {
         result = { kind: 'web3', chainId: 1, address: result.profile.address.toLowerCase(), viaAddress: true, profile: result.profile };
@@ -921,7 +921,7 @@ async function lookupName(name, route) {
       try {
         const profile = profileFromResults(results.slice(2));
         if (profile?.registered) result.profile = { ...profile, seed: tokenIdHex };
-      } catch (_) {}
+      } catch (_) { }
     }
   } else {
     const chHex = b.slice(128, 128 + len * 2);
@@ -940,7 +940,7 @@ async function lookupName(name, route) {
       try {
         const profile = profileFromResults(results.slice(2));
         if (profile?.registered) result.profile = { ...profile, seed: tokenIdHex };
-      } catch (_) {}
+      } catch (_) { }
     }
   }
 
@@ -994,23 +994,23 @@ async function nftMetadata(uri, env) {
     response = await retrieveContent(configuredGateways(env?.IPFS_GATEWAYS, IPFS_GATEWAYS), `/ipfs/${ipfs[1]}`, { accept: 'application/json' });
   } else if (/^https:\/\//i.test(uri)) {
     response = await fetch(uri, {
-      headers: { accept: 'application/json', 'user-agent': 'gwei.domains profile pages' },
+      headers: { accept: 'application/json', 'user-agent': 'ethic.domains profile pages' },
       signal: AbortSignal.timeout(4000),
     });
   }
   if (!response?.ok || !response.body) {
-    await response?.body?.cancel().catch(() => {});
+    await response?.body?.cancel().catch(() => { });
     return null;
   }
   const reader = response.body.getReader();
   const chunks = [];
   let size = 0;
-  for (;;) {
+  for (; ;) {
     const { done, value } = await reader.read();
     if (done) break;
     size += value.byteLength;
     if (size > NFT_METADATA_MAX_BYTES) {
-      await reader.cancel().catch(() => {});
+      await reader.cancel().catch(() => { });
       return null;
     }
     chunks.push(value);
@@ -1027,7 +1027,7 @@ async function resolveMode(chainId, address, route, cache, ctx) {
   const key = new Request(`${CACHE_BASE}/mode/${chainId}/${address}`);
   const cached = await cache.match(key);
   if (cached) {
-    try { return (await cached.json()).mode; } catch (_) {}
+    try { return (await cached.json()).mode; } catch (_) { }
   }
   const r = await rpcCall(chainId, address, '0x' + SEL_RESOLVEMODE, route);
   if (!r) return null; // every endpoint failed — don't cache, a retry recovers
@@ -1042,7 +1042,7 @@ async function resolveMode(chainId, address, route, cache, ctx) {
       new Response(JSON.stringify({ mode }), {
         headers: { 'content-type': 'application/json', 'cache-control': `public, max-age=${MODE_TTL}` },
       }),
-    ).catch(() => {}),
+    ).catch(() => { }),
   );
   return mode;
 }
@@ -1069,7 +1069,7 @@ async function serveWeb3(ref, name, url, cache, ctx, route) {
 
   if (mode === '5219') {
     let resource = url.pathname.split('/').filter(Boolean);
-    try { resource = resource.map(decodeURIComponent); } catch (_) {} // keep raw if percent-decoding fails
+    try { resource = resource.map(decodeURIComponent); } catch (_) { } // keep raw if percent-decoding fails
     const params = [...new URLSearchParams(url.search)];
     const res = await ethCall(
       ref.chainId,
@@ -1084,7 +1084,7 @@ async function serveWeb3(ref, name, url, cache, ctx, route) {
     // ERC-6944 splits oversized bodies across calls via `web3-next-chunk`. We don't follow the chain
     // yet, and serving only the first chunk would look like a silently truncated site.
     if (decoded.headers.some(([k]) => k.toLowerCase() === 'web3-next-chunk')) {
-      return page(name, '<p>This site is served in chunks, which gwei.domains does not support yet.</p>', 501);
+      return page(name, '<p>This site is served in chunks, which ethic.domains does not support yet.</p>', 501);
     }
     // Response() only accepts 200–599; a contract returning anything else (including a 1xx) would
     // throw rather than fail gracefully, so it's reported as a bad gateway instead.
@@ -1172,7 +1172,7 @@ async function serveWeb3(ref, name, url, cache, ctx, route) {
   } else {
     return page(
       name,
-      `<p>This name points to a <b>${escapeHtml(mode)}</b>-mode contract. gwei.domains serves ` +
+      `<p>This name points to a <b>${escapeHtml(mode)}</b>-mode contract. ethic.domains serves ` +
       'auto, manual, and resource-request (ERC-5219) mode.</p>',
       415,
     );
@@ -1240,10 +1240,10 @@ async function serveNamePages({ name, r, url, path, pageUrl, dappHash, env, cach
     const postsHtml = postListHtml(posts, (hash, title) => root + postPath(hash, title).slice(1));
     return htmlResponse(renderProfile({ name, dappHash, pageUrl, profile: r.profile, postsHtml }), 200, undefined, PROFILE_CSP);
   }
-  return page(name, `<p><b>${escapeHtml(name)}</b> has no website set.</p><p><a href="https://gwei.domains/#${dappHash}">set one →</a></p>`, 404);
+  return page(name, `<p><b>${escapeHtml(name)}</b> has no website set.</p><p><a href="https://ethic.domains/#${dappHash}">set one →</a></p>`, 404);
 }
 
-// posts.gwei.limo (and posts.gwei.domains): every name's pages by path, /<name>.gwei/, subnames at any
+// posts.gwei.limo (and posts.ethic.domains): every name's pages by path, /<name>.gwei/, subnames at any
 // depth included, as posts.wei.domains serves .wei (wei-names). A subname has no host of its own (the
 // certificates cover one level) and a name with a website gives its host to the website, so this is
 // where their posts are read; a top-level name without one is sent on to its own host. Recent posts are
@@ -1275,11 +1275,11 @@ async function postsHostResponse(url, env, ctx, route, base) {
   if (url.pathname === CARD_PATH) return cardResponse(postsHostCard(host), url, cache, ctx);
   const m = /^\/([^/]{1,1024})(\/.*)?$/.exec(url.pathname);
   let given = null;
-  try { given = m && decodeURIComponent(m[1]); } catch (_) {}
+  try { given = m && decodeURIComponent(m[1]); } catch (_) { }
   const notFound = (message) => page('posts', `<p>${message}</p><p><a href="/">recent posts →</a></p>`, 404);
   if (!given || !/\.gwei$/i.test(given)) return notFound('Not a .gwei name.');
   let name = null;
-  try { name = ens_normalize(given); } catch (_) {}
+  try { name = ens_normalize(given); } catch (_) { }
   if (!name || !/^[^.]+(?:\.[^.]+)*\.gwei$/.test(name)) return notFound('Not a valid name.'); // never echoed: this origin is shared
   const rest = m[2] || '';
   // One address per name: as ENSIP-15 writes it, percent-encoded one way, its pages under a trailing slash.
@@ -1297,7 +1297,7 @@ async function postsHostResponse(url, env, ctx, route, base) {
   const dappHash = encodeURIComponent(label);
   if (!r.profile) {
     return notFound(r.registered === false
-      ? `<b>${escapeHtml(name)}</b> isn’t registered. <a href="https://gwei.domains/#${dappHash}">Register it →</a>`
+      ? `<b>${escapeHtml(name)}</b> isn’t registered. <a href="https://ethic.domains/#${dappHash}">Register it →</a>`
       : `<b>${escapeHtml(name)}</b> has no page here.`);
   }
   // A top-level name without a website keeps its pages on its own host, when a URL reads that host as
@@ -1309,7 +1309,7 @@ async function postsHostResponse(url, env, ctx, route, base) {
       if (own.hostname.endsWith('.' + base) && !own.username && !own.port && own.pathname === '/' && decodeDnsName(sub) === label) {
         return Response.redirect(`${own.origin}${rest}${url.search}`, 302);
       }
-    } catch (_) {}
+    } catch (_) { }
   }
   return serveNamePages({ name, r, url, path: rest, pageUrl: `https://${host}/${encodeURIComponent(name)}/`, dappHash, env, cache, ctx });
 }
@@ -1383,7 +1383,7 @@ export default {
       return serveNamePages({ name, r, url, path: url.pathname, pageUrl, dappHash, env, cache, ctx });
     }
     if (r.state === 'unsupported') {
-      return page(name, '<p>This name points to an unsupported contenthash (gwei.domains serves IPFS, IPNS, and Swarm).</p>', 415);
+      return page(name, '<p>This name points to an unsupported contenthash (ethic.domains serves IPFS, IPNS, and Swarm).</p>', 415);
     }
 
     // A storage path must stay inside the name's content root. Gateways decode %2F and then resolve
@@ -1426,13 +1426,13 @@ export default {
       if (request.method === 'GET' && resp.status === 200 && web3ResponseIsCacheable(resp)) {
         const stored = resp.clone();
         stored.headers.set(STORED_CACHE_CONTROL, resp.headers.get('cache-control'));
-        ctx.waitUntil(cache.put(contentKey, stored).catch(() => {}));
+        ctx.waitUntil(cache.put(contentKey, stored).catch(() => { }));
       }
       // No such page: a 404, or in auto mode a 400 for a path that is no call (as /posts/<id>-<slug> isn't).
       if (resp.status === 404 || resp.status === 400) {
         const moved = await postMoved(request, r, name, url, base, env);
         if (moved) {
-          void resp.body?.cancel().catch(() => {});
+          void resp.body?.cancel().catch(() => { });
           return moved;
         }
       }
@@ -1451,11 +1451,11 @@ export default {
     // host), but never out of the content root.
     const landed = upstream?.url ? new URL(upstream.url) : null;
     if (landed && !landed.pathname.startsWith(root) && !landed.hostname.startsWith(`${r.ref.toLowerCase()}.`)) {
-      void upstream.body?.cancel().catch(() => {});
+      void upstream.body?.cancel().catch(() => { });
       upstream = new Response(null, { status: 404 });
     }
     if (upstream?.status === 404) {
-      void upstream.body?.cancel().catch(() => {});
+      void upstream.body?.cancel().catch(() => { });
       const moved = await postMoved(request, r, name, url, base, env);
       if (moved) return moved;
       return page(name, `<p>This page doesn't exist on <b>${escapeHtml(name)}</b>.</p><p><a href="/">go to the home page →</a></p>`, 404);
@@ -1474,7 +1474,7 @@ export default {
       if (request.method === 'GET' && upstream.status === 200) {
         const stored = resp.clone();
         if (r.kind === 'ipfs') stored.headers.set('cache-control', `public, max-age=${IPFS_CACHE_TTL}, immutable`);
-        ctx.waitUntil(cache.put(contentKey, stored).catch(() => {}));
+        ctx.waitUntil(cache.put(contentKey, stored).catch(() => { }));
       }
       return resp;
     }
@@ -1483,7 +1483,7 @@ export default {
     // and opens the site by itself once it answers. Other paths keep the retrying error page.
     if (url.pathname === '/' && r.profile) {
       const profile = structuredClone(r.profile);
-      await completeProfile(profile, name, route).catch(() => {});
+      await completeProfile(profile, name, route).catch(() => { });
       const index = postIndex(env);
       const posts = index && profile.owner ? await fromIndex(() => cachedPosts(index, '0x' + profile.seed, profile.owner, 50, cache, ctx), []) : [];
       const html = renderProfile({
@@ -1564,17 +1564,17 @@ async function notifyFailures(env, { checked, failures }) {
       method: 'POST',
       headers: {
         authorization: `Bearer ${env.NTFY_TOKEN.trim()}`,
-        title: 'gwei.domains gateway: endpoint check failed',
+        title: 'ethic.domains gateway: endpoint check failed',
         tags: 'warning',
         // Low: a fallback endpoint failing is worth a look, not a buzz, and it repeats daily.
         priority: 'low',
-        'user-agent': 'gwei-gateway health check (gwei.domains)',
+        'user-agent': 'gwei-gateway health check (ethic.domains)',
       },
       body: `${failures.length} of ${checked} endpoints failed the daily check:\n${failures.join('\n')}\n\n` +
         'Public endpoints that stop answering Worker traffic should be replaced (gateway/rpc-config.js, IPFS_GATEWAYS).',
       signal: AbortSignal.timeout(8000),
     });
-    await response.body?.cancel().catch(() => {});
+    await response.body?.cancel().catch(() => { });
     return response.status;
   } catch (error) {
     return `error: ${String(error?.message || error).slice(0, 100)}`;

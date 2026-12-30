@@ -1,5 +1,5 @@
-// Every registered name without a website gets a page at <name>.gwei.domains, built from its on-chain
-// records and styled like gwei.domains. The records come back in one Multicall3 call; every value a
+// Every registered name without a website gets a page at <name>.ethic.domains, built from its on-chain
+// records and styled like ethic.domains. The records come back in one Multicall3 call; every value a
 // name's owner controls is escaped, and links only ever become https/http/mailto URLs.
 
 import { hexToBytes } from './web3-auto.js';
@@ -355,13 +355,13 @@ function nameBadges(name, profile) {
   return badges;
 }
 
-// --- page template (gwei.domains look) -------------------------------------------------------------
+// --- page template (ethic.domains look) -------------------------------------------------------------
 const DARK_VARS = '--bg:#0a0a0a;--fg:#e8e8e0;--muted:#888;--quote:#c4c4bc;--panel:#151515;--btn-bg:#e8e8e0;--btn-fg:#0a0a0a;--btn-hover:#ccc';
 const STYLE = ':root{--bg:#fff;--fg:#000;--muted:#666;--quote:#333;--panel:#f5f5f5;--btn-bg:#000;--btn-fg:#fff;--btn-hover:#333}' +
   // Dark follows the browser unless the visitor picked a theme (the .dark / .light class).
   `:root.dark{${DARK_VARS}}@media (prefers-color-scheme:dark){:root:not(.light){${DARK_VARS}}}` +
   '*{margin:0;padding:0;box-sizing:border-box}' +
-  // One column width for every gwei.domains page: 730px of content, as on vitalik.eth.limo.
+  // One column width for every ethic.domains page: 730px of content, as on vitalik.eth.limo.
   'body{font-family:Helvetica,Arial,sans-serif;background:var(--bg);color:var(--fg);min-height:100vh;padding:60px 20px 80px;max-width:770px;margin:0 auto;line-height:1.5}' +
   'h1{font-size:14px;font-weight:400;letter-spacing:.1em;text-transform:uppercase;margin-bottom:12px}h1 a{color:inherit;text-decoration:none}' +
   '.subtitle{font-size:12px;color:var(--muted);margin-bottom:40px;letter-spacing:.03em}' +
@@ -412,7 +412,7 @@ const STYLE = ':root{--bg:#fff;--fg:#000;--muted:#666;--quote:#333;--panel:#f5f5
   '.post-body pre code{background:none;padding:0;font-size:inherit}' +
   '.post-body img{display:block;max-width:100%;height:auto;margin:0 auto}' +
   '.post-body hr{border:0;border-top:1px solid var(--muted);opacity:.4;margin:28px 0}' +
-  // The theme switch, as on gwei.domains: a moon in light mode, a sun in dark mode. Shown only when
+  // The theme switch, as on ethic.domains: a moon in light mode, a sun in dark mode. Shown only when
   // the theme script runs (it adds .js).
   // It floats over the text on narrow screens, so it sits on a disc of the page colour.
   '.theme-toggle{display:none;position:fixed;right:20px;bottom:20px;width:40px;height:40px;padding:9px;border:0;border-radius:50%;background:var(--bg);box-shadow:0 1px 6px rgba(0,0,0,.15);color:var(--fg);opacity:.75;cursor:pointer}' +
@@ -420,7 +420,7 @@ const STYLE = ':root{--bg:#fff;--fg:#000;--muted:#666;--quote:#333;--panel:#f5f5
   '.theme-toggle .sun,:root.dark .theme-toggle .moon{display:none}:root.dark .theme-toggle .sun{display:block}' +
   '@media (prefers-color-scheme:dark){:root:not(.light) .theme-toggle .moon{display:none}:root:not(.light) .theme-toggle .sun{display:block}}';
 
-// The visitor's theme choice is one cookie per site (gwei.domains, shared by the dapp and every name
+// The visitor's theme choice is one cookie per site (ethic.domains, shared by the dapp and every name
 // page there, or gwei.limo): the cookie's domain is the last two labels of the page's host.
 // This is the only script these pages run (besides SITE_CHECK_SCRIPT below); the CSP allows exactly
 // this text, by hash.
@@ -442,16 +442,16 @@ const THEME_TOGGLE = '<button class="theme-toggle" type="button" title="Switch l
   '</button>';
 
 // `icon` is the page's favicon link(s); name pages pass the name's avatar (faviconLinks).
-export function renderLayout({ title, head = '', body, subtitle = '', icon = '<link rel="icon" href="https://gwei.domains/favicon.ico">' }) {
+export function renderLayout({ title, head = '', body, subtitle = '', icon = '<link rel="icon" href="https://ethic.domains/favicon.ico">' }) {
   return '<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' +
     '<meta name="color-scheme" content="light dark">' +
     `<title>${escapeHtml(title)}</title>${icon}${head}<style>${STYLE}</style>` +
     `<script>${THEME_SCRIPT}</script>` +
-    '<h1><a href="https://gwei.domains">Gwei Name Service</a></h1>' +
+    '<h1><a href="https://ethic.domains">Gwei Name Service</a></h1>' +
     (subtitle ? `<div class="subtitle">${subtitle}</div>` : '<div class="subtitle"></div>') + body + THEME_TOGGLE;
 }
 
-// Link-preview tags. `url` is the page on the host it was asked for (gwei.limo or gwei.domains), and
+// Link-preview tags. `url` is the page on the host it was asked for (gwei.limo or ethic.domains), and
 // a 1200x630 `image` (a card, see cardImage) is shown large.
 export function metaTags({ title, description, url, image, imageWidth, imageHeight, imageType = 'image/png', imageAlt, type = 'website', large = imageWidth > imageHeight }) {
   const tag = (attr, key, value) => `<meta ${attr}="${key}" content="${escapeHtml(value)}">`;
@@ -532,7 +532,7 @@ export function cardImage(card, path, pageUrl, alt) {
   return { image: new URL(`${path.slice(1)}?v=${cardVersion(card)}`, pageUrl).href, imageWidth: 1200, imageHeight: 630, imageAlt: alt };
 }
 
-// `name` is the full name ("alice.gwei"), `dappHash` its gwei.domains link fragment, `pageUrl` this page.
+// `name` is the full name ("alice.gwei"), `dappHash` its ethic.domains link fragment, `pageUrl` this page.
 // Readable text on an accent background: black or white, by relative luminance.
 export function textOn(hex) {
   const [r, g, b] = rgb(hex).map((v) => {
@@ -565,7 +565,7 @@ export function renderProfile({ name, dappHash, pageUrl, profile, postsHtml = ''
   const display = displayName(name, t);
   const avatar = avatarUrl(profile.avatarImage || t.avatar);
   const description = t.description || `${name} on the Gwei Name Service, an ownerless namespace on Ethereum.`;
-  const dapp = `https://gwei.domains/#${dappHash}`;
+  const dapp = `https://ethic.domains/#${dappHash}`;
   const rows = profileRows(profile).map(([label, value]) => `<div><span>${label}</span>${value}</div>`).join('');
   const badges = nameBadges(name, profile);
   const share = `https://x.com/intent/post?text=${encodeURIComponent(name)}&url=${encodeURIComponent(pageUrl)}`;
@@ -587,16 +587,16 @@ export function renderProfile({ name, dappHash, pageUrl, profile, postsHtml = ''
       : '') +
     postsHtml +
     `<div class="panel">${rows}</div>` +
-    `<div class="actions"><a class="btn"${accent ? ` style="background:${accent};border-color:${accent};color:${textOn(accent)}"` : ''} href="${dapp}">View on gwei.domains</a>` +
+    `<div class="actions"><a class="btn"${accent ? ` style="background:${accent};border-color:${accent};color:${textOn(accent)}"` : ''} href="${dapp}">View on ethic.domains</a>` +
     `<a class="btn secondary" href="${escapeHtml(share)}" rel="noopener">Share</a></div>` +
     (siteDown
       ? `<p class="note">Websites on ${siteDown} load while some node keeps a copy online. If this one doesn\u2019t come back, ` +
-        `its owner can put it online again: <a href="https://gwei.domains/guide/">how sites are hosted →</a></p><script>${SITE_CHECK_SCRIPT}</script>`
+      `its owner can put it online again: <a href="https://ethic.domains/guide/">how sites are hosted →</a></p><script>${SITE_CHECK_SCRIPT}</script>`
       : root !== '/'
         ? `<p class="note">The owner of ${escapeHtml(name)} can <a href="${dapp}">edit this profile</a>.</p>`
         : `<p class="note">This is the default page for ${escapeHtml(name)}. Its owner can ` +
-          `<a href="${dapp}">edit this profile</a> or replace the page with a website stored on IPFS, Swarm or a contract: ` +
-          '<a href="https://gwei.domains/guide/">host a website →</a></p>');
+        `<a href="${dapp}">edit this profile</a> or replace the page with a website stored on IPFS, Swarm or a contract: ` +
+        '<a href="https://ethic.domains/guide/">host a website →</a></p>');
   const feed = postsHtml ? `<link rel="alternate" type="application/atom+xml" title="${escapeHtml(name)}" href="${escapeHtml(root)}feed.xml">` : '';
   return renderLayout({
     title: name,
@@ -624,16 +624,16 @@ export function faviconLinks(profile, root = '/') {
   if (avatar) return `<link rel="icon" href="${escapeHtml(avatar)}">`;
   const png = escapeHtml(root + AVATAR_PNG_PATH.slice(1));
   if (profile.seed) return `<link rel="icon" type="image/png" href="${png}"><link rel="apple-touch-icon" href="${png}">`;
-  return '<link rel="icon" href="https://gwei.domains/favicon.ico">';
+  return '<link rel="icon" href="https://ethic.domains/favicon.ico">';
 }
 
 // Any name can be looked up, so these pages stay out of search indexes; previews still get a card,
 // with the price when the name can be registered (`price` from profileFromResults).
 export function renderUnregistered({ name, dappHash, pageUrl, price }) {
   const card = pageUrl ? unregisteredCard(name, pageUrl, price) : null;
-  const description = !card?.fee ? `${name} isn't registered, or has expired. Register it on gwei.domains.`
+  const description = !card?.fee ? `${name} isn't registered, or has expired. Register it on ethic.domains.`
     : `${name} is available for ${card.fee} ETH a year` +
-      (card.premium ? `, plus a ${card.premium} ETH premium that falls to 0 by ${card.premiumEnds}` : '') + '. Register it on gwei.domains.';
+    (card.premium ? `, plus a ${card.premium} ETH premium that falls to 0 by ${card.premiumEnds}` : '') + '. Register it on ethic.domains.';
   return renderLayout({
     title: name,
     subtitle: '.gwei name',
@@ -642,7 +642,7 @@ export function renderUnregistered({ name, dappHash, pageUrl, price }) {
       ...cardImage(card, CARD_PATH, pageUrl, card.fee ? `${name} is available for ${card.fee} ETH a year` : `${name} isn't registered`),
     }) : '',
     body: `<div class="name">${escapeHtml(name)}</div><div class="lead muted">isn't registered, or has expired.</div>` +
-      `<div class="actions"><a class="btn" href="https://gwei.domains/#${dappHash}">Register it</a></div>`,
+      `<div class="actions"><a class="btn" href="https://ethic.domains/#${dappHash}">Register it</a></div>`,
   });
 }
 

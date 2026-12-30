@@ -5,13 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Host a website on your .gwei name</title>
 <meta name="description" content="Store a site on IPFS, set it on your .gwei name, and serve it at yourname.gwei.limo — no servers, no DNS.">
-<link rel="canonical" href="https://gwei.domains/guide/">
+<link rel="canonical" href="https://ethic.domains/guide/">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="Gwei Name Service">
 <meta property="og:title" content="Host a website on your .gwei name">
 <meta property="og:description" content="Store a site on IPFS, Swarm or a contract, set it on your .gwei name, and serve it at yourname.gwei.limo. No servers, no DNS.">
-<meta property="og:url" content="https://gwei.domains/guide/">
-<meta property="og:image" content="https://gwei.domains/og-card-guide.png">
+<meta property="og:url" content="https://ethic.domains/guide/">
+<meta property="og:image" content="https://ethic.domains/og-card-guide.png">
 <meta property="og:image:type" content="image/png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -19,7 +19,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Host a website on your .gwei name">
 <meta name="twitter:description" content="Store a site on IPFS, Swarm or a contract, set it on your .gwei name, and serve it at yourname.gwei.limo. No servers, no DNS.">
-<meta name="twitter:image" content="https://gwei.domains/og-card-guide.png">
+<meta name="twitter:image" content="https://ethic.domains/og-card-guide.png">
 <meta name="twitter:image:alt" content="Host a website on your .gwei name: IPFS, Swarm or a contract. No servers, no DNS.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><rect width='16' height='16' fill='%230a0a0a'/><rect x='3' y='3' width='10' height='2' fill='%23e8e8e0'/><rect x='3' y='3' width='2' height='10' fill='%23e8e8e0'/><rect x='3' y='11' width='10' height='2' fill='%23e8e8e0'/><rect x='11' y='8' width='2' height='5' fill='%23e8e8e0'/><rect x='8' y='8' width='5' height='2' fill='%23e8e8e0'/></svg>" type="image/svg+xml">
 <style>
@@ -50,7 +50,7 @@
 </style>
 </head>
 <body>
-  <a class="back" href="https://gwei.domains">← gwei.domains</a>
+  <a class="back" href="https://ethic.domains">← ethic.domains</a>
 
   <svg class="logo" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg" aria-label="gwei" fill="currentColor">
     <rect x="3" y="3" width="10" height="2"/>
@@ -77,7 +77,7 @@ npx bgipfs upload ./my-site                                  # -&gt; CID: bafy..
   <p class="hint">Save the <strong>CID</strong> — that's all you need. Other options: Pinata, web3.storage, or your own <a href="https://docs.ipfs.tech/install/command-line/" target="_blank" rel="noopener">kubo</a> node (<code>ipfs add -r --cid-version 1 ./my-site</code>). Whatever you use, something has to keep the content <em>pinned</em>, or IPFS eventually garbage-collects it.</p>
 
   <h2><span class="n">3</span>Set it on your name</h2>
-  <p>In the <a href="https://gwei.domains" target="_blank" rel="noopener">gwei.domains</a> dapp:</p>
+  <p>In the <a href="https://ethic.domains" target="_blank" rel="noopener">ethic.domains</a> dapp:</p>
   <ol>
     <li>Connect the wallet that owns the name.</li>
     <li>Open your name &rarr; <strong>Set Website</strong>.</li>
@@ -106,6 +106,6 @@ npx bgipfs upload ./my-site                                  # -&gt; CID: bafy..
   <p>Or point your name's <strong>address</strong> at the contract (Set Recipient) and leave the website empty: the gateway serves a contract that says it is a site, through <code>resolveMode()</code> or an <a href="https://github.com/ethereum/ERCs/pull/1712" target="_blank" rel="noopener">ERC-8244</a> <code>html()</code>. It's how wei.limo serves <code>.wei</code> names, so one contract can be the site of both. The record is still the better choice if the name should receive payments somewhere else.</p>
   <p class="hint"><strong>contenthash wins.</strong> If your name has both records set, the gateway serves the contenthash and ignores the contract. Clear the website first (submit <strong>Set Website</strong> empty), then set the <code>web3://</code> URL. The dapp shows a contract as <em>shadowed</em> when this is the case.</p>
 
-  <p class="foot">gwei name service &middot; ownerless &middot; <a href="https://gwei.domains">gwei.domains</a></p>
+  <p class="foot">gwei name service &middot; ownerless &middot; <a href="https://ethic.domains">ethic.domains</a></p>
 </body>
 </html>

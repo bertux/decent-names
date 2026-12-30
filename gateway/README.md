@@ -1,6 +1,6 @@
 # gwei gateway
 
-A Cloudflare Worker that serves `<name>.gwei.domains` from the website stored on that name. Per
+A Cloudflare Worker that serves `<name>.ethic.domains` from the website stored on that name. Per
 request it reads the label from the `Host`, asks the NameNFT contract for the name's `contenthash`,
 decodes its IPFS, IPNS, or Swarm reference, and reverse-proxies the content from a public protocol
 gateway. If no `contenthash` is set it falls back to the ERC-6821 `contentcontract` text record and
@@ -15,13 +15,13 @@ gateway while retaining GNS's IPFS, IPNS, Swarm, and `contentcontract` paths.
 
 ## Deploy
 
-You need the Cloudflare account that manages the `gwei.domains` zone.
+You need the Cloudflare account that manages the `ethic.domains` zone.
 
 1. **Wildcard DNS.** Add a record so Cloudflare receives every subdomain:
    - Type `AAAA`, name `*`, content `100::`, **Proxied** (orange cloud).
      *(The address is a placeholder — the Worker answers before anything reaches an origin.)*
-   - This does **not** affect the apex `gwei.domains` (the dapp) or the existing
-     `diff.gwei.domains` record.
+   - This does **not** affect the apex `ethic.domains` (the dapp) or the existing
+     `diff.ethic.domains` record.
 
 2. **Deploy the Worker** (from this `gateway/` directory):
    ```bash
@@ -32,18 +32,18 @@ You need the Cloudflare account that manages the `gwei.domains` zone.
    `wrangler.toml` declares the `RpcBroker` Durable Object as well as the route, so deploy this
    directory rather than pasting only `worker.js` into the dashboard editor.
 
-3. **Test:** open a name that has a website set, e.g. `https://donnoh.gwei.domains/`.
+3. **Test:** open a name that has a website set, e.g. `https://donnoh.ethic.domains/`.
 
 4. **gwei.limo** serves the same sites under a shorter domain (`https://donnoh.gwei.limo/`); its
-   apex redirects to `gwei.domains`. In the `gwei.limo` zone add two records, both `AAAA` `100::`,
+   apex redirects to `ethic.domains`. In the `gwei.limo` zone add two records, both `AAAA` `100::`,
    **Proxied**: one named `*` and one named `@` (the apex). The routes are in `wrangler.toml`.
 
 ## Notes
 
-- **`diff.gwei.domains`** is a real service, not a gwei name, so the worker proxies it straight
+- **`diff.ethic.domains`** is a real service, not a gwei name, so the worker proxies it straight
   through to the Railway diff site (`RESERVED` in `worker.js`). Add more reserved subdomains there
-  if you stand up other services under `gwei.domains`.
-- **`posts.gwei.limo`** (and `posts.gwei.domains`) is the posts host, not the name `posts.gwei`:
+  if you stand up other services under `ethic.domains`.
+- **`posts.gwei.limo`** (and `posts.ethic.domains`) is the posts host, not the name `posts.gwei`:
   every name's profile and posts by path, `/<name>.gwei/…`, subnames included, and recent posts at `/`
   (`servePostsHost` in `worker.js`; posts/SPEC.md). A top-level name without a website is redirected to
   its own host, and a website's 404 on one of its name's post paths (`postMoved`) redirects to the posts
@@ -53,7 +53,7 @@ You need the Cloudflare account that manages the `gwei.domains` zone.
   what its generated mark is drawn from, a date, its avatar as an image (or the token to ask
   `/api/names/<token>/image` for an NFT's), and whether it has a website.
 - **Name profiles.** A registered name with no `contenthash` and no usable `contentcontract` record
-  gets a profile page at its root (`profile-page.js`, styled like gwei.domains): address, owner,
+  gets a profile page at its root (`profile-page.js`, styled like ethic.domains): address, owner,
   expiry and its `display`, `description`, `avatar`, `url`, `com.twitter`, `com.github`,
   `org.telegram`, `org.signal`, `email` and `header` (banner) records, read in one Multicall3 call, plus Open Graph
   tags for link previews. The `gwei-page` record (JSON, written by the dapp's Edit Profile form) adds
@@ -62,7 +62,7 @@ You need the Cloudflare account that manages the `gwei.domains` zone.
   through `tokenURI`/`uri` (64 KB metadata, 4 s). Record
   values are escaped, links are limited to http(s)/mailto, and the page has no scripts under a strict
   CSP. Other paths on such a name are a 404; an unregistered (or expired) name gets a page linking to
-  its registration in the dapp (`https://gwei.domains/#<name>`).
+  its registration in the dapp (`https://ethic.domains/#<name>`).
 - **Link previews.** Profiles, posts and unregistered names preview as 1200x630 cards
   (`/.well-known/gwei-card.png`, `/.well-known/gwei-card/<post>.png`) that `share-card.js` draws in the
   Worker: the name, its pixel mark and bio (or a post's title, or an available name's price) in a Unifont
@@ -103,7 +103,7 @@ You need the Cloudflare account that manages the `gwei.domains` zone.
   auto mode (ERC-6860 method calls, `returns` JSON and ERC-7087 `mime.*` attributes, in
   `web3-auto.js`), manual mode and ERC-6944 resource-request (`"5219"`). In auto mode the root is a
   call with empty calldata; when that reverts or returns nothing, the gateway tries `html()` once
-  (a gwei.domains addition outside ERC-6860, marked `x-web3-auto-fallback: html()`). Contract-supplied
+  (a ethic.domains addition outside ERC-6860, marked `x-web3-auto-fallback: html()`). Contract-supplied
   headers pass an allowlist, so a contract cannot set `set-cookie` or weaken the security headers on
   a name's origin. Chunked (`web3-next-chunk`) responses are refused with a 501 rather than served
   truncated. Contract cache directives are capped to the 5-minute name-resolution window, and cached

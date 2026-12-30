@@ -51,8 +51,8 @@ Validation:
 - With a simulated unavailable home endpoint, actual public gateway retrieval
   returned the chat HTML in 511–704ms during these probes. This tests fallback
   routing and live remote retrieval, not a physical outage of the sole pinning node.
-- Live GNS cold-query probes returned HTTP200 for ethchat.gwei.domains and
-  donnoh.gwei.domains after the initial shared-path deployment.
+- Live GNS cold-query probes returned HTTP200 for ethchat.ethic.domains and
+  donnoh.ethic.domains after the initial shared-path deployment.
 
 Previous Worker: e8f36727-f110-43b9-b539-3146be61476d.
 Initial shared path: bb14611e-6d24-4041-a728-7340f5660a30.

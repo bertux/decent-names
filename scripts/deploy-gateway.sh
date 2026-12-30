@@ -4,7 +4,7 @@
 #
 # It refuses a dirty tree or a commit that isn't main's tip, so production never runs code that main
 # doesn't have (a deploy from a stale tree would silently undo newer changes). The Worker is tagged
-# with the commit, and the script waits until gwei.domains/api/version reports it.
+# with the commit, and the script waits until ethic.domains/api/version reports it.
 #
 #   scripts/deploy-gateway.sh
 set -eu

@@ -73,7 +73,7 @@ contract HumanRegistrar is ReentrancyGuard {
     bool public immutable allowDevMode;
 
     /// @dev The zkPassport app domain the proof is bound to. It must match the origin serving the claim
-    ///      page ("gwei.domains" in prod, "localhost" for local testing), so it is a deploy-time argument.
+    ///      page ("ethic.domains" in prod, "localhost" for local testing), so it is a deploy-time argument.
     string public domain;
     /// @dev The app scope. Must match the frontend's ZKPassportQRCode scope.
     string public constant SCOPE = "zkpassport.gwei";

@@ -14,7 +14,7 @@ services:
     pids_limit: 64
     environment:
       POSTER_RPC: http://127.0.0.1:28545
-      POSTER_API: https://gwei.domains/api
+      POSTER_API: https://ethic.domains/api
       POSTER_CONTRACT: ${POSTER_CONTRACT:?set POSTER_CONTRACT in .env}
       POSTER_FROM_BLOCK: ${POSTER_FROM_BLOCK:?set POSTER_FROM_BLOCK in .env}
       POSTER_KEY_FILE: /run/secrets/poster-key

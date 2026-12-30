@@ -12,7 +12,7 @@
 <meta property="og:title" content="The .gwei yearbook">
 <meta property="og:description" content="Every name on the Gwei Name Service, newest first.">
 <meta property="og:url" content="https://yearbook.gwei.limo/">
-<meta property="og:image" content="https://gwei.domains/og-card.png">
+<meta property="og:image" content="https://ethic.domains/og-card.png">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><rect width='16' height='16' fill='%230a0a0a'/><rect x='3' y='3' width='10' height='2' fill='%23e8e8e0'/><rect x='3' y='3' width='2' height='10' fill='%23e8e8e0'/><rect x='3' y='11' width='10' height='2' fill='%23e8e8e0'/><rect x='11' y='8' width='2' height='5' fill='%23e8e8e0'/><rect x='8' y='8' width='5' height='2' fill='%23e8e8e0'/></svg>" type="image/svg+xml">
 <script>
@@ -42,7 +42,7 @@ h1 a { color: inherit; text-decoration: none; }
 </style>
 </head>
 <body>
-<h1><a href="https://gwei.domains/">Gwei Name Service</a></h1>
+<h1><a href="https://ethic.domains/">Gwei Name Service</a></h1>
 <div class="count" id="count"></div>
 <div id="names"></div>
 <div id="more"></div>
@@ -53,7 +53,7 @@ h1 a { color: inherit; text-decoration: none; }
 // Every name gets a square: its picture if it set one, else its website's favicon, else its generated
 // mark, which is drawn first and stays underneath, so nothing moves when a picture lands and a picture
 // that fails changes nothing.
-const API = 'https://gwei.domains/api';
+const API = 'https://ethic.domains/api';
 // Names whose picture is never shown here, should one ever need to go: labels, without .gwei.
 const NO_PICTURE = new Set([]);
 
@@ -84,11 +84,11 @@ function markSvg(hex) {
   const d = cells.map(([x, y]) => `M${OFFSET + x * CELL} ${OFFSET + y * CELL}h${CELL}v${CELL}h-${CELL}z`).join('');
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${SIZE} ${SIZE}" shape-rendering="crispEdges" aria-hidden="true"><rect width="${SIZE}" height="${SIZE}" fill="${color}"/><path fill="#fff" fill-opacity="0.92" d="${d}"/></svg>`;
 }
-// A name's own host for a plain label, else its page on gwei.domains, where anything a URL could read
+// A name's own host for a plain label, else its page on ethic.domains, where anything a URL could read
 // differently stays safe.
 function nameHref(label) {
   return /^[a-z0-9-]{1,63}$/.test(label) && label !== 'posts' && label !== 'diff'
-    ? `https://${label}.gwei.limo/` : `https://gwei.domains/#${encodeURIComponent(label)}`;
+    ? `https://${label}.gwei.limo/` : `https://ethic.domains/#${encodeURIComponent(label)}`;
 }
 // A favicon's address, if it is one an <img> may load: links in a site's page are anyone's text.
 function iconUrl(href, base) {

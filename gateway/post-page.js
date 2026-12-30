@@ -1,4 +1,4 @@
-// A name's posts (posts/SPEC.md) as pages under <name>.gwei.domains, or under /<name>/ on the posts
+// A name's posts (posts/SPEC.md) as pages under <name>.ethic.domains, or under /<name>/ on the posts
 // host (worker.js): one page per post and an Atom feed, and the posts host's list of recent posts.
 // Bodies are rendered by markdown.js, which escapes everything; the page CSP allows no scripts but the
 // theme's and REPLY_SCRIPT, by hash.
@@ -104,23 +104,23 @@ function onchainRows(post) {
   } else {
     rows.push(['Status', 'Authorized by the owner, waiting for its blob']);
   }
-  rows.push(['Post hash', `<a href="https://gwei.domains/api/posts/${post.hash}">${short(post.hash)}</a>`]);
+  rows.push(['Post hash', `<a href="https://ethic.domains/api/posts/${post.hash}">${short(post.hash)}</a>`]);
   return rows.map(([label, value]) => `<div><span>${label}</span>${value}</div>`).join('');
 }
 
 // `post` is { hash, title, body, time, onchain } as returned by the post index.
 // Replies (replies-format.js), all of them, as ethchat shows a room: each sender by the name the index
 // found for it (GNS, else WNS, else ENS), else by address. Their text is shown as text, never markup.
-const DAPP_REPLY = 'https://gwei.domains/#reply/';
+const DAPP_REPLY = 'https://ethic.domains/#reply/';
 function senderLink(r, site) {
   const label = (suffix) => r.name.slice(0, -suffix.length);
   let href;
-  // A name's own host only for a plain label: anything a URL could read differently stays on gwei.domains,
+  // A name's own host only for a plain label: anything a URL could read differently stays on ethic.domains,
   // but a subname (labels of the same kind) has its page on the posts host.
   if (r.system === 'gns') {
     href = /^[a-z0-9-]+$/.test(label('.gwei')) && !['posts', 'diff'].includes(label('.gwei')) ? `https://${label('.gwei')}.${site}/`
       : /^[a-z0-9-]+(?:\.[a-z0-9-]+)*$/.test(label('.gwei')) ? `https://posts.${site}/${r.name}/`
-      : `https://gwei.domains/#${encodeURIComponent(label('.gwei'))}`;
+        : `https://ethic.domains/#${encodeURIComponent(label('.gwei'))}`;
   }
   else if (r.system === 'wns') href = `https://wei.domains/#${encodeURIComponent(label('.wei'))}`;
   else if (r.system === 'ens') href = `https://app.ens.domains/${encodeURIComponent(r.name)}`;
@@ -130,17 +130,17 @@ function senderLink(r, site) {
 
 // The reply box. A post page is on its name's own host, where the owner's website takes over whenever
 // they set one, so a wallet connected here would stay connected to whatever the owner puts here later.
-// This script never touches a wallet: Reply opens gwei.domains (#reply/<hash>/<name>/<text>) in a small window,
+// This script never touches a wallet: Reply opens ethic.domains (#reply/<hash>/<name>/<text>) in a small window,
 // where the reply is sent, and that window posts back { type: 'gwei-reply', hash, tx, text } so the reply
 // shows here at once. The script finds its form as the element just before it, so nothing a post's
 // markup adds can stand in for it, and shows what it is told only as text.
 export const REPLY_SCRIPT = "(()=>{const f=document.currentScript.previousElementSibling,h=f&&f.dataset.hash,k=f&&f.dataset.name;" +
   "if(!h||!/^0x[0-9a-f]{64}$/.test(h))return;" +
-  "const t=f.querySelector('textarea'),b=f.querySelector('button'),s=f.querySelector('.reply-status'),e=new TextEncoder(),app='https://gwei.domains';" +
+  "const t=f.querySelector('textarea'),b=f.querySelector('button'),s=f.querySelector('.reply-status'),e=new TextEncoder(),app='https://ethic.domains';" +
   "let w=null;const fit=()=>{const n=e.encode(t.value).length;b.disabled=!t.value.trim()||n>1024;" +
   "s.textContent=n>1024?'That is '+n+' bytes. A reply fits 1,024.':''};t.addEventListener('input',fit);fit();" +
   "b.addEventListener('click',()=>{const u=app+'/#reply/'+h+'/'+encodeURIComponent(k||'')+'/'+encodeURIComponent(t.value);" +
-  "w=window.open(u,'gwei-reply','popup,width=520,height=760');if(!w){location.href=u;return}s.textContent='Send it from the gwei.domains window.'});" +
+  "w=window.open(u,'gwei-reply','popup,width=520,height=760');if(!w){location.href=u;return}s.textContent='Send it from the ethic.domains window.'});" +
   "addEventListener('message',(m)=>{const d=m.data;if(m.origin!==app||!w||m.source!==w||!d||d.type!=='gwei-reply'||d.hash!==h||" +
   "typeof d.tx!=='string'||!/^0x[0-9a-f]{64}$/.test(d.tx)||typeof d.text!=='string'||e.encode(d.text).length>1024)return;" +
   "let l=f.previousElementSibling;while(l&&!l.classList.contains('replies'))l=l.previousElementSibling;if(!l)return;" +

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // gwei-mirror: keep a copy of every .gwei post on your IPFS node, so the posts stay online whatever
-// happens to gwei.domains. Run it next to IPFS Desktop or Kubo (`npx gwei-mirror`), or use the Docker
+// happens to ethic.domains. Run it next to IPFS Desktop or Kubo (`npx gwei-mirror`), or use the Docker
 // image, which brings its own node. README.md says more; mirror.mjs has the logic.
 
 import { homedir } from 'node:os';
@@ -10,7 +10,7 @@ import { DEFAULT_SOURCES, Kubo, Mirror } from './mirror.mjs';
 
 const HELP = `gwei-mirror: keep a copy of every .gwei post on your IPFS node.
 
-Reads the posts from Ethereum, fetches each one (from gwei.domains, IPFS or any
+Reads the posts from Ethereum, fetches each one (from ethic.domains, IPFS or any
 source you add), checks it against the hash on Ethereum, and pins it, with the
 blob that carries it. Then checks again every few minutes.
 
@@ -19,8 +19,8 @@ Usage: gwei-mirror [options]
   --ipfs <url>     your IPFS node's API (default: $IPFS_API or http://127.0.0.1:5001)
   --rpc <url>      an Ethereum RPC to read posts from, e.g. your own node; repeat for
                    more (default: public RPCs)
-  --source <url>   a gwei.domains-style API to fetch posts from; repeat for more
-                   (default: https://gwei.domains). Anything fetched is checked.
+  --source <url>   a ethic.domains-style API to fetch posts from; repeat for more
+                   (default: https://ethic.domains). Anything fetched is checked.
   --state <file>   where to keep progress (default: ~/.gwei-mirror/state.json)
   --every <min>    minutes between checks (default: 10)
   --once           check once and exit
@@ -81,7 +81,7 @@ if (!Object.keys(mirror.state.claims).length) say('reading the posts from Ethere
 for (const signal of ['SIGINT', 'SIGTERM']) process.on(signal, () => { say('stopped'); process.exit(0); });
 
 let last = '';
-for (;;) {
+for (; ;) {
   try {
     const { posts, pinned, added, waiting, block } = await mirror.round();
     const line = `${pinned} of ${posts} posts pinned` + (added ? ` (${added} new)` : '') +

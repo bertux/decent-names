@@ -10,14 +10,14 @@ import { DEFAULT_SOURCES, Kubo, Mirror } from './mirror.mjs';
 
 const HELP = `gwei-mirror: keep a copy of every .gwei post on your IPFS node.
 
-Reads the posts from Ethereum, fetches each one (from ethic.domains, IPFS or any
-source you add), checks it against the hash on Ethereum, and pins it, with the
+Reads the posts from Avalanche, fetches each one (from ethic.domains, IPFS or any
+source you add), checks it against the hash on Avalanche, and pins it, with the
 blob that carries it. Then checks again every few minutes.
 
 Usage: gwei-mirror [options]
 
   --ipfs <url>     your IPFS node's API (default: $IPFS_API or http://127.0.0.1:5001)
-  --rpc <url>      an Ethereum RPC to read posts from, e.g. your own node; repeat for
+  --rpc <url>      an Avalanche RPC to read posts from, e.g. your own node; repeat for
                    more (default: public RPCs)
   --source <url>   a ethic.domains-style API to fetch posts from; repeat for more
                    (default: https://ethic.domains). Anything fetched is checked.
@@ -75,7 +75,7 @@ const mirror = new Mirror({
   log: (line) => say(`  ${line}`),
 });
 say(`gwei-mirror: pinning .gwei posts on IPFS node ${node.ID} (${node.AgentVersion})`);
-if (!Object.keys(mirror.state.claims).length) say('reading the posts from Ethereum (the first run takes a minute)');
+if (!Object.keys(mirror.state.claims).length) say('reading the posts from Avalanche (the first run takes a minute)');
 
 // Progress is saved as it goes (atomically), and pinning twice is harmless, so stopping is just exiting.
 for (const signal of ['SIGINT', 'SIGTERM']) process.on(signal, () => { say('stopped'); process.exit(0); });
@@ -85,7 +85,7 @@ for (; ;) {
   try {
     const { posts, pinned, added, waiting, block } = await mirror.round();
     const line = `${pinned} of ${posts} posts pinned` + (added ? ` (${added} new)` : '') +
-      (waiting ? `, ${waiting} not found yet (retrying)` : '') + ` · Ethereum block ${block}`;
+      (waiting ? `, ${waiting} not found yet (retrying)` : '') + ` · Avalanche block ${block}`;
     if (line !== last || added) say(line);
     last = line;
   } catch (error) {

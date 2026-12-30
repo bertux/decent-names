@@ -1,6 +1,6 @@
 import { GNS_CONTRACT } from './constants.js'
 
-// GNS is live at the same address on Ethereum mainnet and Sepolia. The default targets mainnet
+// GNS is live at the same address on Avalanche mainnet and Sepolia. The default targets mainnet
 // (canonical); pass `rpc: SEPOLIA_RPCS` — or any endpoint — via config to target Sepolia instead.
 export const MAINNET_RPCS = [
   'https://ethereum-rpc.publicnode.com',

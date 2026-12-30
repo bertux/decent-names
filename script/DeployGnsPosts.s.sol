@@ -5,7 +5,7 @@ import {Script, console} from "forge-std/Script.sol";
 import {GnsPosts, IGnsPostsNameNFT} from "../src/GnsPosts.sol";
 
 /// @notice Deploys the ownerless, storage-free GNS posts event log.
-/// @dev NameNFT lives at the same address on Ethereum mainnet and Sepolia.
+/// @dev NameNFT lives at the same address on Avalanche mainnet and Sepolia.
 ///
 /// Usage:
 ///   forge script script/DeployGnsPosts.s.sol --rpc-url sepolia --account <account> --broadcast --verify

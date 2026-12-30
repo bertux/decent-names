@@ -564,7 +564,7 @@ export function renderProfile({ name, dappHash, pageUrl, profile, postsHtml = ''
   const links = (page.links || []).map(webLink).filter(Boolean);
   const display = displayName(name, t);
   const avatar = avatarUrl(profile.avatarImage || t.avatar);
-  const description = t.description || `${name} on the Gwei Name Service, an ownerless namespace on Ethereum.`;
+  const description = t.description || `${name} on the Gwei Name Service, an ownerless namespace on Avalanche.`;
   const dapp = `https://ethic.domains/#${dappHash}`;
   const rows = profileRows(profile).map(([label, value]) => `<div><span>${label}</span>${value}</div>`).join('');
   const badges = nameBadges(name, profile);

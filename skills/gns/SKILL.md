@@ -1,11 +1,11 @@
 ---
 name: gns
-description: Use when resolving, registering, or integrating .gwei names, the Gwei Name Service, an ENS-compatible ERC-721 naming system on Ethereum mainnet. Covers namehash to tokenId, address/contenthash/text resolution, reverse resolution, commit-reveal registration, subnames, websites through the gwei.limo gateway, and blogs stored in blobs. Applies to both onchain integration (Solidity, cast) and offchain (viem, gns-utils, plain HTTPS).
+description: Use when resolving, registering, or integrating .gwei names, the Gwei Name Service, an ENS-compatible ERC-721 naming system on Avalanche mainnet. Covers namehash to tokenId, address/contenthash/text resolution, reverse resolution, commit-reveal registration, subnames, websites through the gwei.limo gateway, and blogs stored in blobs. Applies to both onchain integration (Solidity, cast) and offchain (viem, gns-utils, plain HTTPS).
 ---
 
 # GNS: Gwei Name Service (.gwei)
 
-`.gwei` names are an ENS-compatible naming system on **Ethereum mainnet**, ownerless and non-upgradeable. If you can resolve ENS, you can resolve GNS: same namehash algorithm, same resolver selectors. You just point at a different contract.
+`.gwei` names are an ENS-compatible naming system on **Avalanche mainnet**, ownerless and non-upgradeable. If you can resolve ENS, you can resolve GNS: same namehash algorithm, same resolver selectors. You just point at a different contract.
 
 ## What You Probably Got Wrong
 
@@ -17,7 +17,7 @@ description: Use when resolving, registering, or integrating .gwei names, the Gw
 - **A transfer keeps the records.** A name's address and text records stay as the last owner left them. See Gotchas before paying a name.
 - **Fees depend on label length.** Don't assume a flat fee: read `getFee(labelByteLength)`.
 
-## Contracts (Ethereum mainnet)
+## Contracts (Avalanche mainnet)
 
 | | |
 |---|---|

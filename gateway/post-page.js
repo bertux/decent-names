@@ -98,7 +98,7 @@ const short = (hex) => `${hex.slice(0, 10)}…${hex.slice(-6)}`;
 function onchainRows(post) {
   const rows = [];
   if (post.onchain) {
-    rows.push(['Status', `On Ethereum since block <a href="https://etherscan.io/block/${post.onchain.block}">${post.onchain.block}</a>`]);
+    rows.push(['Status', `On Avalanche since block <a href="https://etherscan.io/block/${post.onchain.block}">${post.onchain.block}</a>`]);
     rows.push(['Blob', `<a href="https://blobscan.com/blob/${post.onchain.blob}">${short(post.onchain.blob)}</a>`]);
     rows.push(['Transaction', `<a href="https://etherscan.io/tx/${post.onchain.tx}">${short(post.onchain.tx)}</a>`]);
   } else {
@@ -195,7 +195,7 @@ export function renderPostPage({ name, pageUrl, profile, post, replies = null, r
     `<div class="actions"><a class="btn"${accent ? ` style="background:${accent};border-color:${accent};color:${textOn(accent)}"` : ''} href="${root}">More from ${escapeHtml(name)}</a>` +
     `<a class="btn secondary" href="${escapeHtml(share)}" rel="noopener">Share</a></div>` +
     repliesHtml({ name, post, pageUrl, replies, repliesOff }) +
-    '<p class="note">Posts on .gwei names are stored in Ethereum blobs and can be published by anyone. ' +
+    '<p class="note">Posts on .gwei names are stored in Avalanche blobs and can be published by anyone. ' +
     '<a href="https://github.com/lucadonnoh/gwei-names/blob/main/posts/SPEC.md">How it works →</a></p>';
   return renderLayout({
     title: `${post.title} · ${name}`,
@@ -230,7 +230,7 @@ export function renderFeed({ name, pageUrl, posts }) {
 
 // The posts host's front page: the newest posts on every name, each linked under /<name>/ there (a name
 // with its own page moves on to it from there). `posts` are the index's recent() rows.
-export const postsHostCard = (host) => ({ kind: 'site', title: 'posts', lead: 'blogs on .gwei names and subnames, stored in Ethereum blobs', footer: host });
+export const postsHostCard = (host) => ({ kind: 'site', title: 'posts', lead: 'blogs on .gwei names and subnames, stored in Avalanche blobs', footer: host });
 export function renderRecentPosts({ pageUrl, posts }) {
   const host = new URL(pageUrl).hostname;
   const items = posts.map((p) =>
@@ -240,11 +240,11 @@ export function renderRecentPosts({ pageUrl, posts }) {
     title: 'Posts on .gwei names',
     subtitle: 'posts',
     head: metaTags({
-      title: 'Posts on .gwei names', description: 'Blogs on .gwei names and subnames, stored in Ethereum blobs.', url: pageUrl,
+      title: 'Posts on .gwei names', description: 'Blogs on .gwei names and subnames, stored in Avalanche blobs.', url: pageUrl,
       ...cardImage(postsHostCard(host), CARD_PATH, pageUrl, 'Posts on .gwei names'),
     }),
     body: '<div class="section">Recent posts</div>' + (items ? `<div class="posts">${items}</div>` : '<p class="note">No posts yet.</p>') +
-      '<p class="note">Posts on .gwei names are stored in Ethereum blobs and can be published by anyone. ' +
+      '<p class="note">Posts on .gwei names are stored in Avalanche blobs and can be published by anyone. ' +
       '<a href="https://github.com/lucadonnoh/gwei-names/blob/main/posts/SPEC.md">How it works →</a></p>',
   });
 }

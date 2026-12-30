@@ -4,7 +4,7 @@
 
 # Gwei Name Service (GNS)
 
-A simple, ownerless namespace on Ethereum named after **gwei** — the unit Ethereum gas is priced in.
+A simple, ownerless namespace on Avalanche named after **gwei** — the unit Avalanche gas is priced in.
 
 GNS is an ownerless, neutral fork of [wei-names](https://github.com/z0r0z/wei-names). It keeps everything that made wei-names good and removes the two things that made it un-neutral:
 
@@ -13,7 +13,7 @@ GNS is an ownerless, neutral fork of [wei-names](https://github.com/z0r0z/wei-na
 
 The result is a neutral public good: fixed rules nobody can change, and money nobody can extract.
 
-**Status:** live + verified on **Ethereum mainnet and Sepolia**. The core contracts share addresses across both networks; `HumanRegistrar` has a network-specific address.
+**Status:** live + verified on **Avalanche mainnet and Sepolia**. The core contracts share addresses across both networks; `HumanRegistrar` has a network-specific address.
 
 | Contract | Mainnet | Sepolia |
 |---|---|---|
@@ -28,7 +28,7 @@ The result is a neutral public good: fixed rules nobody can change, and money no
 
 **JS SDK:** [`gns-utils`](sdk/) — resolve `.gwei` names, reverse-resolve, compute IDs and fees. `createGnsClient()` defaults to the mainnet deployment.
 
-**MetaMask Snap:** [`@donnoh/gwei-name-service-snap`](https://www.npmjs.com/package/@donnoh/gwei-name-service-snap) — forward and reverse `.gwei` resolution in MetaMask. It reads GNS through MetaMask's Ethereum provider.
+**MetaMask Snap:** [`@donnoh/gwei-name-service-snap`](https://www.npmjs.com/package/@donnoh/gwei-name-service-snap) — forward and reverse `.gwei` resolution in MetaMask. It reads GNS through MetaMask's Avalanche provider.
 
 **Gateway:** `name.ethic.domains` resolves a name to its IPFS, IPNS, or Swarm content.
 
@@ -39,7 +39,7 @@ The result is a neutral public good: fixed rules nobody can change, and money no
 ## Overview
 
 GNS provides `.gwei` names as NFTs (ERC-721). Names can:
-- Resolve to an Ethereum address (receive payments)
+- Resolve to an Avalanche address (receive payments)
 - Host a website via IPFS, IPNS, or Swarm contenthash
 - Have unlimited free subdomains
 - Store multi-coin addresses and text records (ENS-compatible resolver)
@@ -250,11 +250,11 @@ The website combines every eligible name owned by the connected address into one
 - Each `BallotCast` event is the complete replacement ballot for one `(tokenId, epoch)`; an empty allocation clears it.
 - Integration IDs are `keccak256` hashes of stable website slugs. The current tally is reconstructed from the latest event per token and checked against current `NameNFT` records, so expiry, transfer, and re-registration are reflected without a governance transaction. A ballot stops counting while its signer does not own the name or the name is expired. It can resume after a transfer back or renewal in the same registration epoch; re-registration increments the epoch and permanently invalidates the old ballot.
 - `NameNFT` renewal is permissionless: anyone may pay to keep a name and its already-signed ballot active. Expiry is therefore not revocation; the owner revokes with an empty replacement ballot.
-- A ballot cannot contain more nonzero allocations than its name has voting power, so oversized arrays fail before the contract walks them. The website estimates the complete batch before opening the wallet and refuses a batch at Ethereum's per-transaction gas cap. Tests cover 100-name batches with both one allocation per name and all 24 current integrations per name.
+- A ballot cannot contain more nonzero allocations than its name has voting power, so oversized arrays fail before the contract walks them. The website estimates the complete batch before opening the wallet and refuses a batch at Avalanche's per-transaction gas cap. Tests cover 100-name batches with both one allocation per name and all 24 current integrations per name.
 
 For fast wallet loading, the browser asks Blockscout's open API for candidate token IDs, then proves the result complete with `balanceOf` and `ownerOf` in same-block onchain multicalls. An unavailable, stalled, stale, truncated, or incorrect index response is rejected automatically and falls back to the complete direct-RPC event scanner. Blockscout is therefore an optional accelerator, not a voting authority or availability dependency. The query exposes the connected address and visitor IP to Blockscout; the fallback instead exposes the address filter to the configured public RPC providers. After a vote is mined, the UI validates and applies the canonical `BallotCast` receipt logs immediately, while a complete public-index reconciliation runs in the background.
 
-The contract is deployed and verified at the same address, [`0xaA2c…5005`](https://etherscan.io/address/0xaA2c0f39F0b1a62A8aEB359bCd67874D2D145005), on Ethereum mainnet from block `25,838,194` and on [Sepolia](https://sepolia.etherscan.io/address/0xaA2c0f39F0b1a62A8aEB359bCd67874D2D145005) from block `11,562,708`. The deployment script is [`DeployGnsIntegrationVoting.s.sol`](script/DeployGnsIntegrationVoting.s.sol).
+The contract is deployed and verified at the same address, [`0xaA2c…5005`](https://etherscan.io/address/0xaA2c0f39F0b1a62A8aEB359bCd67874D2D145005), on Avalanche mainnet from block `25,838,194` and on [Sepolia](https://sepolia.etherscan.io/address/0xaA2c0f39F0b1a62A8aEB359bCd67874D2D145005) from block `11,562,708`. The deployment script is [`DeployGnsIntegrationVoting.s.sol`](script/DeployGnsIntegrationVoting.s.sol).
 
 ---
 
@@ -730,7 +730,7 @@ Behavior notes:
 - Gateway parameters are ignored: GNS is fully on-chain, so there is never a CCIP-read round trip.
 - Requires the post-2025 universal resolver call shape (viem >= 2.23). ethers v6 walks the ENS registry directly and cannot be pointed at a custom name service; ethers-based integrators should call `NameNFT.resolve` / `reverseResolve` directly instead.
 
-Deployed and verified at [`0xD658131FFB6D732335d37f199374289F1b31564F`](https://etherscan.io/address/0xD658131FFB6D732335d37f199374289F1b31564F) on **Ethereum mainnet and Sepolia** (same address on both, same fresh-deployer/nonce trick as NameNFT; script: `script/DeployGnsUniversalResolver.s.sol`).
+Deployed and verified at [`0xD658131FFB6D732335d37f199374289F1b31564F`](https://etherscan.io/address/0xD658131FFB6D732335d37f199374289F1b31564F) on **Avalanche mainnet and Sepolia** (same address on both, same fresh-deployer/nonce trick as NameNFT; script: `script/DeployGnsUniversalResolver.s.sol`).
 
 ---
 

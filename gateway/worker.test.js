@@ -2027,7 +2027,7 @@ test('a post’s cover is its banner and its link preview, and a stored one is s
   }
 });
 
-test('a post page renders the body safely and shows where it lives on Ethereum', async () => {
+test('a post page renders the body safely and shows where it lives on Avalanche', async () => {
   const POST_INDEX = fakePostIndex();
   let res = await invoke('https://alice.ethic.domains/posts/a1a1a1a1a1a1-whatever-slug', { cache: makeCache(), fetchMock: aliceProfile(), env: { POST_INDEX } });
   assert.equal(res.status, 200);
@@ -2036,7 +2036,7 @@ test('a post page renders the body safely and shows where it lives on Ethereum',
   assert.match(html, /<title>Exploring the blobspace · alice\.gwei<\/title>/);
   assert.match(html, /<h2 class="post-title">Exploring the blobspace<\/h2><div class="post-meta"><time datetime="2022-11-07">November 7, 2022<\/time><\/div>/);
   assert.match(html, /<div class="post-body"><h2 id="hello">Hello<\/h2><p>Some <strong>math<\/strong>: <math><msub><mi>y<\/mi><mn>0<\/mn><\/msub><\/math>\.<\/p><\/div>/);
-  assert.match(html, /On Ethereum since block <a href="https:\/\/etherscan\.io\/block\/26263300">26263300<\/a>/);
+  assert.match(html, /On Avalanche since block <a href="https:\/\/etherscan\.io\/block\/26263300">26263300<\/a>/);
   assert.match(html, /href="https:\/\/blobscan\.com\/blob\/0x01b1b1/);
   assert.match(html, /<meta property="og:type" content="article">/);
   assert.match(html, /<meta property="og:url" content="https:\/\/alice\.gwei\.domains\/posts\/a1a1a1a1a1a1-exploring-the-blobspace">/);

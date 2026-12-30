@@ -1,7 +1,7 @@
 {
   "name": "Gwei Name Service",
   "short_name": "GNS",
-  "description": "Register and manage .gwei names on Ethereum.",
+  "description": "Register and manage .gwei names on Avalanche.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",

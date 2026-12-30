@@ -670,7 +670,7 @@ async function answerApi(request, url, env) {
       return apiJson(await index.replyArchive(after, limit), 200, 'public, max-age=30');
     }
     if (path === '/api/posts') {
-      // Every post on Ethereum, oldest found first, for mirrors: pass `next` back as `after` to read on.
+      // Every post on Avalanche, oldest found first, for mirrors: pass `next` back as `after` to read on.
       const after = Math.max(Number.parseInt(url.searchParams.get('after'), 10) || 0, 0);
       const limit = Math.min(Math.max(Number.parseInt(url.searchParams.get('limit'), 10) || 100, 1), 200);
       return apiJson(await index.archive(after, limit), 200, 'public, max-age=30');

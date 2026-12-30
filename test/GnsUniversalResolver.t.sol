@@ -316,7 +316,7 @@ contract GnsUniversalResolverTest is Test {
 }
 
 /// @title GnsUniversalResolver Mainnet Fork Tests
-/// @notice Points a freshly deployed adapter at the live NameNFT on Ethereum mainnet and
+/// @notice Points a freshly deployed adapter at the live NameNFT on Avalanche mainnet and
 ///         checks that answers through the adapter match direct NameNFT reads.
 contract GnsUniversalResolverMainnetForkTest is Test {
     address constant NAME_NFT = 0x9D51D507BC7264d4fE8Ad1cf7Fe191933A0a81d6;

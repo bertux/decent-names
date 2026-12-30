@@ -94,9 +94,9 @@ test('the event topics and contract are the gateway’s', () => {
   assert.equal(Number(/POSTS_FROM_BLOCK = '(\d+)'/.exec(toml)[1]), FROM_BLOCK);
 });
 
-test('every post on Ethereum is pinned, with its blob, by the CIDs Kubo gives them, and nothing else', withDir(async (dir) => {
+test('every post on Avalanche is pinned, with its blob, by the CIDs Kubo gives them, and nothing else', withDir(async (dir) => {
   const world = fakeWorld();
-  const a = post('On Ethereum');
+  const a = post('On Avalanche');
   const blobA = encodeBlob([a.bytes]);
   const vhA = blobVersionedHash(blobA);
   const pending = post('Authorized, never published');

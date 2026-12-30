@@ -5,7 +5,7 @@ import {Script, console} from "forge-std/Script.sol";
 import {GnsIntegrationVoting, IGnsVotingNameNFT} from "../src/GnsIntegrationVoting.sol";
 
 /// @notice Deploys the ownerless, stateless GNS integration ballot emitter.
-/// @dev NameNFT lives at the same address on Ethereum mainnet and Sepolia.
+/// @dev NameNFT lives at the same address on Avalanche mainnet and Sepolia.
 ///
 /// Usage:
 ///   forge script script/DeployGnsIntegrationVoting.s.sol --rpc-url sepolia --account <account> --broadcast --verify

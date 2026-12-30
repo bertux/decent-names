@@ -29,7 +29,7 @@ interface IRegistrarConfig {
 ///         Simulate first (no key, no broadcast):
 ///           forge script script/DeployHumanRegistrar.s.sol --rpc-url sepolia --sender <deployer>
 contract DeployHumanRegistrar is Script {
-    // zkPassport verifier — same deterministic address on Ethereum mainnet, Sepolia and Base.
+    // zkPassport verifier — same deterministic address on Avalanche mainnet, Sepolia and Base.
     address constant VERIFIER = 0x1D000001000EFD9a6371f4d90bB8920D5431c0D8;
     // Gwei Name Service on Sepolia (NameNFT shares its mainnet address).
     address constant NAME_NFT = 0x9D51D507BC7264d4fE8Ad1cf7Fe191933A0a81d6;

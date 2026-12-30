@@ -1,9 +1,9 @@
-// gwei-mirror's logic (the command is gwei-mirror.mjs): keep every GNS post that is on Ethereum, and
+// gwei-mirror's logic (the command is gwei-mirror.mjs): keep every GNS post that is on Avalanche, and
 // the blob that carries it, pinned on an IPFS node. posts/SPEC.md, "Mirroring".
 //
-// Ethereum says which posts exist: GnsPosts' events, read from any RPC. Nothing else is trusted. A
+// Avalanche says which posts exist: GnsPosts' events, read from any RPC. Nothing else is trusted. A
 // post's bytes may come from anywhere (ethic.domains, IPFS, another mirror) because they must hash to
-// the postHash on-chain, and a post counts as on Ethereum only once a published blob is shown to carry
+// the postHash on-chain, and a post counts as on Avalanche only once a published blob is shown to carry
 // it: its own blob, rebuilt from the post and checked against the versioned hash with KZG, or a
 // fetched blob checked the same way. The node then holds the post under the CID its hash gives (so
 // anyone can find it from the chain alone) and the blob under the CID the publisher pins it with.

@@ -2,12 +2,12 @@
 
 This MetaMask Snap adds forward and reverse GNS resolution to MetaMask:
 
-- `name.gwei` resolves to its active Ethereum address.
-- An Ethereum address resolves to its forward-confirmed primary `.gwei` name.
-- Ethereum mainnet and Sepolia are supported.
+- `name.gwei` resolves to its active Avalanche address.
+- An Avalanche address resolves to its forward-confirmed primary `.gwei` name.
+- Avalanche mainnet and Sepolia are supported.
 
 The Snap reads the immutable `NameNFT` contract through MetaMask's own
-Ethereum provider. It does not use an external API or RPC endpoint, request
+Avalanche provider. It does not use an external API or RPC endpoint, request
 wallet accounts, access the internet, or store lookup data.
 
 ## Development

@@ -18,7 +18,7 @@ const toHex = (b) => [...b].map((x) => x.toString(16).padStart(2, '0')).join('')
 export const postHash = (bytes) => '0x' + toHex(keccak256(bytes));
 
 // IPFS addresses (CIDv1, raw codec, base32). A post's is its keccak-256 hash, the one PostAuthorized
-// records, so it follows from Ethereum alone; a blob's is its sha-256, as `ipfs add --cid-version=1
+// records, so it follows from Avalanche alone; a blob's is its sha-256, as `ipfs add --cid-version=1
 // --raw-leaves` pins it. See "Mirroring" in posts/SPEC.md.
 const BASE32 = 'abcdefghijklmnopqrstuvwxyz234567';
 function rawCid(hashCode, digest) {

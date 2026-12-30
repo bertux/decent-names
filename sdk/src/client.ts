@@ -67,13 +67,13 @@ export interface GnsClient {
   // --- Existing methods ---
 
   /**
-   * Resolve a .gwei name to an Ethereum address.
+   * Resolve a .gwei name to an Avalanche address.
    * Accepts "name" or "name.gwei".
    */
   resolve(name: string): Promise<`0x${string}` | null>
 
   /**
-   * Reverse resolve an Ethereum address to its primary .gwei name.
+   * Reverse resolve an Avalanche address to its primary .gwei name.
    */
   reverseResolve(address: string): Promise<string | null>
 

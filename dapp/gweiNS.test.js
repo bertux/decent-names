@@ -1241,7 +1241,7 @@ test('integration voting estimates the complete batch before opening the wallet'
   assert.ok(estimate < cast, 'gas estimation must happen before the signing request');
   assert.match(source, /estimatedGas >= VOTING_MAX_TX_GAS/);
   assert.match(html, /const VOTING_MAX_TX_GAS = 1n << 24n;/);
-  assert.match(source, /too large for one Ethereum transaction/i);
+  assert.match(source, /too large for one Avalanche transaction/i);
 });
 
 test('integration voting translates contract reverts into useful messages', () => {
@@ -1391,7 +1391,7 @@ test('offers SLOW as a timelocked mainnet send with explicit timing', () => {
   const sendMarkup = html.slice(start, end);
 
   assert.match(sendMarkup, /id="netSlow"[^>]+setNetwork\('slow'\)[^>]*>Timelocked · SLOW</);
-  assert.match(sendMarkup, /Send mode · Ethereum/);
+  assert.match(sendMarkup, /Send mode · Avalanche/);
   assert.doesNotMatch(sendMarkup, /netBase|setNetwork\('base'\)|→ Base/);
   assert.match(sendMarkup, /id="slowDelay"/);
   assert.match(sendMarkup, /<option value="86400" selected>1 day<\/option>/);
@@ -1407,7 +1407,7 @@ test('offers SLOW as a timelocked mainnet send with explicit timing', () => {
   assert.doesNotMatch(sendMarkup, /slowSendSummary|updateSlowSendSummary/);
   assert.match(sendMarkup, /loadSlowTransfers\(\)/);
 
-  const netGuardStart = html.indexOf('// The Ethereum send modes');
+  const netGuardStart = html.indexOf('// The Avalanche send modes');
   const netGuardEnd = html.indexOf('// Point the footer', netGuardStart);
   assert.match(html.slice(netGuardStart, netGuardEnd), /NET\.chainId !== 1/);
 });
@@ -1430,7 +1430,7 @@ test('SLOW delay formatting uses readable windows', () => {
   assert.equal(context.formatSlowDelay(259200), '3 days');
 });
 
-test('send flow supports only standard and timelocked Ethereum transfers', () => {
+test('send flow supports only standard and timelocked Avalanche transfers', () => {
   const start = html.indexOf('async function doSendEth(event)');
   const end = html.indexOf('// Verify name', start);
   const sendSource = html.slice(start, end);
@@ -2939,8 +2939,8 @@ test('custom RPC: replaces every read, is only ever set by the form, and is kept
   assert.ok(save.indexOf('await testRpcUrl(url)') < save.indexOf("localStorage.setItem('gwei_rpc'"), 'tested before it is saved');
   assert.match(html, /await ask\('eth_getLogs', \[\{/, 'a node that serves no logs can’t list names or load voting');
   assert.match(html, /if \(reply\.result !== undefined && BigInt\(reply\.result\) !== BigInt\(CHAIN_ID\)\) throw rpcUnavailableError/, 'and it is checked again on every load');
-  assert.match(html, /'Your RPC isn’t answering for Ethereum\. Change it under RPC at the bottom of this page\.'/);
-  assert.match(html, /!== BigInt\(CHAIN_ID\)\) throw new Error\('That RPC isn’t on Ethereum mainnet\.'\);/);
+  assert.match(html, /'Your RPC isn’t answering for Avalanche\. Change it under RPC at the bottom of this page\.'/);
+  assert.match(html, /!== BigInt\(CHAIN_ID\)\) throw new Error\('That RPC isn’t on Avalanche mainnet\.'\);/);
   assert.doesNotMatch(html, /searchParams\.get\('rpc'\)|URLSearchParams\(location\.search\)\.get\('rpc'\)/, 'no link can set it');
 });
 
@@ -3239,7 +3239,7 @@ test('the Signal username field accepts only Signal-shaped usernames', () => {
   assert.match(html, /next\['org\.signal'\] && !SIGNAL_USERNAME\.test\(next\['org\.signal'\]\)/, 'saving checks it');
 });
 
-test('the page is Ethereum only, even for a visitor who once picked Sepolia', () => {
+test('the page is Avalanche only, even for a visitor who once picked Sepolia', () => {
   const start = html.indexOf("const NET_STORAGE_KEY = 'gwei_network';");
   const end = html.indexOf('const ACTIVE_NET', start);
   const store = new Map([['gwei_network', 'sepolia']]);

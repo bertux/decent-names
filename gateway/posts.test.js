@@ -886,7 +886,7 @@ test('authorized bytes that never reach a blob expire; posts in a blob and the b
   assert.ok(store.raw(done.hash));
   assert.equal(toHex(store.blobBytes(vh)), toHex(blob), 'and so does the blob, padded back to its full size');
   assert.ok(store.rows('SELECT LENGTH(bytes) AS n FROM blob WHERE vh = ?', vh)[0].n < 1000, 'stored without the zero padding');
-  assert.ok(store.forToken(TOKEN, ALICE)[0].onchain, 'the post stays on Ethereum in the index');
+  assert.ok(store.forToken(TOKEN, ALICE)[0].onchain, 'the post stays on Avalanche in the index');
   const detail = store.detail(done.hash);
   assert.equal(detail.cid, postCid(done.hash));
   assert.equal(detail.onchain.cid, await blobCid(blob));
@@ -934,7 +934,7 @@ test('the archive lists every post a blob carries once, in the order the index f
   assert.equal(first.time, world.timestamp(500));
   assert.deepEqual(first.authorizations, [{ token: TOKEN, name: 'alice.gwei', author: ALICE }, { token: TOKEN2, name: null, author: BOB }]);
   page = store.archive(page.next, 10);
-  assert.deepEqual(page.posts.map((p) => p.title), ['Second'], 'removed posts are listed too: they are on Ethereum');
+  assert.deepEqual(page.posts.map((p) => p.title), ['Second'], 'removed posts are listed too: they are on Avalanche');
   const cursor = page.next;
   assert.deepEqual(store.archive(cursor, 10), { posts: [], next: cursor }, 'caught up');
 

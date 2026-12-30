@@ -335,7 +335,7 @@ function decodeReturn(types, hex) {
 }
 
 // JSON body for a `returns` attribute: `()` is the raw return data, anything else is ABI-decoded
-// with quantities as compact hex, as in the Ethereum JSON-RPC encoding.
+// with quantities as compact hex, as in the Avalanche JSON-RPC encoding.
 export function encodeAutoReturn(resultHex, returns) {
   const hex = (resultHex || '0x').slice(2);
   if (returns === '()') return JSON.stringify(['0x' + hex]);

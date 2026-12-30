@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 import { renderCard } from '../share-card.js';
 
 const cards = {
-  'og-card.png': { kind: 'site', title: 'yourname.gwei', lead: 'The ownerless and unruggable ENS alternative on Ethereum.', footer: 'ethic.domains' },
+  'og-card.png': { kind: 'site', title: 'yourname.gwei', lead: 'The ownerless and unruggable ENS alternative on Avalanche.', footer: 'ethic.domains' },
   'og-card-guide.png': { kind: 'site', title: 'Host a website on your .gwei name', lead: 'IPFS, Swarm or a contract. No servers, no DNS.', footer: 'ethic.domains/guide' },
 };
 for (const [file, card] of Object.entries(cards)) {

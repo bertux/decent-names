@@ -115,9 +115,9 @@ A client shows a post under name `N` (token `T`) when all of these hold:
    doesn't matter: a blob, an upload, a friend.
 3. There is no `PostRemoved(T, h, author)` after `author`'s latest `PostAuthorized(T, h, …)`.
 
-A post is **on Ethereum** when, additionally, the blob its authorization names was published
+A post is **on Avalanche** when, additionally, the blob its authorization names was published
 (`BlobPublished(blobHash, …)`, by anyone) and that blob's payload contains bytes hashing to `h`.
-Clients may show authorized posts that aren't on Ethereum yet, marked as pending. The gateway does
+Clients may show authorized posts that aren't on Avalanche yet, marked as pending. The gateway does
 so for one day.
 
 Blobs leave ordinary beacon nodes after about 18 days (4096 epochs). Indexers should fetch the blobs
@@ -127,7 +127,7 @@ that authorized posts point at well before then and keep them. Blob archives suc
 ## Mirroring
 
 A post's bytes are named by its `postHash`, so they can be kept and served by anyone, and checked by
-anyone against Ethereum. On IPFS:
+anyone against Avalanche. On IPFS:
 
 - **A post** is a raw block whose CID is its `postHash`: CIDv1, raw codec (`0x55`), keccak-256 multihash
   (`0x1b`), base32 (`bafkrwi…`). It follows from the `PostAuthorized` event alone, so a client can
@@ -165,7 +165,7 @@ contract and no publisher are involved: the transaction is the reply, and its se
   `gwei-replies` text record decides first: space-separated `<post id>:on` or `<post id>:off` entries
   (the post id is the 12 hex digits after `0x`, as in its URL; the last entry for a post wins), so an
   owner can turn an old post on, or change their mind, without a new post. It is a display choice:
-  replies sent to the room stay on Ethereum, and the gateway's API lists them all. A post that takes
+  replies sent to the room stay on Avalanche, and the gateway's API lists them all. A post that takes
   no replies has no reply section at all.
 
 **Sending.** A post page has a reply box, but a post page lives on its name's own host, where the
@@ -212,7 +212,7 @@ replies.
 |---|---|
 | `POST /api/posts` (body: post bytes) | `{ "hash" }`; anyone may upload. Bytes no owner authorizes are dropped after a day; bytes of an already-authorized hash are always accepted |
 | `GET /api/posts?after=<seq>&limit=<n>` | every post a blob carries, in the order the index found them, with their CIDs: `{ "posts", "next" }`. Pass `next` back as `after` to read on; a post found later always comes after it, so polling sees each once. Nothing is filtered by the validity rules |
-| `GET /api/posts/<hash>` | the post, its CID, its authorizations, and where it is on Ethereum (with the blob's CID) |
+| `GET /api/posts/<hash>` | the post, its CID, its authorizations, and where it is on Avalanche (with the blob's CID) |
 | `GET /api/posts/<hash>/raw` | the exact post bytes |
 | `GET /api/replies?after=<seq>&limit=<n>` | every reply, in the order the index found them: `{ "replies", "next" }`, each with its sender's name, its post (`hash`, `title`, `name`, `url`) and `shown`, whether that post takes replies now (`null` when unknown). Pass `next` back as `after`; a reply found later always comes after it |
 | `GET /api/posts/<hash>/replies` | `{ "room", "replies" }`: every reply sent to the post's room, oldest first, each with its sender's `name` and its `system` (`gns`, `wns`, `ens`, or both `null`), whether or not the post shows them |

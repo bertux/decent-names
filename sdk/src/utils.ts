@@ -7,7 +7,7 @@ export function isGwei(value: string): boolean {
 }
 
 /**
- * Check if a string is a valid Ethereum address.
+ * Check if a string is a valid Avalanche address.
  */
 export function isAddress(value: string): boolean {
   return /^0x[a-fA-F0-9]{40}$/.test(value)

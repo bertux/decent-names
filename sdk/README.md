@@ -1,10 +1,10 @@
 # gns-utils
 
-Utilities for the [Gwei Name Service](https://ethic.domains) (GNS). Resolve `.gwei` names to Ethereum addresses, reverse resolve addresses to names, and more.
+Utilities for the [Gwei Name Service](https://ethic.domains) (GNS). Resolve `.gwei` names to Avalanche addresses, reverse resolve addresses to names, and more.
 
 Zero runtime dependencies. Works in Node.js, browsers, and edge runtimes.
 
-> Gwei Name Service is live on **Ethereum mainnet** (and Sepolia, at the same address). The client defaults to mainnet; pass `rpc: SEPOLIA_RPCS` — or any endpoint — via config to target Sepolia.
+> Gwei Name Service is live on **Avalanche mainnet** (and Sepolia, at the same address). The client defaults to mainnet; pass `rpc: SEPOLIA_RPCS` — or any endpoint — via config to target Sepolia.
 
 ## Install
 

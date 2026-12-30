@@ -111,7 +111,7 @@ async function ethCall(data: Hex): Promise<Hex> {
   });
 
   if (typeof result !== 'string' || !/^0x[0-9a-fA-F]*$/u.test(result)) {
-    throw new Error('Ethereum provider returned invalid call data.');
+    throw new Error('Avalanche provider returned invalid call data.');
   }
   return result as Hex;
 }

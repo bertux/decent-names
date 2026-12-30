@@ -40,7 +40,7 @@ const encodedDomain = encodeStringResult('test.gwei');
 const encodedEmptyDomain = encodeStringResult('');
 
 describe('onNameLookup', () => {
-  it('resolves a .gwei name on Ethereum mainnet', async () => {
+  it('resolves a .gwei name on Avalanche mainnet', async () => {
     const { mockJsonRpcOnce, onNameLookup } = await installSnap();
     mockJsonRpcOnce((request) => {
       if (request.method !== 'eth_call') {

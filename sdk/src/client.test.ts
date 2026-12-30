@@ -4,7 +4,7 @@ import { createGnsClient } from './client.js'
 import { GNS_CONTRACT } from './constants.js'
 import { SEPOLIA_RPCS } from './rpc.js'
 
-// Integration tests — these hit real Ethereum RPC endpoints and resolve against the live GNS
+// Integration tests — these hit real Avalanche RPC endpoints and resolve against the live GNS
 // contract. The default RPC is now mainnet, so these pin to Sepolia, where the fixtures live.
 
 const gns = createGnsClient({ rpc: SEPOLIA_RPCS })

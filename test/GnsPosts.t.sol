@@ -244,7 +244,7 @@ contract GnsPostsTest is GnsPostsBase {
     }
 
     function test_RevertAuthorizeUnregisteredOrExpired() public {
-        uint256 nobody = nft.computeId("nobody.gwei");
+        uint256 nobody = nft.computeId("nobody.avax");
         vm.prank(alice);
         vm.expectRevert(abi.encodeWithSelector(GnsPosts.InactiveName.selector, nobody));
         posts.authorize(nobody, POST, BLOB, address(0));
@@ -708,7 +708,7 @@ contract GnsPostsForkTest is Test {
         if (!vm.envOr("FORK_TESTS", false)) return;
         vm.createSelectFork("main3");
         GnsPosts posts = new GnsPosts(IGnsPostsNameNFT(NAME_NFT));
-        uint256 tokenId = NameNFT(NAME_NFT).computeId("donnoh.gwei");
+        uint256 tokenId = NameNFT(NAME_NFT).computeId("donnoh.avax");
         address owner = NameNFT(NAME_NFT).ownerOf(tokenId);
         address publisher = makeAddr("publisher");
         bytes32 blob = bytes32(uint256(0x01) << 248 | 0xf0);

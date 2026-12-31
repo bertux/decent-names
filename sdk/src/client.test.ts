@@ -2,12 +2,12 @@ import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
 import { createGnsClient } from './client.js'
 import { GNS_CONTRACT } from './constants.js'
-import { SEPOLIA_RPCS } from './rpc.js'
+import { FUJI_RPCS } from './rpc.js'
 
-// Integration tests — these hit real Avalanche RPC endpoints and resolve against the live GNS
-// contract. The default RPC is now mainnet, so these pin to Sepolia, where the fixtures live.
+// Integration tests — these hit real Avalanche RPC endpoints and resolve against the live DeNS
+// contract. The default RPC is now mainnet, so these pin to Fuji, where the fixtures live.
 
-const gns = createGnsClient({ rpc: SEPOLIA_RPCS })
+const gns = createGnsClient({ rpc: FUJI_RPCS })
 
 describe('createGnsClient', () => {
   it('creates a client with default config', () => {
@@ -18,7 +18,7 @@ describe('createGnsClient', () => {
   })
 
   it('creates a client with custom rpc', () => {
-    const client = createGnsClient({ rpc: 'https://ethereum-sepolia-rpc.publicnode.com' })
+    const client = createGnsClient({ rpc: 'https://avalanche-fuji-c-chain-rpc.publicnode.com' })
     assert.ok(client)
   })
 })
@@ -30,18 +30,18 @@ describe('resolve', () => {
   })
 
   it('returns null for a non-existent name', async () => {
-    const result = await gns.resolve('thisshouldneverexist99999.gwei')
+    const result = await gns.resolve('thisshouldneverexist99999.avax')
     assert.equal(result, null)
   })
 
-  it('resolves a known .gwei name to an address', async () => {
-    // "test.gwei" resolves to a known address on Sepolia
-    const result = await gns.resolve('test.gwei')
+  it('resolves a known .avax name to an address', async () => {
+    // "test.avax" resolves to a known address on Fuji
+    const result = await gns.resolve('test.avax')
     assert.equal(result?.toLowerCase(), '0x30710E0CFF3530bB6D34C5bAAAf9c11267B56FC6'.toLowerCase())
   })
 
-  it('resolves with or without .gwei suffix', async () => {
-    const a = await gns.resolve('test.gwei')
+  it('resolves with or without .avax suffix', async () => {
+    const a = await gns.resolve('test.avax')
     const b = await gns.resolve('test')
     assert.equal(a, b)
   })
@@ -72,14 +72,14 @@ describe('resolveAny', () => {
     assert.equal(result, addr)
   })
 
-  it('resolves a .gwei name', async () => {
-    const result = await gns.resolveAny('test.gwei')
+  it('resolves a .avax name', async () => {
+    const result = await gns.resolveAny('test.avax')
     if (result !== null) {
       assert.match(result, /^0x[a-fA-F0-9]{40}$/)
     }
   })
 
-  it('returns null for non-.gwei domain names', async () => {
+  it('returns null for non-.avax domain names', async () => {
     const result = await gns.resolveAny('vitalik.eth')
     assert.equal(result, null)
   })
@@ -128,7 +128,7 @@ describe('expiresAt', () => {
 
 describe('getFullName', () => {
   it('returns the full name for a known token ID', async () => {
-    // First compute the tokenId for "test.gwei"
+    // First compute the tokenId for "test.avax"
     const tokenId = await gns.computeId('test')
     const result = await gns.getFullName(tokenId)
     if (result !== null) {
@@ -159,7 +159,7 @@ describe('balanceOf', () => {
   })
 
   it('returns a bigint for a valid address', async () => {
-    // Use the owner of "test.gwei"
+    // Use the owner of "test.avax"
     const owner = await gns.ownerOf('test')
     if (owner) {
       const result = await gns.balanceOf(owner)
@@ -193,9 +193,9 @@ describe('computeId', () => {
     assert.ok(result > 0n)
   })
 
-  it('returns same ID with or without .gwei suffix', async () => {
+  it('returns same ID with or without .avax suffix', async () => {
     const a = await gns.computeId('test')
-    const b = await gns.computeId('test.gwei')
+    const b = await gns.computeId('test.avax')
     assert.equal(a, b)
   })
 })
@@ -267,7 +267,7 @@ describe('encodeSetContentContract', () => {
   it('rejects a malformed object pointer before looking up the name', async () => {
     await assert.rejects(
       gns.encodeSetContentContract('test', {
-        chainId: 1,
+        chainId: 43114,
         address: '0xdeadbeef' as `0x${string}`,
       }),
       /40 hex characters/,

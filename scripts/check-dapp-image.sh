@@ -17,9 +17,9 @@ expect "/ is revalidated" "$h" 'cache-control: no-cache'
 etag=$(printf '%s' "$h" | sed -n 's/^[Ee][Tt][Aa][Gg]: //p')
 expect "/ has an ETag" "$etag" '.'
 expect "/ answers 304 to its ETag" "$(curl -sS -o /dev/null -w '%{http_code}' -H "If-None-Match: $etag" "$base/")" '^304$'
-expect "/ is the dapp" "$(curl -sS "$base/")" 'Gwei Name Service'
+expect "/ is the dapp" "$(curl -sS "$base/")" 'Decent Name Service'
 expect "/guide/ answers" "$(curl -sS -o /dev/null -w '%{http_code}' "$base/guide/")" '^200$'
-expect "/guide/ is the guide" "$(curl -sS "$base/guide/")" 'yourname\.gwei'
+expect "/guide/ is the guide" "$(curl -sS "$base/guide/")" 'yourname\.avax'
 h=$(header "$base/vendor/kzg.bundle.mjs")
 expect ".mjs is JavaScript" "$h" 'content-type: text/javascript'
 expect ".mjs is revalidated" "$h" 'cache-control: no-cache'

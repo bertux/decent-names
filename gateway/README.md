@@ -8,10 +8,10 @@ serves the site straight out of a smart contract over web3:// (ERC-6860), with n
 between; with neither record, a name whose address is a contract serving a site (`resolveMode()`
 naming a mode, or ERC-8244 `html()`) is served from it, as wei.limo does (`addressSite`).
 
-This is the one piece of off-chain infrastructure GNS relies on. It follows the standard ENS-style
+This is the one piece of off-chain infrastructure DeNS relies on. It follows the standard ENS-style
 contenthash-gateway pattern (the same idea as `eth.limo` for `.eth`) and also serves contract-hosted
 websites. The load-shaping design borrows the useful operational lessons from wei-names' open WNS
-gateway while retaining GNS's IPFS, IPNS, Swarm, and `contentcontract` paths.
+gateway while retaining DeNS's IPFS, IPNS, Swarm, and `contentcontract` paths.
 
 ## Deploy
 
@@ -43,8 +43,8 @@ You need the Cloudflare account that manages the `ethic.domains` zone.
 - **`diff.ethic.domains`** is a real service, not a gwei name, so the worker proxies it straight
   through to the Railway diff site (`RESERVED` in `worker.js`). Add more reserved subdomains there
   if you stand up other services under `ethic.domains`.
-- **`posts.gwei.limo`** (and `posts.ethic.domains`) is the posts host, not the name `posts.gwei`:
-  every name's profile and posts by path, `/<name>.gwei/…`, subnames included, and recent posts at `/`
+- **`posts.gwei.limo`** (and `posts.ethic.domains`) is the posts host, not the name `posts.avax`:
+  every name's profile and posts by path, `/<name>.avax/…`, subnames included, and recent posts at `/`
   (`servePostsHost` in `worker.js`; posts/SPEC.md). A top-level name without a website is redirected to
   its own host, and a website's 404 on one of its name's post paths (`postMoved`) redirects to the posts
   host, so post links outlive a website being set. Every name shares the origin, so it never serves a website, and every response that
@@ -99,7 +99,7 @@ You need the Cloudflare account that manages the `ethic.domains` zone.
   retained in broker memory.
 - **web3:// sites.** `contenthash` wins when a name has both records, so nothing that works today
   changes. Chains a `contentcontract` record may name live in the `CHAINS` table in `rpc-config.js`
-  (mainnet and Sepolia); adding one is a single entry. The gateway reads `resolveMode()` and serves
+  (mainnet and Fuji); adding one is a single entry. The gateway reads `resolveMode()` and serves
   auto mode (ERC-6860 method calls, `returns` JSON and ERC-7087 `mime.*` attributes, in
   `web3-auto.js`), manual mode and ERC-6944 resource-request (`"5219"`). In auto mode the root is a
   call with empty calldata; when that reverts or returns nothing, the gateway tries `html()` once
@@ -142,7 +142,7 @@ post's hash).
 
 The transport is GET/HEAD-only, rate/concurrency limited, and never proxies the
 Kubo admin API. Its CSP sandboxes direct browser visits so arbitrary IPFS HTML
-cannot access anything on the transport host. GNS applies its existing security
+cannot access anything on the transport host. DeNS applies its existing security
 headers on the isolated per-name origin.
 
 The public fallback is Filebase. ipfs.io and dweb.link (the code's built-in

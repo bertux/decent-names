@@ -1,6 +1,6 @@
 # The test suites a push or pull request can affect, and every suite nightly and on a manual run. A green
 # run on main is what deploys production (deploy.yml). The nightly run adds the suites that need live
-# networks (mainnet forks, Sepolia RPC), which can fail on a flaky public endpoint and so don't gate deploys.
+# networks (mainnet forks, Fuji RPC), which can fail on a flaky public endpoint and so don't gate deploys.
 name: CI
 
 on:
@@ -174,7 +174,7 @@ jobs:
           status=0
           timeout 180 docker run --name mirror gwei-mirror --once --rpc http://127.0.0.1:9 > mirror.log 2>&1 || status=$?
           cat mirror.log
-          [ "$status" = 1 ] && grep -q 'pinning .gwei posts on IPFS node' mirror.log && grep -q 'the check failed' mirror.log
+          [ "$status" = 1 ] && grep -q 'pinning .avax posts on IPFS node' mirror.log && grep -q 'the check failed' mirror.log
       - name: Publish the image
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         env:
@@ -214,7 +214,7 @@ jobs:
           version: ${{ env.FOUNDRY_VERSION }}
       - run: pnpm install --frozen-lockfile --ignore-scripts
       - run: pnpm check
-      # client.test.ts calls a live Sepolia RPC; it runs in the nightly `live` job instead.
+      # client.test.ts calls a live Fuji RPC; it runs in the nightly `live` job instead.
       - run: pnpm exec tsx --test $(ls src/*.test.ts | grep -v client.test.ts)
 
   snap:

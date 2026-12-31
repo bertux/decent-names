@@ -21,28 +21,28 @@ interface IRegistrarConfig {
     ) external;
 }
 
-/// @notice Deploys HumanRegistrar and points zkpassport.gwei's SubdomainRegistrar gate at it, so that
-///         `*.zkpassport.gwei` can be minted only via `HumanRegistrar.claim` (one name per passport, forever).
-/// @dev    Prerequisite: the deployer must already own `zkpassport.gwei` (register it via commit-reveal on
-///         the existing NameNFT first). Then run this AS that owner. Sepolia:
-///           forge script script/DeployHumanRegistrar.s.sol --rpc-url sepolia --account <keystore> --password-file <file> --broadcast --verify
+/// @notice Deploys HumanRegistrar and points zkpassport.avax's SubdomainRegistrar gate at it, so that
+///         `*.zkpassport.avax` can be minted only via `HumanRegistrar.claim` (one name per passport, forever).
+/// @dev    Prerequisite: the deployer must already own `zkpassport.avax` (register it via commit-reveal on
+///         the existing NameNFT first). Then run this AS that owner. Fuji:
+///           forge script script/DeployHumanRegistrar.s.sol --rpc-url fuji --account <keystore> --password-file <file> --broadcast --verify
 ///         Simulate first (no key, no broadcast):
-///           forge script script/DeployHumanRegistrar.s.sol --rpc-url sepolia --sender <deployer>
+///           forge script script/DeployHumanRegistrar.s.sol --rpc-url fuji --sender <deployer>
 contract DeployHumanRegistrar is Script {
-    // zkPassport verifier — same deterministic address on Avalanche mainnet, Sepolia and Base.
+    // zkPassport verifier — same deterministic address on Avalanche mainnet, Fuji and Base.
     address constant VERIFIER = 0x1D000001000EFD9a6371f4d90bB8920D5431c0D8;
-    // Gwei Name Service on Sepolia (NameNFT shares its mainnet address).
+    // Decent Name Service on Fuji (NameNFT shares its mainnet address).
     address constant NAME_NFT = 0x9D51D507BC7264d4fE8Ad1cf7Fe191933A0a81d6;
     address constant REGISTRAR = 0xc1D5245bfd98dDB7E73B33209B346b4FC0E03f3c;
 
     function run() external returns (HumanRegistrar hr, uint256 humanId) {
-        humanId = INameOps(NAME_NFT).computeId("zkpassport.gwei");
+        humanId = INameOps(NAME_NFT).computeId("zkpassport.avax");
         // Domain the proof binds to. "ethic.domains" for prod; set HR_DOMAIN=localhost for local testing.
         string memory hrDomain = vm.envOr("HR_DOMAIN", string("ethic.domains"));
-        // allowDevMode MUST be false on mainnet. Set HR_ALLOW_DEVMODE=true only for a Sepolia mock test.
+        // allowDevMode MUST be false on mainnet. Set HR_ALLOW_DEVMODE=true only for a Fuji mock test.
         bool allowDevMode = vm.envOr("HR_ALLOW_DEVMODE", false);
         // HR_DEPLOY_ONLY=true deploys the contract and skips configure + setApprovalForAll — for when the
-        // deployer key is not the zkpassport.gwei owner (mainnet: the owner runs those two calls itself).
+        // deployer key is not the zkpassport.avax owner (mainnet: the owner runs those two calls itself).
         bool deployOnly = vm.envOr("HR_DEPLOY_ONLY", false);
 
         vm.startBroadcast();
@@ -52,7 +52,7 @@ contract DeployHumanRegistrar is Script {
         );
 
         if (!deployOnly) {
-            // Re-point zkpassport.gwei's gate at the new registrar: free, flash mode, gate balance 1.
+            // Re-point zkpassport.avax's gate at the new registrar: free, flash mode, gate balance 1.
             // payout = address(0) → the registrar defaults it to the caller (the owner).
             IRegistrarConfig(REGISTRAR).configure(humanId, address(0), address(0), 0, true, address(hr), 1);
 
@@ -66,7 +66,7 @@ contract DeployHumanRegistrar is Script {
         console.log("HumanRegistrar    :", address(hr));
         console.log("domain            :", hrDomain);
         console.log("allowDevMode      :", allowDevMode);
-        console.log("zkpassport.gwei id     :", humanId);
+        console.log("zkpassport.avax id     :", humanId);
         console.log("gate reconfigured : gateToken = HumanRegistrar, minGateBalance = 1, free, flash");
     }
 }

@@ -98,9 +98,9 @@ const short = (hex) => `${hex.slice(0, 10)}…${hex.slice(-6)}`;
 function onchainRows(post) {
   const rows = [];
   if (post.onchain) {
-    rows.push(['Status', `On Avalanche since block <a href="https://etherscan.io/block/${post.onchain.block}">${post.onchain.block}</a>`]);
+    rows.push(['Status', `On Avalanche since block <a href="https://snowtrace.io/block/${post.onchain.block}">${post.onchain.block}</a>`]);
     rows.push(['Blob', `<a href="https://blobscan.com/blob/${post.onchain.blob}">${short(post.onchain.blob)}</a>`]);
-    rows.push(['Transaction', `<a href="https://etherscan.io/tx/${post.onchain.tx}">${short(post.onchain.tx)}</a>`]);
+    rows.push(['Transaction', `<a href="https://snowtrace.io/tx/${post.onchain.tx}">${short(post.onchain.tx)}</a>`]);
   } else {
     rows.push(['Status', 'Authorized by the owner, waiting for its blob']);
   }
@@ -110,7 +110,7 @@ function onchainRows(post) {
 
 // `post` is { hash, title, body, time, onchain } as returned by the post index.
 // Replies (replies-format.js), all of them, as ethchat shows a room: each sender by the name the index
-// found for it (GNS, else WNS, else ENS), else by address. Their text is shown as text, never markup.
+// found for it (DeNS, else WNS, else ENS), else by address. Their text is shown as text, never markup.
 const DAPP_REPLY = 'https://ethic.domains/#reply/';
 function senderLink(r, site) {
   const label = (suffix) => r.name.slice(0, -suffix.length);
@@ -118,14 +118,14 @@ function senderLink(r, site) {
   // A name's own host only for a plain label: anything a URL could read differently stays on ethic.domains,
   // but a subname (labels of the same kind) has its page on the posts host.
   if (r.system === 'gns') {
-    href = /^[a-z0-9-]+$/.test(label('.gwei')) && !['posts', 'diff'].includes(label('.gwei')) ? `https://${label('.gwei')}.${site}/`
-      : /^[a-z0-9-]+(?:\.[a-z0-9-]+)*$/.test(label('.gwei')) ? `https://posts.${site}/${r.name}/`
-        : `https://ethic.domains/#${encodeURIComponent(label('.gwei'))}`;
+    href = /^[a-z0-9-]+$/.test(label('.avax')) && !['posts', 'diff'].includes(label('.avax')) ? `https://${label('.avax')}.${site}/`
+      : /^[a-z0-9-]+(?:\.[a-z0-9-]+)*$/.test(label('.avax')) ? `https://posts.${site}/${r.name}/`
+        : `https://ethic.domains/#${encodeURIComponent(label('.avax'))}`;
   }
   else if (r.system === 'wns') href = `https://wei.domains/#${encodeURIComponent(label('.wei'))}`;
   else if (r.system === 'ens') href = `https://app.ens.domains/${encodeURIComponent(r.name)}`;
   if (r.name && href) return `<a href="${escapeHtml(href)}" rel="nofollow noopener">${escapeHtml(r.name)}</a>`;
-  return `<a href="https://etherscan.io/address/${escapeHtml(r.from)}" rel="nofollow noopener">${escapeHtml(r.from.slice(0, 6) + '…' + r.from.slice(-4))}</a>`;
+  return `<a href="https://snowtrace.io/address/${escapeHtml(r.from)}" rel="nofollow noopener">${escapeHtml(r.from.slice(0, 6) + '…' + r.from.slice(-4))}</a>`;
 }
 
 // The reply box. A post page is on its name's own host, where the owner's website takes over whenever
@@ -146,10 +146,10 @@ export const REPLY_SCRIPT = "(()=>{const f=document.currentScript.previousElemen
   "let l=f.previousElementSibling;while(l&&!l.classList.contains('replies'))l=l.previousElementSibling;if(!l)return;" +
   "const n=l.nextElementSibling;if(n&&n.classList.contains('no-replies'))n.remove();" +
   "const r=document.createElement('div'),hd=document.createElement('div'),y=document.createElement('span'),a=document.createElement('a'),x=document.createElement('div');" +
-  "r.className='reply';hd.className='reply-head';y.textContent='You';a.className='reply-date';a.href='https://etherscan.io/tx/'+d.tx;a.rel='noopener';a.textContent='just now';" +
+  "r.className='reply';hd.className='reply-head';y.textContent='You';a.className='reply-date';a.href='https://snowtrace.io/tx/'+d.tx;a.rel='noopener';a.textContent='just now';" +
   "x.className='reply-text';x.textContent=d.text;hd.append(y,a);r.append(hd,x);l.append(r);t.value='';fit();" +
   "s.textContent='Sent. It shows here for everyone within a couple of minutes.'})})()";
-export const REPLY_SCRIPT_HASH = "'sha256-j8l15sOZZqPfh4qjNO04730sXqHLeyoMPllAHmGn9mc='";
+export const REPLY_SCRIPT_HASH = "'sha256-b7DFl6sKqhMhucEM9PpNx+/jcDB5777uoGSlXhPFPYk='";
 export const POST_CSP = `default-src 'none'; script-src ${THEME_SCRIPT_HASH} ${REPLY_SCRIPT_HASH}; img-src https: data:; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; frame-ancestors 'self'`;
 
 function replyForm(post, name) {
@@ -164,7 +164,7 @@ function repliesHtml({ name, post, pageUrl, replies, repliesOff }) {
   const shown = replies?.replies || [];
   const site = new URL(pageUrl).hostname.split('.').slice(-2).join('.');
   const items = shown.map((r) => '<div class="reply"><div class="reply-head">' + senderLink(r, site) +
-    `<a class="reply-date" href="https://etherscan.io/tx/${escapeHtml(r.tx)}" rel="nofollow noopener">${Number.isFinite(r.time) ? humanDate(r.time, 'short') : 'just now'}</a></div>` +
+    `<a class="reply-date" href="https://snowtrace.io/tx/${escapeHtml(r.tx)}" rel="nofollow noopener">${Number.isFinite(r.time) ? humanDate(r.time, 'short') : 'just now'}</a></div>` +
     `<div class="reply-text">${escapeHtml(r.text)}</div></div>`).join('');
   // Without scripts, the box can't open the reply window, so a plain link does.
   const total = Math.max(replies?.total ?? 0, shown.length);
@@ -195,11 +195,11 @@ export function renderPostPage({ name, pageUrl, profile, post, replies = null, r
     `<div class="actions"><a class="btn"${accent ? ` style="background:${accent};border-color:${accent};color:${textOn(accent)}"` : ''} href="${root}">More from ${escapeHtml(name)}</a>` +
     `<a class="btn secondary" href="${escapeHtml(share)}" rel="noopener">Share</a></div>` +
     repliesHtml({ name, post, pageUrl, replies, repliesOff }) +
-    '<p class="note">Posts on .gwei names are stored in Avalanche blobs and can be published by anyone. ' +
+    '<p class="note">Posts on .avax names are stored in Avalanche blobs and can be published by anyone. ' +
     '<a href="https://github.com/lucadonnoh/gwei-names/blob/main/posts/SPEC.md">How it works →</a></p>';
   return renderLayout({
     title: `${post.title} · ${name}`,
-    subtitle: '.gwei post',
+    subtitle: '.avax post',
     icon: faviconLinks(profile, basePath(pageUrl)),
     head: `<link rel="alternate" type="application/atom+xml" title="${escapeHtml(name)}" href="${root}feed.xml">` +
       metaTags({
@@ -230,21 +230,21 @@ export function renderFeed({ name, pageUrl, posts }) {
 
 // The posts host's front page: the newest posts on every name, each linked under /<name>/ there (a name
 // with its own page moves on to it from there). `posts` are the index's recent() rows.
-export const postsHostCard = (host) => ({ kind: 'site', title: 'posts', lead: 'blogs on .gwei names and subnames, stored in Avalanche blobs', footer: host });
+export const postsHostCard = (host) => ({ kind: 'site', title: 'posts', lead: 'blogs on .avax names and subnames, stored in Avalanche blobs', footer: host });
 export function renderRecentPosts({ pageUrl, posts }) {
   const host = new URL(pageUrl).hostname;
   const items = posts.map((p) =>
     `<a class="post-link" href="${escapeHtml(`/${encodeURIComponent(p.name)}${postPath(p.hash, p.title)}`)}"><span class="post-date">${humanDate(p.time, 'short')}</span>` +
     `<span class="post-name">${escapeHtml(p.title)} <span class="post-by">· ${escapeHtml(p.name)}</span></span>${p.onchain ? '' : '<span class="badge">Publishing</span>'}</a>`).join('');
   return renderLayout({
-    title: 'Posts on .gwei names',
+    title: 'Posts on .avax names',
     subtitle: 'posts',
     head: metaTags({
-      title: 'Posts on .gwei names', description: 'Blogs on .gwei names and subnames, stored in Avalanche blobs.', url: pageUrl,
-      ...cardImage(postsHostCard(host), CARD_PATH, pageUrl, 'Posts on .gwei names'),
+      title: 'Posts on .avax names', description: 'Blogs on .avax names and subnames, stored in Avalanche blobs.', url: pageUrl,
+      ...cardImage(postsHostCard(host), CARD_PATH, pageUrl, 'Posts on .avax names'),
     }),
     body: '<div class="section">Recent posts</div>' + (items ? `<div class="posts">${items}</div>` : '<p class="note">No posts yet.</p>') +
-      '<p class="note">Posts on .gwei names are stored in Avalanche blobs and can be published by anyone. ' +
+      '<p class="note">Posts on .avax names are stored in Avalanche blobs and can be published by anyone. ' +
       '<a href="https://github.com/lucadonnoh/gwei-names/blob/main/posts/SPEC.md">How it works →</a></p>',
   });
 }

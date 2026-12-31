@@ -28,7 +28,7 @@ import ckzg
 import gwei_poster as gp
 
 # Foundry's anvil (1.5) only decodes the original EIP-4844 wrapper, even on Osaka, so the end-to-end
-# tests use wrapper 0; live mainnet and Sepolia nodes decode wrapper 1 (checked separately).
+# tests use wrapper 0; live mainnet and Fuji nodes decode wrapper 1 (checked separately).
 ANVIL_WRAPPER = 0
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 SETUP_PATH = os.environ.get("POSTER_TRUSTED_SETUP", os.path.join(os.path.dirname(__file__), "trusted_setup.txt"))
@@ -488,7 +488,7 @@ class Griefing(unittest.TestCase):
     def test_fee_caps_invariant_over_many_prices(self):
         rng = random.Random(7)
         for _ in range(3000):
-            base, tip, blob = rng.randint(1, 500 * gp.GWEI), rng.randint(0, gp.MAX_TIP), rng.randint(1, 50 * gp.GWEI)
+            base, tip, blob = rng.randint(1, 500 * gp.AVAX), rng.randint(0, gp.MAX_TIP), rng.randint(1, 50 * gp.AVAX)
             n = rng.randint(1, gp.MAX_BLOBS_PER_TX)
             floor = gp.min_fee(base, tip, blob)
             fees = [floor + rng.randint(0, floor) for _ in range(n)]
@@ -682,7 +682,7 @@ class EndToEnd(unittest.TestCase):
         cls.rpc("evm_mine")
         fee = cls.cast("call", cls.nft, "getFee(uint256)(uint256)", str(len(label))).split()[0]
         cls.cast("send", "--unlocked", "--from", owner, "--value", fee, cls.nft, "reveal(string,bytes32)", label, secret)
-        return cls.cast("call", cls.nft, "computeId(string)(uint256)", f"{label}.gwei").split()[0]
+        return cls.cast("call", cls.nft, "computeId(string)(uint256)", f"{label}.avax").split()[0]
 
     @classmethod
     def deploy(cls, artifact, args_hex):

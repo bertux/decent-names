@@ -5,7 +5,7 @@ UNIVERSAL_RESOLVER=0x746515c4FA6Df4e0E57f616985a365a5999B36d8
 cast call $NAMENFT "symbol()(string)" --rpc-url $FUJI_RPC_URL
 # check Registrar name
 cast call $REGISTRAR_NAME "name()(address)" --rpc-url $FUJI_RPC_URL
-# register test.gwei
+# register test.avax
 # 1. Generate commitment (replace $OWNER with your wallet address and $SECRET with any bytes32)
 SECRET=$(cast keccak "my-secret")
 COMMIT=$(cast call $NAMENFT \
@@ -23,9 +23,9 @@ COMMIT=$(cast call $NAMENFT \
 #   --value 0.01ether \
 #   --rpc-url $FUJI_RPC_URL --private-key $PRIVATE_KEY
 
-NODE=$(cast namehash test.gwei)
-# DNS-encoded: 0x04 "test" 0x04 "gwei" 0x00
-DNS_NAME=0x0474657374046777656900
+NODE=$(cast namehash test.avax)
+# DNS-encoded: 0x04 "test" 0x04 "avax" 0x00
+DNS_NAME=0x0474657374046176617800
 TOKEN_ID=$(cast to-dec "$NODE")
 # cast send $NAMENFT \
 #   "setAddr(uint256,address)" "$TOKEN_ID" "$OWNER" \

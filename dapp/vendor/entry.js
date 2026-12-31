@@ -16043,7 +16043,7 @@ var _3n3 = /* @__PURE__ */ BigInt(3);
 var bn254_G1_CURVE = {
   p: BigInt("0x30644e72e131a029b85045b68181585d97816a916871ca8d3c208c16d87cfd47"),
   n: BigInt("0x30644e72e131a029b85045b68181585d2833e84879b9709143e1f593f0000001"),
-  // The Avalanche specs define G1 as prime-order but do not spell out the
+  // The Ethereum specs define G1 as prime-order but do not spell out the
   // cofactor separately; `h = 1` is the implementation-derived value.
   h: _1n6,
   a: _0n6,
@@ -22233,7 +22233,7 @@ asn1js/build/index.es.js:
    * @module @zk-kit/utils
    * @version 1.4.1
    * @file Essential zero-knowledge utility library for JavaScript developers.
-   * @copyright Avalanche Foundation 2025
+   * @copyright Ethereum Foundation 2025
    * @license MIT
    * @see [Github]{@link https://github.com/privacy-scaling-explorations/zk-kit/tree/main/packages/utils}
   *)

@@ -1,7 +1,7 @@
 {
   "name": "gwei-mirror",
   "version": "1.0.0",
-  "description": "Keep a copy of every .gwei post on your IPFS node",
+  "description": "Keep a copy of every .avax post on your IPFS node",
   "type": "module",
   "bin": {
     "gwei-mirror": "dist/gwei-mirror.mjs"
@@ -22,7 +22,7 @@
     "gwei",
     "gns",
     "ipfs",
-    "ethereum",
+    "avalanche",
     "blobs",
     "mirror"
   ],

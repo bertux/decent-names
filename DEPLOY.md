@@ -10,7 +10,7 @@ and the dapp from that commit and checks that the live sites serve it.
 | Publisher (`posts/poster/`) | Docker on eth-node | `posts/poster/deploy.sh`, by hand | `gwei_poster.py status` on eth-node |
 | Mirror (`mirror/`) on our node | Docker on eth-node, against its Kubo | `mirror/deploy-eth-node.sh`, by hand | `docker logs gwei-mirror` on eth-node |
 | Mirror image | `ghcr.io/lucadonnoh/gwei-mirror` | the `mirror` job in `ci.yml`, on main | GHCR |
-| Contracts (`src/`) | Avalanche | `forge script`, by hand; immutable | Etherscan, Sourcify |
+| Contracts (`src/`) | Avalanche | `forge script`, by hand; immutable | Snowtrace, Sourcify |
 | SDK, snap, mirror | npm | `pnpm pub`, `npm publish` (`mirror/`: `npm ci && npm publish`, which bundles it first), by hand | npm |
 
 The dapp's network stats come from the gateway (`ethic.domains/api/stats`, `gateway/stats-store.js`),
@@ -23,7 +23,7 @@ the stats section stays hidden until it has caught up (a few minutes).
 (`.github/workflows/ci.yml`) has the same suites: contracts (minus the mainnet-fork suites), gateway,
 dapp, SDK (checks and offline tests), snap (and that its committed manifest matches the build), and the
 publisher (including its anvil end-to-end test). A nightly run adds the suites that need live networks:
-the fork tests and the SDK's Sepolia tests.
+the fork tests and the SDK's Fuji tests.
 
 A push or pull request runs only the suites whose inputs changed (`scripts/ci-changes.mjs` lists them
 and follows imports across directories, so a change to `gateway/posts-format.js` also runs the dapp and

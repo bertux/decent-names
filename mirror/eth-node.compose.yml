@@ -1,5 +1,5 @@
 # gwei-mirror on eth-node (deploy-eth-node.sh installs it as /opt/gwei-mirror/docker-compose.yml): pins
-# every GNS post and its blob on this node's Kubo, which serves them to everyone (ipfs.slopo.net, and
+# every DeNS post and its blob on this node's Kubo, which serves them to everyone (ipfs.slopo.net, and
 # the IPFS network). It reads the chain from the local Erigon and talks to Kubo's API on 127.0.0.1, so
 # it shares the host network; it has no inbound port.
 services:

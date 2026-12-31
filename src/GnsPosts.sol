@@ -9,8 +9,8 @@ interface IGnsPostsNameNFT {
     function resolve(uint256 tokenId) external view returns (address);
 }
 
-/// @title GNS Posts
-/// @notice An event log of posts for `.gwei` names (posts/SPEC.md), where a post's fee is only paid
+/// @title DeNS Posts
+/// @notice An event log of posts for `.avax` names (posts/SPEC.md), where a post's fee is only paid
 ///         for delivering the exact blob its author built.
 ///
 ///         A blob's versioned hash depends only on its bytes, and the bytes of a post's blob are

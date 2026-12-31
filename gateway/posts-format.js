@@ -1,4 +1,4 @@
-// The byte formats of GNS posts (posts/SPEC.md): a post is a small JSON document named by its
+// The byte formats of DeNS posts (posts/SPEC.md): a post is a small JSON document named by its
 // keccak-256 hash, and a blob carries one or more posts in a length-prefixed container.
 
 import { hexToBytes, keccak256 } from './web3-auto.js';

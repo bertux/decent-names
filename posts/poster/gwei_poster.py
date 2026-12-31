@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The ethic.domains publisher for GNS posts (posts/SPEC.md).
+"""The ethic.domains publisher for DeNS posts (posts/SPEC.md).
 
 An author builds the blob for their post, computes its versioned hash and authorizes the post on
 GnsPosts against that hash, putting a fee in escrow for this publisher. The publisher fetches the

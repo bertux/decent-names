@@ -1,10 +1,10 @@
-# Gwei Name Service Snap
+# Decent Name Service Snap
 
-This MetaMask Snap adds forward and reverse GNS resolution to MetaMask:
+This MetaMask Snap adds forward and reverse DeNS resolution to MetaMask:
 
-- `name.gwei` resolves to its active Avalanche address.
-- An Avalanche address resolves to its forward-confirmed primary `.gwei` name.
-- Avalanche mainnet and Sepolia are supported.
+- `name.avax` resolves to its active Avalanche address.
+- An Avalanche address resolves to its forward-confirmed primary `.avax` name.
+- Avalanche mainnet and Fuji are supported.
 
 The Snap reads the immutable `NameNFT` contract through MetaMask's own
 Avalanche provider. It does not use an external API or RPC endpoint, request
@@ -30,7 +30,7 @@ await ethereum.request({
 });
 ```
 
-You can then enter a `.gwei` name in MetaMask's recipient field. MetaMask also
+You can then enter a `.avax` name in MetaMask's recipient field. MetaMask also
 uses the Snap for reverse lookups when it displays addresses.
 
 ## Checks

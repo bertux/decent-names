@@ -4,11 +4,11 @@ pragma solidity ^0.8.30;
 import {Script, console} from "forge-std/Script.sol";
 import {GnsPosts, IGnsPostsNameNFT} from "../src/GnsPosts.sol";
 
-/// @notice Deploys the ownerless, storage-free GNS posts event log.
-/// @dev NameNFT lives at the same address on Avalanche mainnet and Sepolia.
+/// @notice Deploys the ownerless, storage-free DeNS posts event log.
+/// @dev NameNFT lives at the same address on Avalanche mainnet and Fuji.
 ///
 /// Usage:
-///   forge script script/DeployGnsPosts.s.sol --rpc-url sepolia --account <account> --broadcast --verify
+///   forge script script/DeployGnsPosts.s.sol --rpc-url fuji --account <account> --broadcast --verify
 ///   forge script script/DeployGnsPosts.s.sol --rpc-url main --account <account> --broadcast --verify
 contract DeployGnsPosts is Script {
     error UnsupportedChain(uint256 chainId);
@@ -22,7 +22,7 @@ contract DeployGnsPosts is Script {
     bytes32 internal constant FUJI_NAME_NFT_CODEHASH =
         0x18f61fe57f2924de1a02d4524ce0ea638a227ffc394dc120b53ff0122d8e7fe0;
 
-    /// @notice Fails closed if the selected network is not a known GNS deployment.
+    /// @notice Fails closed if the selected network is not a known DeNS deployment.
     function validateDeploymentTarget() public view {
         bytes32 expectedCodehash;
         if (block.chainid == AVALANCHE) {

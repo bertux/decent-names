@@ -20,16 +20,16 @@ export type GnsDomainResolution = {
 };
 
 /**
- * Restrict forward lookups to complete .gwei names. The manifest matcher keeps
+ * Restrict forward lookups to complete .avax names. The manifest matcher keeps
  * unrelated requests away from the Snap, and this check keeps the handler safe
  * when it is called directly.
  *
  * @param domain - Domain supplied by MetaMask.
- * @returns Whether the domain has a non-empty .gwei suffix.
+ * @returns Whether the domain has a non-empty .avax suffix.
  */
-export function isGweiDomain(domain: string): boolean {
+export function isAvaxDomain(domain: string): boolean {
   const value = domain.trim();
-  return value.length > 5 && value.toLowerCase().endsWith('.gwei');
+  return value.length > 5 && value.toLowerCase().endsWith('.avax');
 }
 
 /**
@@ -66,7 +66,7 @@ function decodeWord(result: Hex, wordIndex = 0): bigint {
   const start = 2 + wordIndex * 64;
   const word = result.slice(start, start + 64);
   if (word.length !== 64 || !/^[0-9a-fA-F]{64}$/u.test(word)) {
-    throw new Error('Invalid ABI word returned by GNS.');
+    throw new Error('Invalid ABI word returned by DeNS.');
   }
   return BigInt(`0x${word}`);
 }
@@ -74,7 +74,7 @@ function decodeWord(result: Hex, wordIndex = 0): bigint {
 function decodeAddress(result: Hex): Hex | null {
   const word = result.slice(2, 66);
   if (word.length !== 64 || !/^[0-9a-fA-F]{64}$/u.test(word)) {
-    throw new Error('Invalid address returned by GNS.');
+    throw new Error('Invalid address returned by DeNS.');
   }
   const address = `0x${word.slice(24).toLowerCase()}` as Hex;
   return /^0x0{40}$/u.test(address) ? null : address;
@@ -83,19 +83,19 @@ function decodeAddress(result: Hex): Hex | null {
 function decodeString(result: Hex): string {
   const offset = Number(decodeWord(result));
   if (!Number.isSafeInteger(offset) || offset % 32 !== 0) {
-    throw new Error('Invalid string offset returned by GNS.');
+    throw new Error('Invalid string offset returned by DeNS.');
   }
 
   const lengthWordIndex = offset / 32;
   const length = Number(decodeWord(result, lengthWordIndex));
   if (!Number.isSafeInteger(length)) {
-    throw new Error('Invalid string length returned by GNS.');
+    throw new Error('Invalid string length returned by DeNS.');
   }
 
   const dataStart = 2 + (lengthWordIndex + 1) * 64;
   const data = result.slice(dataStart, dataStart + length * 2);
   if (data.length !== length * 2 || !/^[0-9a-fA-F]*$/u.test(data)) {
-    throw new Error('Truncated string returned by GNS.');
+    throw new Error('Truncated string returned by DeNS.');
   }
 
   const bytes = new Uint8Array(
@@ -129,15 +129,15 @@ export async function configureProvider(chainId: Hex): Promise<void> {
 }
 
 /**
- * Resolve a .gwei name through the immutable GNS NameNFT contract.
+ * Resolve a .avax name through the immutable DeNS NameNFT contract.
  *
- * @param domain - Complete .gwei name.
+ * @param domain - Complete .avax name.
  * @returns MetaMask's forward-resolution record, or null when not found.
  */
 export async function resolveDomain(
   domain: string,
 ): Promise<GnsAddressResolution | null> {
-  if (!isGweiDomain(domain)) {
+  if (!isAvaxDomain(domain)) {
     return null;
   }
 
@@ -161,7 +161,7 @@ export async function resolveDomain(
 }
 
 /**
- * Reverse-resolve an address to its forward-confirmed primary .gwei name.
+ * Reverse-resolve an address to its forward-confirmed primary .avax name.
  *
  * @param address - EVM address supplied by MetaMask.
  * @returns MetaMask's reverse-resolution record, or null when not found.
@@ -179,7 +179,7 @@ export async function resolveAddress(
     ),
   );
 
-  if (!isGweiDomain(resolvedDomain)) {
+  if (!isAvaxDomain(resolvedDomain)) {
     return null;
   }
 

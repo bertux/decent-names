@@ -1,13 +1,13 @@
-// Gwei Name Service is live at this same address on Avalanche mainnet and Sepolia. The default RPC
+// Decent Name Service is live at this same address on Avalanche mainnet and Fuji. The default RPC
 // targets mainnet (canonical); pass a custom contract+rpc via config to target another network.
 export const GNS_CONTRACT = '0x9D51D507BC7264d4fE8Ad1cf7Fe191933A0a81d6' as const
 
-/** Namehash of the `.gwei` TLD node. */
-export const GWEI_NODE =
-  '0xcca9c7f2dbe2808af0de2982fc84314bfa68a82a6a60ad5cd757f91a233d7d7f' as const
+/** Namehash of the `.avax` TLD node. */
+export const DENS_NODE =
+  '0x2ba6dc9009f096e718259a7e6e8b474bb304f3ae4f690386b28475f07e63ca9b' as const
 
 /**
- * @deprecated Legacy Base bridge address. It is not part of GNS and is retained only so existing
+ * @deprecated Legacy Base bridge address. It is not part of DeNS and is retained only so existing
  * imports do not break.
  */
 export const BASE_PORTAL = '0x49048044D57e1C92A77f79988d21Fa8fAF74E97e' as const

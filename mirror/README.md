@@ -1,9 +1,9 @@
 # gwei-mirror
 
-Keep a copy of every .gwei post on your IPFS node, so the posts stay online even if ethic.domains
+Keep a copy of every .avax post on your IPFS node, so the posts stay online even if ethic.domains
 doesn't.
 
-Every post on a .gwei name is recorded on Avalanche by its hash, and IPFS can address data by that
+Every post on a .avax name is recorded on Avalanche by its hash, and IPFS can address data by that
 same hash. So your copy is checked against Avalanche and identical to everyone else's: anyone, or any
 website, that knows a post from the chain can fetch it from your node. You don't have to trust
 ethic.domains, and nobody has to coordinate.
@@ -27,7 +27,7 @@ That's it. It pins every post (and the blob that carried it to Avalanche), then 
 every 10 minutes. Follow it with `docker logs -f gwei-mirror`:
 
 ```
-2026-10-25 16:07:11  gwei-mirror: pinning .gwei posts on IPFS node 12D3KooW… (kubo/0.43.1)
+2026-10-25 16:07:11  gwei-mirror: pinning .avax posts on IPFS node 12D3KooW… (kubo/0.43.1)
 2026-10-25 16:07:13    pinned "Exploring the blobspace" (bafkrwih6ookadoq2v4ik7io7xysj2z7fwy7ptyguoy3nkjn6ikwd2g2spe)
 2026-10-25 16:07:13  7 of 7 posts pinned (7 new) · Avalanche block 26270702
 ```
@@ -54,7 +54,7 @@ from your own: then nothing at all is taken on trust.
 ## What it checks
 
 For each post the GnsPosts contract
-([`0x7384…7981`](https://etherscan.io/address/0x73849f6f2785BA7fd2f41b5B4573B75554417981)) knows
+([`0x7384…7981`](https://snowtrace.io/address/0x73849f6f2785BA7fd2f41b5B4573B75554417981)) knows
 about:
 
 1. The post's bytes, from ethic.domains, IPFS or any `--source`, must hash (keccak-256) to the post

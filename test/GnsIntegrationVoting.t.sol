@@ -553,7 +553,7 @@ contract GnsIntegrationVotingMainnetForkTest is Test {
         assertEq(voting.votingPowerForLength(1), 1000);
         assertEq(voting.votingPowerForLength(5), 1);
 
-        uint256 tokenId = live.computeId("donnoh.gwei");
+        uint256 tokenId = live.computeId("donnoh.avax");
         (string memory label, uint256 parent, uint64 expiresAt, uint64 epoch,) =
             live.records(tokenId);
         address owner = live.ownerOf(tokenId);

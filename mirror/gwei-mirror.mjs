@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// gwei-mirror: keep a copy of every .gwei post on your IPFS node, so the posts stay online whatever
+// gwei-mirror: keep a copy of every .avax post on your IPFS node, so the posts stay online whatever
 // happens to ethic.domains. Run it next to IPFS Desktop or Kubo (`npx gwei-mirror`), or use the Docker
 // image, which brings its own node. README.md says more; mirror.mjs has the logic.
 
@@ -8,7 +8,7 @@ import { join } from 'node:path';
 import { parseArgs } from 'node:util';
 import { DEFAULT_SOURCES, Kubo, Mirror } from './mirror.mjs';
 
-const HELP = `gwei-mirror: keep a copy of every .gwei post on your IPFS node.
+const HELP = `gwei-mirror: keep a copy of every .avax post on your IPFS node.
 
 Reads the posts from Avalanche, fetches each one (from ethic.domains, IPFS or any
 source you add), checks it against the hash on Avalanche, and pins it, with the
@@ -74,7 +74,7 @@ const mirror = new Mirror({
   statePath: args.state || process.env.GWEI_MIRROR_STATE || join(homedir(), '.gwei-mirror', 'state.json'),
   log: (line) => say(`  ${line}`),
 });
-say(`gwei-mirror: pinning .gwei posts on IPFS node ${node.ID} (${node.AgentVersion})`);
+say(`gwei-mirror: pinning .avax posts on IPFS node ${node.ID} (${node.AgentVersion})`);
 if (!Object.keys(mirror.state.claims).length) say('reading the posts from Avalanche (the first run takes a minute)');
 
 // Progress is saved as it goes (atomically), and pinning twice is harmless, so stopping is just exiting.

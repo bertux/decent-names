@@ -1,11 +1,11 @@
 {
   "name": "@donnoh/gwei-name-service-snap",
   "version": "0.1.0",
-  "description": "Resolve Gwei Name Service names and addresses in MetaMask.",
+  "description": "Resolve Decent Name Service names and addresses in MetaMask.",
   "keywords": [
     "MetaMask",
     "Snaps",
-    "GNS",
+    "DeNS",
     "gwei",
     "name resolution",
     "Avalanche"

@@ -4,7 +4,7 @@ pragma solidity ^0.8.30;
 import {ReentrancyGuard} from "soledge/utils/ReentrancyGuard.sol";
 
 // ── Minimal zkPassport verifier interface (docs.zkpassport.id → "Onchain Verification").
-//    The verifier is deployed at the same deterministic address on mainnet, Sepolia and Base. ──
+//    The verifier is deployed at the same deterministic address on mainnet, Fuji and Base. ──
 struct ProofVerificationData {
     bytes32 vkeyHash;
     bytes proof;
@@ -55,28 +55,28 @@ interface ISubdomainRegistrar {
 }
 
 /// @title  HumanRegistrar
-/// @notice Lets each verified human claim exactly one `*.zkpassport.gwei` subdomain — one per passport, forever.
+/// @notice Lets each verified human claim exactly one `*.zkpassport.avax` subdomain — one per passport, forever.
 /// @dev    A passive `balanceOf` gate can't enforce a per-human *count*: the SubdomainRegistrar's gate
 ///         (`balanceOf(gateToken, msg.sender) >= minGateBalance`) is a stateless threshold, so an address
 ///         whose balance is 1 mints unlimited names. This contract fixes that by being the *sole*
 ///         gate-passer — its `balanceOf` returns 1 only for itself — and minting through the registrar
 ///         inside `claim`, which records each passport's `uniqueIdentifier` so a document claims once.
 contract HumanRegistrar is ReentrancyGuard {
-    /// @dev zkPassport verifier (0x1D00…0D8 on mainnet/Sepolia/Base). Immutable so it can be mocked in tests.
+    /// @dev zkPassport verifier (0x1D00…0D8 on mainnet/Fuji/Base). Immutable so it can be mocked in tests.
     IZKPassportVerifier public immutable verifier;
-    /// @dev The gwei SubdomainRegistrar this contract mints through.
+    /// @dev The DeNS SubdomainRegistrar this contract mints through.
     ISubdomainRegistrar public immutable registrar;
-    /// @dev tokenId of `zkpassport.gwei` (the parent). Its owner points the registrar's gate at this contract.
+    /// @dev tokenId of `zkpassport.avax` (the parent). Its owner points the registrar's gate at this contract.
     uint256 public immutable parentId;
     /// @dev If true, dev-mode / mock (ZKR) proofs are accepted. MUST be false on mainnet. Set true only for
-    ///      Sepolia integration tests, whose verifier registry holds only the ZKR mock certificate roots.
+    ///      Fuji integration tests, whose verifier registry holds only the ZKR mock certificate roots.
     bool public immutable allowDevMode;
 
     /// @dev The zkPassport app domain the proof is bound to. It must match the origin serving the claim
     ///      page ("ethic.domains" in prod, "localhost" for local testing), so it is a deploy-time argument.
     string public domain;
     /// @dev The app scope. Must match the frontend's ZKPassportQRCode scope.
-    string public constant SCOPE = "zkpassport.gwei";
+    string public constant SCOPE = "zkpassport.avax";
 
     /// @notice Whether a passport has already claimed. One document, one name, forever.
     mapping(bytes32 uniqueIdentifier => bool) public claimed;
@@ -106,10 +106,10 @@ contract HumanRegistrar is ReentrancyGuard {
         allowDevMode = _allowDevMode;
     }
 
-    /// @notice Prove humanity with a zkPassport proof bound to `msg.sender`, and mint them `label.zkpassport.gwei`.
+    /// @notice Prove humanity with a zkPassport proof bound to `msg.sender`, and mint them `label.zkpassport.avax`.
     /// @dev    Reverts `AlreadyClaimed` if this passport already claimed a name (one per document, forever).
     /// @param  params zkPassport SDK proof (compressed-evm mode), bound to msg.sender + this chain.
-    /// @param  label  The subdomain label to mint (`<label>.zkpassport.gwei`).
+    /// @param  label  The subdomain label to mint (`<label>.zkpassport.avax`).
     function claim(ProofVerificationParams calldata params, string calldata label)
         external
         nonReentrant
@@ -117,8 +117,8 @@ contract HumanRegistrar is ReentrancyGuard {
     {
         // Reject dev-mode proofs in production. devMode is a caller-supplied field, so this is only a cheap
         // fail-fast: on mainnet the real protection is the verifier itself, since a ZKR mock proof's certificate
-        // root is not in the mainnet registry and verify() reverts. Sepolia's verifier holds only the ZKR mock
-        // roots, so a Sepolia integration test sets allowDevMode=true; mainnet MUST be false. (docs.zkpassport.id/dev-mode)
+        // root is not in the mainnet registry and verify() reverts. Fuji's verifier holds only the ZKR mock
+        // roots, so a Fuji integration test sets allowDevMode=true; mainnet MUST be false. (docs.zkpassport.id/dev-mode)
         if (!allowDevMode && params.serviceConfig.devMode) revert DevModeNotAllowed();
 
         (bool verified, bytes32 uniqueIdentifier, IZKPassportHelper helper) = verifier.verify(params);
@@ -138,14 +138,14 @@ contract HumanRegistrar is ReentrancyGuard {
         claimed[uniqueIdentifier] = true;
 
         // Mint through the registrar. registerFor gates on msg.sender (this contract, balanceOf == 1) and
-        // mints to `to` (the human). zkpassport.gwei is free (flash mode), so there's no fee to forward.
+        // mints to `to` (the human). zkpassport.avax is free (flash mode), so there's no fee to forward.
         subId = registrar.registerFor(parentId, label, msg.sender);
 
         emit HumanNameClaimed(uniqueIdentifier, msg.sender, subId, label);
     }
 
     /// @notice The balance the SubdomainRegistrar's gate reads. Returns 1 only for this contract, so
-    ///         `*.zkpassport.gwei` can only be minted via `claim` — never by calling the registrar directly.
+    ///         `*.zkpassport.avax` can only be minted via `claim` — never by calling the registrar directly.
     ///         That's what makes the one-per-passport rule enforceable against an immutable registrar.
     function balanceOf(address account) external view returns (uint256) {
         return account == address(this) ? 1 : 0;

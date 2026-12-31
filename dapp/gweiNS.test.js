@@ -49,22 +49,22 @@ test('integration voting uses both verified deployments without an availability 
   );
 
   assert.equal(
-    context.networks.ethereum.voting,
+    context.networks.avalanche.voting,
     '0xaA2c0f39F0b1a62A8aEB359bCd67874D2D145005'
   );
-  assert.equal(context.networks.ethereum.votingDeployBlock, 25838194);
+  assert.equal(context.networks.avalanche.votingDeployBlock, 25838194);
   assert.equal(
-    context.networks.sepolia.voting,
+    context.networks.fuji.voting,
     '0xaA2c0f39F0b1a62A8aEB359bCd67874D2D145005'
   );
-  assert.equal(context.networks.sepolia.votingDeployBlock, 11562708);
-  assert.deepEqual(Array.from(context.networks.sepolia.rpc), [
-    'https://ethereum-sepolia-rpc.publicnode.com',
-    'https://sepolia.gateway.tenderly.co/public',
-    'https://ethereum-sepolia-rpc.blockreq.com/v1/rpc/public'
+  assert.equal(context.networks.fuji.votingDeployBlock, 11562708);
+  assert.deepEqual(Array.from(context.networks.fuji.rpc), [
+    'https://api.avax-test.network/ext/bc/C/rpc',
+    'https://avalanche-fuji-c-chain-rpc.publicnode.com',
+    'https://avax-fuji.drpc.org'
   ]);
-  assert.deepEqual(Array.from(context.networks.sepolia.logsRpcs), [
-    'https://sepolia.gateway.tenderly.co/public'
+  assert.deepEqual(Array.from(context.networks.fuji.logsRpcs), [
+    'https://api.avax-test.network/ext/bc/C/rpc'
   ]);
   assert.doesNotMatch(html, /\bVOTING_ENABLED\b/);
   assert.doesNotMatch(html, /!VOTING_CONTRACT/);
@@ -156,7 +156,7 @@ test('a fresh canonical baseline rebases a pooled draft without changing its int
 function integrationOrderHarness(storedOrder) {
   const integrations = [{ id: 'alpha' }, { id: 'bravo' }, { id: 'charlie' }];
   const storage = new Map();
-  const key = 'gwei_voting_order_11155111_0xvote';
+  const key = 'gwei_voting_order_43113_0xvote';
   if (storedOrder !== undefined) storage.set(key, JSON.stringify(storedOrder));
   const tallies = { alpha: 0, bravo: 0, charlie: 0 };
   let dirty = false;
@@ -166,7 +166,7 @@ function integrationOrderHarness(storedOrder) {
   assert.notEqual(end, -1, 'integration order cache helpers must be bounded');
 
   const context = vm.createContext({
-    CHAIN_ID: 11155111,
+    CHAIN_ID: 43113,
     INTEGRATIONS: integrations,
     INTEGRATION_BY_ID: new Map(integrations.map(integration => [integration.id, integration])),
     INTEGRATION_INDEX: new Map(integrations.map((integration, index) => [integration.id, index])),
@@ -285,7 +285,7 @@ test('voting rebases before signing, applies the receipt immediately, then refre
 });
 
 test('voting is discoverable with mobile WalletConnect recovery', () => {
-  assert.match(html, /id="votingExplorerLink" href="https:\/\/etherscan\.io\/address\/0xaA2c0f39F0b1a62A8aEB359bCd67874D2D145005"/);
+  assert.match(html, /id="votingExplorerLink" href="https:\/\/snowtrace\.io\/address\/0xaA2c0f39F0b1a62A8aEB359bCd67874D2D145005"/);
   assert.doesNotMatch(html, /votingExplorerSeparator|id="votingExplorerLink"[^>]*display:none/);
   assert.match(html, /EXPLORER \+ '\/address\/' \+ VOTING_CONTRACT/);
   assert.match(html, /rpcMap: \{ \[CHAIN_ID\]: NET\.rpc\[0\] \}/);
@@ -1097,9 +1097,9 @@ test('voting-power details handle empty, ordinary, and 100-name wallets', () => 
   assert.equal(ordinary.integrationVotePowerSummary.textContent, '3 names · 3 votes');
   assert.deepEqual(
     ordinary.integrationVotePowerList.children.map(row => row.children[0].textContent),
-    ['alpha.gwei', 'bravo.gwei', 'charlie.gwei']
+    ['alpha.avax', 'bravo.avax', 'charlie.avax']
   );
-  assert.equal(ordinary.integrationVotePowerList.children[0].children[0].title, 'alpha.gwei');
+  assert.equal(ordinary.integrationVotePowerList.children[0].children[0].title, 'alpha.avax');
   assert.equal(ordinary.integrationVotePowerList.tabIndex, -1);
 
   const hundredNames = Array.from({ length: 100 }, (_, index) => ({
@@ -1400,7 +1400,7 @@ test('offers SLOW as a timelocked mainnet send with explicit timing', () => {
   assert.match(sendMarkup, /https:\/\/github\.com\/z0r0z\/slow/);
   assert.match(
     sendMarkup,
-    /https:\/\/etherscan\.io\/address\/0x000000000000888741B254d37e1b27128AfEAaBC#code/
+    /https:\/\/snowtrace\.io\/address\/0x000000000000888741B254d37e1b27128AfEAaBC#code/
   );
   assert.doesNotMatch(sendMarkup, /https:\/\/slow\.wei\.domains\//);
   assert.match(sendMarkup, /id="slowTransfers"/);
@@ -1409,7 +1409,7 @@ test('offers SLOW as a timelocked mainnet send with explicit timing', () => {
 
   const netGuardStart = html.indexOf('// The Avalanche send modes');
   const netGuardEnd = html.indexOf('// Point the footer', netGuardStart);
-  assert.match(html.slice(netGuardStart, netGuardEnd), /NET\.chainId !== 1/);
+  assert.match(html.slice(netGuardStart, netGuardEnd), /NET\.chainId !== 43114/);
 });
 
 test('SLOW delay formatting uses readable windows', () => {
@@ -1523,7 +1523,7 @@ test('raw recipients use their valid primary gwei name', async () => {
   const address = '0x0000000000000000000000000000000000000001';
   const context = vm.createContext({
     ethers: { isAddress: value => value === address },
-    loadReverseNames: async () => ({ [address]: 'donnoh.gwei' })
+    loadReverseNames: async () => ({ [address]: 'donnoh.avax' })
   });
   vm.runInContext(
     html.slice(start, end)
@@ -1533,7 +1533,7 @@ test('raw recipients use their valid primary gwei name', async () => {
 
   const result = await context.resolveRecipient(address);
   assert.equal(result.address, address);
-  assert.equal(result.name, 'donnoh.gwei');
+  assert.equal(result.name, 'donnoh.avax');
 });
 
 test('recipient names must pass ENSIP-15, never the lookup fallback', async () => {
@@ -1566,16 +1566,16 @@ test('recipient names must pass ENSIP-15, never the lookup fallback', async () =
   context.ens_normalize = (label) => { if (!/^[a-z0-9-]+$/i.test(label)) throw new Error('disallowed'); return label.toLowerCase(); };
   window.ensNormalizeReady = true;
 
-  assert.deepEqual({ ...(await context.resolveRecipient('vitalik.gwei')) }, { address: target, name: 'vitalik.gwei' });
-  assert.deepEqual({ ...(await context.resolveRecipient('Pay.Vitalik.gwei')) }, { address: target, name: 'pay.vitalik.gwei' });
-  assert.equal(await context.resolveRecipient('vit\u0430lik.gwei'), null);
-  assert.equal(await context.resolveRecipient('vitalik\u200d.gwei'), null);
-  assert.equal(await context.resolveRecipient('lex_node.gwei'), null);
+  assert.deepEqual({ ...(await context.resolveRecipient('vitalik.avax')) }, { address: target, name: 'vitalik.avax' });
+  assert.deepEqual({ ...(await context.resolveRecipient('Pay.Vitalik.avax')) }, { address: target, name: 'pay.vitalik.avax' });
+  assert.equal(await context.resolveRecipient('vit\u0430lik.avax'), null);
+  assert.equal(await context.resolveRecipient('vitalik\u200d.avax'), null);
+  assert.equal(await context.resolveRecipient('lex_node.avax'), null);
 
   context.ens_normalize = null;
   window.ensNormalizeReady = false;
-  assert.equal(await context.resolveRecipient('vitalik.gwei'), null, 'no library, no anti-spoof check, no name sends');
-  assert.deepEqual(resolved, ['vitalik.gwei', 'pay.vitalik.gwei']);
+  assert.equal(await context.resolveRecipient('vitalik.avax'), null, 'no library, no anti-spoof check, no name sends');
+  assert.deepEqual(resolved, ['vitalik.avax', 'pay.vitalik.avax']);
 });
 
 test('identity addresses use unique reverse-resolved gwei names', async () => {
@@ -1587,7 +1587,7 @@ test('identity addresses use unique reverse-resolved gwei names', async () => {
       calls.push(...batch);
       return batch.map(call => [
         call.args[0] === '0x0000000000000000000000000000000000000001'
-          ? 'tornado.gwei'
+          ? 'tornado.avax'
           : ''
       ]);
     }
@@ -1606,14 +1606,14 @@ test('identity addresses use unique reverse-resolved gwei names', async () => {
   assert.equal(calls.length, 2);
   assert.equal(calls[0].fn, 'reverseResolve');
   assert.equal(calls[0].allowFailure, true);
-  assert.equal(names['0x0000000000000000000000000000000000000001'], 'tornado.gwei');
+  assert.equal(names['0x0000000000000000000000000000000000000001'], 'tornado.avax');
   assert.equal(names['0x0000000000000000000000000000000000000002'], undefined);
   assert.equal(
     context.identityApi.addressIdentityDisplay(
       '0x0000000000000000000000000000000000000001',
       names
     ),
-    'tornado.gwei'
+    'tornado.avax'
   );
   assert.equal(
     context.identityApi.addressIdentityDisplay(
@@ -1661,7 +1661,7 @@ test('collapsed send control reports actionable SLOW transfers', () => {
   let selectedNetwork = null;
   const context = vm.createContext({
     $: id => elements[id],
-    NET: { chainId: 1 },
+    NET: { chainId: 43114 },
     setNetwork: network => { selectedNetwork = network; }
   });
   vm.runInContext(
@@ -1716,10 +1716,10 @@ const plain = (o) => (o ? { chainId: o.chainId, address: o.address } : o);
 
 test('parseWeb3Url accepts the forms a user is likely to paste', () => {
   const { parseWeb3Url } = web3Harness();
-  assert.deepEqual(plain(parseWeb3Url(`web3://${ROCK}:1/`)), { chainId: 1, address: ROCK });
-  assert.deepEqual(plain(parseWeb3Url(`web3://${ROCK}`)), { chainId: 1, address: ROCK });
-  assert.deepEqual(plain(parseWeb3Url(`web3://${ROCK}:11155111/`)), { chainId: 11155111, address: ROCK });
-  assert.deepEqual(plain(parseWeb3Url(`  W3://${ROCK.toUpperCase().replace('0X', '0x')}:1/ `)), { chainId: 1, address: ROCK });
+  assert.deepEqual(plain(parseWeb3Url(`web3://${ROCK}:43114/`)), { chainId: 43114, address: ROCK });
+  assert.deepEqual(plain(parseWeb3Url(`web3://${ROCK}`)), { chainId: 43114, address: ROCK });
+  assert.deepEqual(plain(parseWeb3Url(`web3://${ROCK}:43113/`)), { chainId: 43113, address: ROCK });
+  assert.deepEqual(plain(parseWeb3Url(`  W3://${ROCK.toUpperCase().replace('0X', '0x')}:43114/ `)), { chainId: 43114, address: ROCK });
 });
 
 test('parseWeb3Url leaves storage-network input alone', () => {
@@ -1731,19 +1731,19 @@ test('parseWeb3Url leaves storage-network input alone', () => {
 
 test('parseWeb3Url rejects what cannot be stored, with a readable message', () => {
   const { parseWeb3Url } = web3Harness();
-  assert.throws(() => parseWeb3Url(`web3://${ROCK}:1/page`), /path cannot be stored/);
+  assert.throws(() => parseWeb3Url(`web3://${ROCK}:43114/page`), /path cannot be stored/);
   assert.throws(() => parseWeb3Url(`web3://${ROCK}:8453/`), /Unsupported chain 8453/);
-  assert.throws(() => parseWeb3Url('web3://0xnothex:1/'), /40 hex characters/);
+  assert.throws(() => parseWeb3Url('web3://0xnothex:43114/'), /40 hex characters/);
 });
 
 test('contentcontract records round-trip', () => {
   const { parseWeb3Url, parseContentContract, formatContentContract, formatWeb3Url } = web3Harness();
-  const pointer = parseWeb3Url(`web3://${ROCK}:11155111/`);
-  assert.equal(formatContentContract(pointer), `sep:${ROCK}`);
-  assert.deepEqual(plain(parseContentContract(`sep:${ROCK}`)), plain(pointer));
-  assert.deepEqual(plain(parseContentContract(ROCK)), { chainId: 1, address: ROCK }, 'bare address is mainnet');
-  assert.equal(formatWeb3Url(pointer), `web3://${ROCK}:11155111/`);
-  for (const bad of ['', 'base:' + ROCK, 'eth:0xdead', 'nonsense', null, undefined]) {
+  const pointer = parseWeb3Url(`web3://${ROCK}:43113/`);
+  assert.equal(formatContentContract(pointer), `fuji:${ROCK}`);
+  assert.deepEqual(plain(parseContentContract(`fuji:${ROCK}`)), plain(pointer));
+  assert.deepEqual(plain(parseContentContract(ROCK)), { chainId: 43114, address: ROCK }, 'bare address is mainnet');
+  assert.equal(formatWeb3Url(pointer), `web3://${ROCK}:43113/`);
+  for (const bad of ['', 'base:' + ROCK, 'avax:0xdead', 'nonsense', null, undefined]) {
     assert.equal(parseContentContract(bad), null, `expected null for ${String(bad)}`);
   }
 });
@@ -1846,7 +1846,7 @@ test('Clear Website removes a shadowed contentcontract before the active content
         return { hash: '0xcontenthash' };
       }
     },
-    currentContentContract: { chainId: 1, address: ROCK },
+    currentContentContract: { chainId: 43114, address: ROCK },
     currentHasContenthash: true,
     currentTokenId: 1n,
     currentTokenName: 'ethereumrock',
@@ -1883,10 +1883,10 @@ function switchNote(state) {
 }
 
 test('Set Website offers the switch only when a contenthash shadows a contract', () => {
-  const pointer = { chainId: 1, address: ROCK };
+  const pointer = { chainId: 43114, address: ROCK };
   const shown = switchNote({ currentHasContenthash: true, currentContentContract: pointer });
   assert.match(shown, /doClearContenthash\(\)/);
-  assert.ok(shown.includes(`web3://${ROCK}:1/`), 'names the contract the website switches to');
+  assert.ok(shown.includes(`web3://${ROCK}:43114/`), 'names the contract the website switches to');
   // Either record on its own is an ordinary state the input already handles.
   assert.equal(switchNote({ currentHasContenthash: true, currentContentContract: null }), '');
   assert.equal(switchNote({ currentHasContenthash: false, currentContentContract: pointer }), '');
@@ -1917,22 +1917,22 @@ function setContentHarness({ onWait } = {}) {
       setText(tokenId) { calls.push(['setText', tokenId]); return { hash: '0xset' }; },
       setContenthash(tokenId) { calls.push(['setContenthash', tokenId]); return { hash: '0xset' }; }
     },
-    currentContentContract: { chainId: 1, address: ROCK },
+    currentContentContract: { chainId: 43114, address: ROCK },
     currentHasContenthash: true,
     currentTokenId: 1n,
     currentTokenName: 'ethereumrock',
     async doCheckName() { },
     encodeContenthash() { throw new Error('unexpected contenthash'); },
     event: { target: { disabled: false } },
-    formatContentContract() { return `eth:${ROCK}`; },
+    formatContentContract() { return `avax:${ROCK}`; },
     handleError(error) { throw error; },
     isProcessing: false,
-    parseWeb3Url() { return { chainId: 1, address: ROCK }; },
+    parseWeb3Url() { return { chainId: 43114, address: ROCK }; },
     showManageForm(action) { forms.push([action, context.currentTokenId]); },
     showStatus() { },
     async waitForTx() { onWait?.(context); },
     async wcTransaction(tx) { return tx; },
-    $() { return { value: `web3://${ROCK}:1/`, classList: { remove() { } } }; }
+    $() { return { value: `web3://${ROCK}:43114/`, classList: { remove() { } } }; }
   });
   vm.runInContext(html.slice(start, end) + '\nglobalThis.setContent = doSetContent;', context);
   return { calls, forms, run: () => context.setContent() };
@@ -1944,7 +1944,7 @@ test('Set Website does not reopen on a different name selected during confirmati
       context.currentTokenId = 2n;
       context.currentTokenName = 'another-name';
       context.currentHasContenthash = true;
-      context.currentContentContract = { chainId: 1, address: ROCK };
+      context.currentContentContract = { chainId: 43114, address: ROCK };
     }
   });
 
@@ -1970,7 +1970,7 @@ function clearContenthashHarness(state = {}) {
       setText(tokenId, key) { calls.push(['setText', key]); return { hash: '0xtext' }; },
       setContenthash(tokenId, value) { calls.push(['setContenthash', tokenId, value]); return { hash: '0xcleared' }; }
     },
-    currentContentContract: { chainId: 1, address: ROCK },
+    currentContentContract: { chainId: 43114, address: ROCK },
     currentHasContenthash: true,
     currentTokenId: 1n,
     currentTokenName: 'ethereumrock',
@@ -1995,7 +1995,7 @@ test('Remove contenthash sends one transaction and keeps the contract pointer', 
 
   assert.deepEqual(harness.calls, [['setContenthash', 1n, '0x']]);
   assert.equal(harness.statuses.at(-1).type, 'success');
-  assert.match(harness.statuses.at(-1).message, /ethereumrock\.gwei\.domains/);
+  assert.match(harness.statuses.at(-1).message, /ethereumrock\.ethic\.domains/);
 });
 
 test('Remove contenthash refuses a name with no contract to switch to', async () => {
@@ -2018,7 +2018,7 @@ test('Remove contenthash keeps the original name in its transaction and success 
   await harness.run();
 
   assert.deepEqual(harness.calls, [['setContenthash', 1n, '0x']]);
-  assert.match(harness.statuses.at(-1).message, /ethereumrock\.gwei\.domains/);
+  assert.match(harness.statuses.at(-1).message, /ethereumrock\.ethic\.domains/);
   assert.doesNotMatch(harness.statuses.at(-1).message, /another-name/);
 });
 
@@ -2221,7 +2221,7 @@ test('registration labels apply ENSIP-15 and then the registry rules', () => {
   // ...but existing on-chain names with such labels can still be looked up.
   assert.equal(api.normalizeLabelForLookup('Lex_Node'), 'lex_node');
   assert.equal(api.normalizeLabelForLookup('-abc'), null, 'the registry can never hold a hyphen-edged label');
-  assert.equal(api.normalizeFullName('Sub.lex_node.gwei'), 'sub.lex_node');
+  assert.equal(api.normalizeFullName('Sub.lex_node.avax'), 'sub.lex_node');
 });
 
 test('the contract-only fallback is used only when the ENSIP-15 library is missing', () => {
@@ -2231,12 +2231,12 @@ test('the contract-only fallback is used only when the ENSIP-15 library is missi
   assert.ok(html.includes('const ENS_LIBRARY_WARNING ='), 'the lookup shows a visible warning then');
 });
 
-test('a trailing .gwei is stripped case-insensitively before validation', () => {
+test('a trailing .avax is stripped case-insensitively before validation', () => {
   const api = labelHarness();
-  assert.equal(api.stripGweiSuffix('donnoh.gwei'), 'donnoh');
-  assert.equal(api.stripGweiSuffix(' Donnoh.GWEI '), 'Donnoh');
+  assert.equal(api.stripGweiSuffix('donnoh.avax'), 'donnoh');
+  assert.equal(api.stripGweiSuffix(' Donnoh.AVAX '), 'Donnoh');
   assert.equal(api.stripGweiSuffix('gwei'), 'gwei');
-  assert.equal(api.normalizeLabel(api.stripGweiSuffix('donnoh.gwei')), 'donnoh');
+  assert.equal(api.normalizeLabel(api.stripGweiSuffix('donnoh.avax')), 'donnoh');
   const lookup = html.slice(html.indexOf('async function doCheckName()'), html.indexOf('// reveal() mints with safeMint'));
   assert.match(lookup, /const label = stripGweiSuffix\(raw\);/);
   assert.match(html, /const name = normalizeLabel\(stripGweiSuffix\(\$\('nameInput'\)\.value\)\);/, 'Commit strips it too');
@@ -2280,7 +2280,7 @@ test('Commit asks for a wallet instead of sitting disabled, and explains a pendi
   h = commitButtonHarness({ signer: {}, pending: { name: 'other' } });
   h.set('donnoh');
   assert.equal(h.elements.commitBtn.disabled, true);
-  assert.match(h.elements.commitHint.textContent, /other\.gwei is pending \(one registration at a time\)/);
+  assert.match(h.elements.commitHint.textContent, /other\.avax is pending \(one registration at a time\)/);
 
   h = commitButtonHarness();
   h.set(null);
@@ -2316,16 +2316,16 @@ test('pending commits are kept per chain and old entries move to mainnet without
   assert.match(html, /const STORAGE_KEY = LEGACY_STORAGE_KEY \+ '_' \+ CHAIN_ID;/);
 
   let h = migrationHarness({ gwei_pending_commits: '{"name":"a"}' });
-  h.run(11155111);
-  assert.equal(h.storage.get('gwei_pending_commits'), '{"name":"a"}', 'Sepolia leaves the unlabelled entry alone');
-  assert.equal(h.storage.has('gwei_pending_commits_11155111'), false);
-  h.run(1);
-  assert.equal(h.storage.get('gwei_pending_commits_1'), '{"name":"a"}');
+  h.run(43113);
+  assert.equal(h.storage.get('gwei_pending_commits'), '{"name":"a"}', 'Fuji leaves the unlabelled entry alone');
+  assert.equal(h.storage.has('gwei_pending_commits_43113'), false);
+  h.run(43114);
+  assert.equal(h.storage.get('gwei_pending_commits_43114'), '{"name":"a"}');
   assert.equal(h.storage.has('gwei_pending_commits'), false);
 
-  h = migrationHarness({ gwei_pending_commits: '{"name":"old"}', gwei_pending_commits_1: '{"name":"new"}' });
-  h.run(1);
-  assert.equal(h.storage.get('gwei_pending_commits_1'), '{"name":"new"}');
+  h = migrationHarness({ gwei_pending_commits: '{"name":"old"}', gwei_pending_commits_43114: '{"name":"new"}' });
+  h.run(43114);
+  assert.equal(h.storage.get('gwei_pending_commits_43114'), '{"name":"new"}');
   assert.equal(h.storage.get('gwei_pending_commits'), '{"name":"old"}', 'a conflicting secret is never deleted');
 });
 
@@ -2361,14 +2361,14 @@ test('the tab title says when a commitment is ready to register and is restored 
   const document = { title: '' };
   const context = vm.createContext({ document, clearTimeout() { } });
   vm.runInContext(html.slice(start, end) + '\nglobalThis.api = { setPendingReadyTitle, applyPageTitle, setPage: t => { pageTitle = t; } };', context);
-  context.api.setPage('donnoh.gwei - GNS');
+  context.api.setPage('donnoh.avax - DeNS');
   context.api.applyPageTitle();
-  assert.equal(document.title, 'donnoh.gwei - GNS');
+  assert.equal(document.title, 'donnoh.avax - DeNS');
   context.api.setPendingReadyTitle({ name: 'donnoh' });
-  assert.equal(document.title, 'ready to register · donnoh.gwei');
+  assert.equal(document.title, 'ready to register · donnoh.avax');
   assert.doesNotMatch(document.title, /—/);
   context.api.setPendingReadyTitle(null);
-  assert.equal(document.title, 'donnoh.gwei - GNS');
+  assert.equal(document.title, 'donnoh.avax - DeNS');
 });
 
 test('a malformed URL hash is treated as no name', () => {
@@ -2383,18 +2383,18 @@ test('a malformed URL hash is treated as no name', () => {
   vm.runInContext('let replyPost = null;\n' + strip + html.slice(start, end) + '\nglobalThis.initFromHash = initFromHash;', context);
   assert.doesNotThrow(() => context.initFromHash());
   assert.equal(checks, 0);
-  location.hash = '#Donnoh.GWEI';
+  location.hash = '#Donnoh.AVAX';
   context.initFromHash();
   assert.equal(input.value, 'Donnoh');
   assert.equal(checks, 1);
   location.hash = '#reply/0x' + 'AB'.repeat(32);
   context.initFromHash();
-  location.hash = '#reply/0x' + 'ab'.repeat(32) + '/alice.gwei/' + encodeURIComponent('Great post!\nCafé / 🦄');
+  location.hash = '#reply/0x' + 'ab'.repeat(32) + '/alice.avax/' + encodeURIComponent('Great post!\nCafé / 🦄');
   context.initFromHash();
-  location.hash = '#reply/0x' + 'ab'.repeat(32) + '/alice.gwei/%E0%A4%A';
+  location.hash = '#reply/0x' + 'ab'.repeat(32) + '/alice.avax/%E0%A4%A';
   context.initFromHash();
   const h = '0x' + 'ab'.repeat(32);
-  assert.deepEqual(replies, [[h, '', ''], [h, 'alice.gwei', 'Great post!\nCafé / 🦄'], [h, 'alice.gwei', '']],
+  assert.deepEqual(replies, [[h, '', ''], [h, 'alice.avax', 'Great post!\nCafé / 🦄'], [h, 'alice.avax', '']],
     'a post page’s Reply opens the reply box with its name and what was typed there (a malformed escape fills nothing)');
   assert.equal(checks, 1, 'and isn’t looked up as a name');
 });
@@ -2413,7 +2413,7 @@ test('icons and the manifest exist and are copied by the Dockerfile', () => {
   assert.match(html, /<link rel="apple-touch-icon" href="\/apple-touch-icon\.png">/);
   assert.match(html, /<link rel="manifest" href="\/manifest\.json">/);
   assert.match(html, /<meta name="description" content="[^"]+">/);
-  assert.doesNotMatch(html.match(/<title>([^<]*)<\/title>/)[1], /^GNS$|—/);
+  assert.doesNotMatch(html.match(/<title>([^<]*)<\/title>/)[1], /^DeNS$|—/);
 });
 
 test('the dapp and the guide preview as large 1200x630 cards that the image copies', () => {
@@ -2463,7 +2463,7 @@ test('integration and OpenSea links point at live URLs', () => {
   const walletchan = integrations.find(i => i.id === 'walletchan');
   assert.ok(walletchan.links.some(l => l.url === 'https://github.com/walletchan/walletchan'));
   assert.doesNotMatch(html, /github\.com\/apoorvlathey\/walletchan|opensea\.io\/assets/);
-  assert.match(html, /asset: 'https:\/\/opensea\.io\/item\/ethereum', collection: 'https:\/\/opensea\.io\/contract\/ethereum'/);
+  assert.match(html, /asset: 'https:\/\/opensea\.io\/item\/avalanche', collection: 'https:\/\/opensea\.io\/contract\/avalanche'/);
 });
 
 test('dialogs and controls are keyboard accessible', () => {
@@ -2490,10 +2490,10 @@ test('verify name takes the token ID, not the contract address, from marketplace
   const id = '84108560248320321058182615469218441650470417229077422920202485267551307868599';
   const nft = '0x9D51D507BC7264d4fE8Ad1cf7Fe191933A0a81d6';
   for (const input of [
-    `https://opensea.io/item/ethereum/${nft}/${id}`,
-    `https://opensea.io/assets/ethereum/${nft}/${id}`,
-    `https://etherscan.io/nft/${nft}/${id}`,
-    `https://etherscan.io/token/${nft}?a=${id}`,
+    `https://opensea.io/item/avalanche/${nft}/${id}`,
+    `https://opensea.io/assets/avalanche/${nft}/${id}`,
+    `https://snowtrace.io/nft/${nft}/${id}`,
+    `https://snowtrace.io/token/${nft}?a=${id}`,
     id,
   ]) {
     assert.equal(String(context.parseTokenId(input)), id, input);
@@ -2506,7 +2506,7 @@ test('mainnet reads have three independent RPC endpoints to fail over between', 
   const end = html.indexOf('const NET_STORAGE_KEY', start);
   const context = vm.createContext({});
   vm.runInContext(html.slice(start, end) + '\nglobalThis.networks = NETWORKS;', context);
-  const hosts = context.networks.ethereum.rpc.map((url) => new URL(url).host);
+  const hosts = context.networks.avalanche.rpc.map((url) => new URL(url).host);
   assert.equal(new Set(hosts).size, 3);
 });
 
@@ -2629,22 +2629,22 @@ test('replies: a name’s site is linked only when a URL reads it as exactly its
   const context = vm.createContext({ URL, GWEI_GATEWAY: 'gwei.limo', ethers: { ensNormalize: ens_normalize }, postPathFor: (hash, title) => `/posts/${hash.slice(2, 14)}-${title}` });
   vm.runInContext(html.slice(start, end) + '\nglobalThis.api = { nameSiteOrigin, namePostsBase, postUrlFor };', context);
   const o = context.api.nameSiteOrigin;
-  assert.equal(o('alice.gwei'), 'https://alice.gwei.limo');
-  assert.equal(o('alice.gwei', 'ethic.domains'), 'https://alice.ethic.domains');
-  assert.equal(o('🦄.gwei'), 'https://xn--3s9h.gwei.limo');
-  assert.equal(o('blog.alice.gwei'), null, 'subnames have no host the certificates cover');
+  assert.equal(o('alice.avax'), 'https://alice.gwei.limo');
+  assert.equal(o('alice.avax', 'ethic.domains'), 'https://alice.ethic.domains');
+  assert.equal(o('🦄.avax'), 'https://xn--3s9h.gwei.limo');
+  assert.equal(o('blog.alice.avax'), null, 'subnames have no host the certificates cover');
   // So a subname's posts, and those of a name a website took, are read on the posts host.
   const { namePostsBase, postUrlFor } = context.api;
   const hash = '0x' + 'ab'.repeat(32);
-  assert.equal(postUrlFor('alice.gwei', hash, 't'), 'https://alice.gwei.limo/posts/abababababab-t');
-  assert.equal(postUrlFor('alice.gwei', hash, 't', true), 'https://posts.gwei.limo/alice.gwei/posts/abababababab-t', 'a website took its host');
-  assert.equal(postUrlFor('blog.alice.gwei', hash, 't'), 'https://posts.gwei.limo/blog.alice.gwei/posts/abababababab-t');
-  assert.equal(namePostsBase('🦄.blog.gwei'), 'https://posts.gwei.limo/%F0%9F%A6%84.blog.gwei/');
-  assert.equal(namePostsBase('posts.gwei'), 'https://posts.gwei.limo/posts.gwei/', 'its own host is the posts host');
-  assert.equal(namePostsBase('diff.gwei'), 'https://posts.gwei.limo/diff.gwei/');
-  for (const bad of ['Blog.alice.gwei', 'a/b.alice.gwei', 'x..gwei', '.gwei', 'alice.eth', null]) assert.equal(namePostsBase(bad), null, String(bad));
+  assert.equal(postUrlFor('alice.avax', hash, 't'), 'https://alice.gwei.limo/posts/abababababab-t');
+  assert.equal(postUrlFor('alice.avax', hash, 't', true), 'https://posts.gwei.limo/alice.avax/posts/abababababab-t', 'a website took its host');
+  assert.equal(postUrlFor('blog.alice.avax', hash, 't'), 'https://posts.gwei.limo/blog.alice.avax/posts/abababababab-t');
+  assert.equal(namePostsBase('🦄.blog.avax'), 'https://posts.gwei.limo/%F0%9F%A6%84.blog.avax/');
+  assert.equal(namePostsBase('posts.avax'), 'https://posts.gwei.limo/posts.avax/', 'its own host is the posts host');
+  assert.equal(namePostsBase('diff.avax'), 'https://posts.gwei.limo/diff.avax/');
+  for (const bad of ['Blog.alice.avax', 'a/b.alice.avax', 'x..avax', '.avax', 'alice.eth', null]) assert.equal(namePostsBase(bad), null, String(bad));
   assert.match(html, /const href = postUrlFor\(p\.name, p\.hash, p\.title\);\n\s*if \(!href\) continue;/, 'the recent list links each post where it is read');
-  for (const bad of ['evil．com/.gwei', '16843009#.gwei', 'a@evil.com.gwei', 'x/y.gwei', 'ａ.gwei', 'Alice.gwei', 'a..b.gwei', 'a:1.gwei', '.gwei', 'alice.eth', null]) {
+  for (const bad of ['evil．com/.avax', '16843009#.avax', 'a@evil.com.avax', 'x/y.avax', 'ａ.avax', 'Alice.avax', 'a..b.avax', 'a:1.avax', '.avax', 'alice.eth', null]) {
     assert.equal(o(bad), null, String(bad));
   }
 });
@@ -2712,9 +2712,9 @@ test('posts: mainnet points at the deployed GnsPosts and the ethic.domains publi
   const end = html.indexOf('const NET_STORAGE_KEY', start);
   const context = vm.createContext({});
   vm.runInContext(html.slice(start, end) + '\nglobalThis.networks = NETWORKS;', context);
-  assert.equal(context.networks.ethereum.posts, '0x73849f6f2785BA7fd2f41b5B4573B75554417981');
-  assert.equal(context.networks.ethereum.postsPublisher, '0x244C707FA9Fbb1907Dc394075633BabD2351F18d');
-  assert.equal(context.networks.sepolia.posts, undefined, 'no posts on Sepolia');
+  assert.equal(context.networks.avalanche.posts, '0x73849f6f2785BA7fd2f41b5B4573B75554417981');
+  assert.equal(context.networks.avalanche.postsPublisher, '0x244C707FA9Fbb1907Dc394075633BabD2351F18d');
+  assert.equal(context.networks.fuji.posts, undefined, 'no posts on Fuji');
 });
 
 test('posts: the Posts button and recent posts stay hidden until GnsPosts and the publisher are configured', () => {
@@ -2793,10 +2793,10 @@ test('posts: the editor has a toolbar, shortcuts, pictures, a cover and drafts, 
 
 test('posts: Preview shows the gateway’s own page in a frame no script runs in, and a Blog row tells anyone a name has posts', () => {
   assert.match(html, /<iframe id="ppPreview" class="post-preview" sandbox title="Post preview"><\/iframe>/, 'sandbox with nothing allowed');
-  assert.match(html, /\/posts\/preview\?name=\$\{encodeURIComponent\(currentTokenName \+ '\.gwei'\)\}/);
+  assert.match(html, /\/posts\/preview\?name=\$\{encodeURIComponent\(currentTokenName \+ '\.avax'\)\}/);
   assert.match(html, /out\.page\.replace\('<meta charset="utf-8">', '<meta charset="utf-8"><base target="_blank">'\)/, 'a link can’t replace the preview');
   assert.doesNotMatch(html, /previewPost/);
-  assert.match(html, /const blogBase = posts && namePostsBase\(name \+ '\.gwei', hasContenthash \|\| !!contentContract\);/, 'read where the posts are read');
+  assert.match(html, /const blogBase = posts && namePostsBase\(name \+ '\.avax', hasContenthash \|\| !!contentContract\);/, 'read where the posts are read');
 });
 
 test('nothing that loads late sits above a control, so a click can’t land on something else', () => {
@@ -2827,21 +2827,21 @@ test('your names: only what this wallet holds, what needs doing first, and a sub
   const now = 1_800_000_000, day = 86400, me = '0xAbC';
   const row = (id, name, expiresAt, extra = {}) => ({ id, name, label: name.split('.')[0], owner: '0xabc', parent: 0n, expiresAt, ...extra });
   const rows = api.namesClassify([
-    row('1', 'calm.gwei', now + 300 * day),
-    row('2', 'soon.gwei', now + 10 * day),
-    row('3', 'late.gwei', now - 5 * day),
-    row('4', 'gone.gwei', now - 200 * day),
-    row('5', 'blog.calm.gwei', 0, { parent: 1n }),
+    row('1', 'calm.avax', now + 300 * day),
+    row('2', 'soon.avax', now + 10 * day),
+    row('3', 'late.avax', now - 5 * day),
+    row('4', 'gone.avax', now - 200 * day),
+    row('5', 'blog.calm.avax', 0, { parent: 1n }),
     row('6', '', 0, { parent: 9n, label: 'lost' }),
-    row('7', 'sold.gwei', now + 300 * day, { owner: '0xother' }),
+    row('7', 'sold.avax', now + 300 * day, { owner: '0xother' }),
     null,
   ], me, { calm: now + 300 * day }, now);
   assert.deepEqual(rows.map((r) => [r.id, r.status]), [['3', 'grace'], ['2', 'soon'], ['1', 'active'], ['5', 'active'], ['6', 'orphan'], ['4', 'expired']]);
   assert.equal(rows.find((r) => r.id === '5').expires, now + 300 * day, 'not 1970');
-  assert.equal(api.namesRoot('a.b.calm.gwei'), 'calm');
-  assert.equal(api.namesStatus(false, 'x.gwei', 0, now), 'unknown', 'an expiry that didn’t read claims nothing');
-  assert.equal(api.namesStatus(false, 'x.gwei', now - api.NAMES_GRACE, now), 'grace', 'grace includes its last second, as the contract does');
-  assert.equal(api.namesStatus(false, 'x.gwei', now - api.NAMES_GRACE - 1, now), 'expired');
+  assert.equal(api.namesRoot('a.b.calm.avax'), 'calm');
+  assert.equal(api.namesStatus(false, 'x.avax', 0, now), 'unknown', 'an expiry that didn’t read claims nothing');
+  assert.equal(api.namesStatus(false, 'x.avax', now - api.NAMES_GRACE, now), 'grace', 'grace includes its last second, as the contract does');
+  assert.equal(api.namesStatus(false, 'x.avax', now - api.NAMES_GRACE - 1, now), 'expired');
 
   // renew() refuses subnames and names past grace, and one bad name reverts the batch.
   assert.deepEqual(rows.filter(api.namesRenewable).map((r) => r.id), ['3', '2', '1']);
@@ -2858,9 +2858,9 @@ test('your names: a lagging read can’t undo a renewal and offer to charge for 
   const api = namesHarness();
   const now = 1_800_000_000, day = 86400;
   const stale = () => [
-    { id: '1', name: 'soon.gwei', label: 'soon', sub: false, expires: now + 10 * day, status: 'soon' },
-    { id: '2', name: 'blog.soon.gwei', label: 'blog', sub: true, expires: now + 10 * day, status: 'soon' },
-    { id: '3', name: 'other.gwei', label: 'other', sub: false, expires: now + 5 * day, status: 'soon' },
+    { id: '1', name: 'soon.avax', label: 'soon', sub: false, expires: now + 10 * day, status: 'soon' },
+    { id: '2', name: 'blog.soon.avax', label: 'blog', sub: true, expires: now + 10 * day, status: 'soon' },
+    { id: '3', name: 'other.avax', label: 'other', sub: false, expires: now + 5 * day, status: 'soon' },
   ];
   const renewed = new Map([['soon', now + 10 * day + api.NAMES_YEAR]]);
   const rows = api.namesApplyRenewed(stale(), renewed, now);
@@ -2875,7 +2875,7 @@ test('your names: a lagging read can’t undo a renewal and offer to charge for 
 test('your names: nothing is sent for a name that changed since the list was read', () => {
   const api = namesHarness();
   const now = 1_800_000_000;
-  const fresh = (extra = {}) => ({ owner: '0xme', parent: 0n, name: 'a.gwei', expiresAt: now + 86400, ...extra });
+  const fresh = (extra = {}) => ({ owner: '0xme', parent: 0n, name: 'a.avax', expiresAt: now + 86400, ...extra });
   assert.equal(api.namesFreshOk([fresh(), fresh({ expiresAt: now - 86400 })], '0xme', now), true, 'grace can be renewed');
   assert.equal(api.namesFreshOk([fresh({ owner: '0xother' })], '0xme', now), false, 'a name that moved on would be renewed for someone else');
   assert.equal(api.namesFreshOk([fresh({ expiresAt: now - api.NAMES_GRACE - 1 })], '0xme', now), false, 'one past grace reverts the batch');
@@ -3010,7 +3010,7 @@ test('yearbook: a name is only ever text, and links stay where they should', () 
   assert.equal(nameHref('🦄'), 'https://ethic.domains/#%F0%9F%A6%84');
   assert.equal(nameHref('posts'), 'https://ethic.domains/#posts', 'its host is the posts host');
   assert.equal(nameHref('diff'), 'https://ethic.domains/#diff');
-  for (const bad of ['evil.com/x', 'a@b', 'x'.repeat(64), '"><script>']) assert.match(nameHref(bad), /^https:\/\/gwei\.domains\/#/, bad);
+  for (const bad of ['evil.com/x', 'a@b', 'x'.repeat(64), '"><script>']) assert.match(nameHref(bad), /^https:\/\/ethic\.domains\/#/, bad);
   assert.equal(nameHref('"><script>').includes('<'), false);
   assert.equal(monthOf(1793750400), '2026-11');
   assert.equal(monthName('2026-11'), 'November 2026');
@@ -3045,7 +3045,7 @@ test('posts: refunds are found from this browser and from the index, and only wh
   const PUB = '0x' + '24'.repeat(20);
   const ME = '0x' + 'A1'.repeat(20);
   const TOKEN = '0x' + '0'.repeat(62) + '2a';
-  const store = { [`gwei_paid_posts_1_${TOKEN}`]: JSON.stringify([{ hash: '0x' + 'aa'.repeat(32), blob: B(1), publisher: PUB, title: 'Local' }]) };
+  const store = { [`gwei_paid_posts_43114_${TOKEN}`]: JSON.stringify([{ hash: '0x' + 'aa'.repeat(32), blob: B(1), publisher: PUB, title: 'Local' }]) };
   const chain = {
     [`${B(1)}|${PUB}`]: { delivered: false, amount: 5n, at: 1 }, // refundable now
     [`${B(2)}|${PUB}`]: { delivered: false, amount: 7n, at: 1 }, // only the index knows it
@@ -3055,7 +3055,7 @@ test('posts: refunds are found from this browser and from the index, and only wh
   };
   const fetched = [];
   const context = vm.createContext({
-    CHAIN_ID: 1, POSTS_CONTRACT: '0x' + 'c0'.repeat(20), POSTS_ABI: [], POSTS_API: 'https://ethic.domains/api', connectedAddress: ME, Date,
+    CHAIN_ID: 43114, POSTS_CONTRACT: '0x' + 'c0'.repeat(20), POSTS_ABI: [], POSTS_API: 'https://ethic.domains/api', connectedAddress: ME, Date,
     tokenHexOf: (id) => '0x' + BigInt(id).toString(16).padStart(64, '0'),
     localStorage: { getItem: (k) => store[k] ?? null, setItem: (k, v) => { store[k] = v; } },
     escapeHtml: (t) => String(t).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`),
@@ -3091,7 +3091,7 @@ test('posts: refunds are found from this browser and from the index, and only wh
   assert.equal(out.split('Refund 5 ETH').length, 2, 'one row per blob and publisher');
   assert.match(out, /Later<\/span><span class="post-state">refundable /);
   assert.doesNotMatch(out, new RegExp(B(3) + '|' + B(4) + '|' + B(6) + '|alert'));
-  assert.deepEqual(JSON.parse(store[`gwei_paid_posts_1_${TOKEN}`]).map((p) => p.blob), [B(1), B(2), B(5)]);
+  assert.deepEqual(JSON.parse(store[`gwei_paid_posts_43114_${TOKEN}`]).map((p) => p.blob), [B(1), B(2), B(5)]);
 });
 
 test('share card name types only mark the registrars\' own children', () => {
@@ -3099,11 +3099,11 @@ test('share card name types only mark the registrars\' own children', () => {
   const end = html.indexOf('\n}\n', start) + 3;
   const context = vm.createContext({});
   vm.runInContext(html.slice(start, end), context);
-  assert.equal(context.shareNameType('alice.zkpassport.gwei'), 'PROOF OF HUMANITY');
-  assert.equal(context.shareNameType('bob.id.gwei'), 'FREE NAME');
-  assert.equal(context.shareNameType('bot.alice.zkpassport.gwei'), null);
-  assert.equal(context.shareNameType('x.bob.id.gwei'), null);
-  assert.equal(context.shareNameType('alice.gwei'), null);
+  assert.equal(context.shareNameType('alice.zkpassport.avax'), 'PROOF OF HUMANITY');
+  assert.equal(context.shareNameType('bob.id.avax'), 'FREE NAME');
+  assert.equal(context.shareNameType('bot.alice.zkpassport.avax'), null);
+  assert.equal(context.shareNameType('x.bob.id.avax'), null);
+  assert.equal(context.shareNameType('alice.avax'), null);
 });
 
 test('manage actions keep targeting the name they started on when a lookup replaces it mid-await', async () => {
@@ -3114,7 +3114,7 @@ test('manage actions keep targeting the name they started on when a lookup repla
   const sent = [];
   const context = vm.createContext({
     signer: {}, connectedAddress: '0xowner', event: undefined, CONTRACT: '0xnft',
-    $: () => ({ value: 'bob.gwei', classList: { remove() { } } }),
+    $: () => ({ value: 'bob.avax', classList: { remove() { } } }),
     renewYearsValue: () => 1, byteLength: (s) => s.length,
     showStatus() { }, toggleWallet() { }, handleError: (e) => { throw e; }, doCheckName() { }, confirm: () => true,
     waitForTx: async () => { }, wcTransaction: async (p) => p,
@@ -3127,7 +3127,7 @@ test('manage actions keep targeting the name they started on when a lookup repla
       transferFrom: async (from, to, id) => { sent.push(['transferFrom', id]); return { hash: '0x2' }; },
     };
     const readContract = { getFee: async (len) => { sent.push(['getFee', len]); lookUpAnotherName(); return 1n; } };
-    const resolveRecipient = async () => { lookUpAnotherName(); return { address: '0xbob', name: 'bob.gwei' }; };
+    const resolveRecipient = async () => { lookUpAnotherName(); return { address: '0xbob', name: 'bob.avax' }; };
     ${slice('doRenew')}
     ${slice('doTransfer')}
     globalThis.run = async () => {
@@ -3223,7 +3223,7 @@ test('name sites are linked under the short gwei.limo domain', () => {
   assert.match(html, /^const GWEI_GATEWAY = 'gwei\.limo';$/m);
   // Every <name>.ethic.domains link goes through GWEI_GATEWAY now; only the diff service is left, and the
   // posts host's other domain, which a reply window answers too.
-  const left = [...html.matchAll(/[a-z0-9-]+\.gwei\.domains/gi)].map((m) => m[0].toLowerCase());
+  const left = [...html.matchAll(/[a-z0-9-]+\.ethic\.domains/gi)].map((m) => m[0].toLowerCase());
   assert.deepEqual([...new Set(left)], ['diff.ethic.domains', 'posts.ethic.domains']);
 });
 
@@ -3239,13 +3239,13 @@ test('the Signal username field accepts only Signal-shaped usernames', () => {
   assert.match(html, /next\['org\.signal'\] && !SIGNAL_USERNAME\.test\(next\['org\.signal'\]\)/, 'saving checks it');
 });
 
-test('the page is Avalanche only, even for a visitor who once picked Sepolia', () => {
+test('the page is Avalanche only, even for a visitor who once picked Fuji', () => {
   const start = html.indexOf("const NET_STORAGE_KEY = 'gwei_network';");
   const end = html.indexOf('const ACTIVE_NET', start);
-  const store = new Map([['gwei_network', 'sepolia']]);
+  const store = new Map([['gwei_network', 'fuji']]);
   const context = vm.createContext({ localStorage: { getItem: (k) => store.get(k) ?? null, removeItem: (k) => store.delete(k) } });
   vm.runInContext(html.slice(start, end) + '\nglobalThis.picked = pickActiveNetwork();', context);
-  assert.equal(context.picked, 'ethereum');
+  assert.equal(context.picked, 'avalanche');
   assert.equal(store.has('gwei_network'), false, 'the old choice is cleared');
   assert.doesNotMatch(html, /id="netBar"|setActiveNetwork|net-pill/, 'no network picker left');
 });
@@ -3259,7 +3259,7 @@ test('the stats come from the gateway, and a stats index still catching up is no
     for (const k of Object.keys(els)) delete els[k];
     const fetched = [], removed = [];
     const context = vm.createContext({
-      CHAIN_ID: 1, POSTS_API: 'https://ethic.domains/api', GWEI_GATEWAY: 'gwei.limo', BigInt, Number, Object, Array,
+      CHAIN_ID: 43114, POSTS_API: 'https://ethic.domains/api', GWEI_GATEWAY: 'gwei.limo', BigInt, Number, Object, Array,
       document: { getElementById: el, createElement: () => ({}) },
       localStorage: { removeItem: (k) => removed.push(k) },
       nearViewport: async () => { },
@@ -3271,7 +3271,7 @@ test('the stats come from the gateway, and a stats index still catching up is no
   };
   const { fetched, removed } = await run({ ready: true, names: 4382, subdomains: 120, burnedWei: '1500000000000000000', lengths: { 3: 10, 20: 2 }, sites: ['donnoh', 'reality'] });
   assert.deepEqual(fetched, ['https://ethic.domains/api/stats'], 'one small request, no log scan');
-  assert.deepEqual(removed, ['gwei_stats_1'], 'the old scan cache is cleared');
+  assert.deepEqual(removed, ['gwei_stats_43114'], 'the old scan cache is cleared');
   assert.equal(els.statNames.textContent, (4382).toLocaleString());
   assert.equal(els.statBurned.textContent, '1.50');
   assert.match(els.statsHist.innerHTML, /20\+/);
@@ -3303,7 +3303,7 @@ function websiteCheckHarness(fetchImpl) {
 
 test('a website record names what the IPFS network is asked about', () => {
   const { contenthashRef } = websiteCheckHarness();
-  // ben.gwei (Ed25519 IPNS key), xav.gwei (RSA key), and an IPFS CID.
+  // ben.avax (Ed25519 IPNS key), xav.avax (RSA key), and an IPFS CID.
   assert.deepEqual({ ...contenthashRef('0xe501017200240801122044ab7266fc5b094a08febc30d6fd1b57ab67a0250a886576b2373416fd27cb89') },
     { kind: 'ipns', ref: 'k51qzi5uqu5dhw7cei5g9dcdgpjg57b0dpanijycw30m54igdc78uprjjmdu2x' });
   assert.deepEqual({ ...contenthashRef('0xe50101721220a1dc5d90d7272c0fd9150414f14c80c71de5d243c2f23165e2ddb495cbbcd05f') },

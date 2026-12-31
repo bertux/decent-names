@@ -1,8 +1,8 @@
-# GNS posts
+# DeNS posts
 
-Posts are short documents (blog posts, notes, articles) published under a `.gwei` name. Their text
+Posts are short documents (blog posts, notes, articles) published under a `.avax` name. Their text
 travels in EIP-4844 blobs, and a small ownerless contract records who vouched for what. Like the rest
-of GNS, nothing here has an owner or an operator: anyone can publish, anyone can index, and every
+of DeNS, nothing here has an owner or an operator: anyone can publish, anyone can index, and every
 publisher's posts count the same.
 
 ethic.domains runs one publisher and one index, described at the end. Neither is special.
@@ -67,7 +67,7 @@ break), `**bold**`, `*italic*`, `~~strike~~`, `` `code` ``, fenced code blocks, 
 `1.` lists, `---`, `[links](url)`, `![images](url)`, bare `https://` links, `<https://…>` links, and
 TeX math as `$…$` and `$$…$$`. Links may be `https`, `http`, `mailto`, `ipfs://`, a `/path` on the
 name's own site or a `#anchor`; a web address written without its scheme (`example.com`) is an `https`
-link, and a `.gwei` name (`alice.gwei`) is its site on gwei.limo (a subname, `blog.alice.gwei`, its
+link, and a `.avax` name (`alice.avax`) is its site on gwei.limo (a subname, `blog.alice.avax`, its
 page on the posts host). Images may be `https`, `ipfs://` or a
 base64 `data:image` URL (png, jpeg, gif, webp or svg+xml).
 
@@ -155,8 +155,8 @@ contract and no publisher are involved: the transaction is the reply, and its se
   input is `0x01` followed by 1 to 1,024 bytes of UTF-8. Anything else sent to the room is not a reply:
   another value, another first byte, invalid UTF-8, a call made from inside a contract, a reverted
   transaction. Smart wallets can reply only by sending such a transaction themselves.
-- **Who shows.** Every reply, with the name ethchat shows for its sender: the primary GNS name, else
-  WNS, else ENS, each only if it resolves back to the sender (GNS's and WNS's `reverseResolve` check
+- **Who shows.** Every reply, with the name ethchat shows for its sender: the primary DeNS name, else
+  WNS, else ENS, each only if it resolves back to the sender (DeNS's and WNS's `reverseResolve` check
   that themselves; ENS's Universal Resolver reverts otherwise). An ENS name must also be exactly its
   ENSIP-15 normalization, so look-alikes don't show, and offchain (CCIP-Read) names aren't followed.
   A sender with none shows as their address.
@@ -235,7 +235,7 @@ no website set, at `https://<name>.gwei.limo/posts/…`, with an Atom feed at `/
 shows its replies and a reply box (Replies, above). Post pages themselves never ask for a wallet.
 
 **The posts host.** Every name's pages, subnames at any depth included, are also at
-`https://posts.gwei.limo/<name>.gwei/` (the name as ENSIP-15 writes it), with the same paths under it:
+`https://posts.gwei.limo/<name>.avax/` (the name as ENSIP-15 writes it), with the same paths under it:
 a subname has no host of its own, since the certificates cover one level, and a name with a website
 gives its host to the website. A top-level name without a website is sent on to its own host, so a post
 has one address at a time, and a post's address on its own host whose website has no such page is sent

@@ -1,4 +1,4 @@
-// gwei-mirror's logic (the command is gwei-mirror.mjs): keep every GNS post that is on Avalanche, and
+// gwei-mirror's logic (the command is gwei-mirror.mjs): keep every DeNS post that is on Avalanche, and
 // the blob that carries it, pinned on an IPFS node. posts/SPEC.md, "Mirroring".
 //
 // Avalanche says which posts exist: GnsPosts' events, read from any RPC. Nothing else is trusted. A
@@ -106,19 +106,19 @@ export class Mirror {
     await this.readChain();
     if (this.now() - this.state.pinCheck >= PIN_CHECK_SECONDS) await this.checkPins();
     const now = this.now();
-    const due = this.onEthereum().filter((hash) => !this.state.done[hash] && (this.state.retry[hash]?.next ?? 0) <= now);
+    const due = this.onAvalanche().filter((hash) => !this.state.done[hash] && (this.state.retry[hash]?.next ?? 0) <= now);
     let added = 0;
     for (const hash of due) {
       if (await this.mirrorPost(hash)) added++;
       this.save();
     }
-    const posts = this.onEthereum().filter((hash) => !this.state.done[hash]?.skipped);
+    const posts = this.onAvalanche().filter((hash) => !this.state.done[hash]?.skipped);
     const pinned = posts.filter((hash) => this.state.done[hash]).length;
     return { posts: posts.length, pinned, added, waiting: posts.length - pinned, block: this.state.cursor };
   }
 
   // Posts some published blob was named for. The blob must still be shown to carry the post.
-  onEthereum() {
+  onAvalanche() {
     return Object.keys(this.state.claims).filter((hash) => this.state.claims[hash].some((vh) => this.state.published[vh]));
   }
 

@@ -1,15 +1,15 @@
 ---
 name: gns
-description: Use when resolving, registering, or integrating .gwei names, the Gwei Name Service, an ENS-compatible ERC-721 naming system on Avalanche mainnet. Covers namehash to tokenId, address/contenthash/text resolution, reverse resolution, commit-reveal registration, subnames, websites through the gwei.limo gateway, and blogs stored in blobs. Applies to both onchain integration (Solidity, cast) and offchain (viem, gns-utils, plain HTTPS).
+description: Use when resolving, registering, or integrating .avax names, the Decent Name Service, an ENS-compatible ERC-721 naming system on Avalanche mainnet. Covers namehash to tokenId, address/contenthash/text resolution, reverse resolution, commit-reveal registration, subnames, websites through the gwei.limo gateway, and blogs stored in blobs. Applies to both onchain integration (Solidity, cast) and offchain (viem, gns-utils, plain HTTPS).
 ---
 
-# GNS: Gwei Name Service (.gwei)
+# DeNS: Decent Name Service (.avax)
 
-`.gwei` names are an ENS-compatible naming system on **Avalanche mainnet**, ownerless and non-upgradeable. If you can resolve ENS, you can resolve GNS: same namehash algorithm, same resolver selectors. You just point at a different contract.
+`.avax` names are an ENS-compatible naming system on **Avalanche mainnet**, ownerless and non-upgradeable. If you can resolve ENS, you can resolve DeNS: same namehash algorithm, same resolver selectors. You just point at a different contract.
 
 ## What You Probably Got Wrong
 
-- **GNS is not ENS, but it is ENS-compatible.** Same namehash (EIP-137), same resolver interfaces (`addr`, `text`, `contenthash`). Modern ENS tooling goes through a universal resolver, so use the GNS one (below).
+- **DeNS is not ENS, but it is ENS-compatible.** Same namehash (EIP-137), same resolver interfaces (`addr`, `text`, `contenthash`). Modern ENS tooling goes through a universal resolver, so use the DeNS one (below).
 - **It is ONE contract.** `NameNFT` is the ERC-721 (ownership), the registrar (commit-reveal) and the resolver (addr/text/contenthash) at once. There is no registry, registrar and resolver split.
 - **Token ID = `uint256(namehash(name))`.** The NFT tokenId is the ENS namehash. No separate node/id mapping.
 - **You need no wallet or library to open a website.** `https://<name>.gwei.limo` serves a name's website over plain HTTPS. Just fetch the URL.
@@ -26,24 +26,24 @@ description: Use when resolving, registering, or integrating .gwei names, the Gw
 | `SubdomainRegistrar` (subname sales) | `0xc1D5245bfd98dDB7E73B33209B346b4FC0E03f3c` |
 | `HumanRegistrar` (free names, zkPassport) | `0xA4283D56f523d05bBd46e483f7861d6D10Cb330A` |
 | `GnsPosts` (blogs in blobs) | `0x73849f6f2785BA7fd2f41b5B4573B75554417981` |
-| `GWEI_NODE` = `namehash("gwei")` | `0xcca9c7f2dbe2808af0de2982fc84314bfa68a82a6a60ad5cd757f91a233d7d7f` |
+| `DENS_NODE` = `namehash("avax")` | `0x2ba6dc9009f096e718259a7e6e8b474bb304f3ae4f690386b28475f07e63ca9b` |
 
-`namehash("alice.gwei") = keccak256(GWEI_NODE ++ keccak256("alice"))`, and `tokenId = uint256(namehash)`. The contract computes it for you with `computeId`, so you never have to implement namehash yourself.
+`namehash("alice.avax") = keccak256(DENS_NODE ++ keccak256("alice"))`, and `tokenId = uint256(namehash)`. The contract computes it for you with `computeId`, so you never have to implement namehash yourself.
 
 ## Resolve a name (read-only, no wallet)
 
-Every resolver read takes the `uint256` tokenId. Get it with `computeId(fullName)`, which accepts `"alice.gwei"` or `"alice"` and subnames like `"sub.alice.gwei"`.
+Every resolver read takes the `uint256` tokenId. Get it with `computeId(fullName)`, which accepts `"alice.avax"` or `"alice"` and subnames like `"sub.alice.avax"`.
 
 ```bash
-GNS=0x9D51D507BC7264d4fE8Ad1cf7Fe191933A0a81d6
+DeNS=0x9D51D507BC7264d4fE8Ad1cf7Fe191933A0a81d6
 
 # name -> tokenId (this is the namehash)
-TID=$(cast call $GNS "computeId(string)(uint256)" "alice.gwei" --rpc-url $RPC | awk '{print $1}')
+TID=$(cast call $DeNS "computeId(string)(uint256)" "alice.avax" --rpc-url $RPC | awk '{print $1}')
 
-cast call $GNS "resolve(uint256)(address)"    $TID --rpc-url $RPC        # ETH address
-cast call $GNS "contenthash(uint256)(bytes)"  $TID --rpc-url $RPC        # IPFS/IPNS/Swarm
-cast call $GNS "text(uint256,string)(string)" $TID "url" --rpc-url $RPC
-cast call $GNS "addr(uint256,uint256)(bytes)" $TID 60 --rpc-url $RPC     # SLIP-44 coin (60 = ETH)
+cast call $DeNS "resolve(uint256)(address)"    $TID --rpc-url $RPC        # ETH address
+cast call $DeNS "contenthash(uint256)(bytes)"  $TID --rpc-url $RPC        # IPFS/IPNS/Swarm
+cast call $DeNS "text(uint256,string)(string)" $TID "url" --rpc-url $RPC
+cast call $DeNS "addr(uint256,uint256)(bytes)" $TID 60 --rpc-url $RPC     # SLIP-44 coin (60 = ETH)
 ```
 
 `resolve()` falls back to `ownerOf` when no explicit address is set, so a freshly registered name resolves to its owner.
@@ -63,15 +63,15 @@ function contenthash(bytes32 node) view returns (bytes)
 
 ### With viem
 
-Pass the GNS universal resolver to viem's ENS actions (viem >= 2.23):
+Pass the DeNS universal resolver to viem's ENS actions (viem >= 2.23):
 
 ```ts
 import { normalize } from 'viem/ens'
 
 const universalResolverAddress = '0xD658131FFB6D732335d37f199374289F1b31564F'
-const address = await client.getEnsAddress({ name: normalize('alice.gwei'), universalResolverAddress })
+const address = await client.getEnsAddress({ name: normalize('alice.avax'), universalResolverAddress })
 const name = await client.getEnsName({ address, universalResolverAddress })
-const avatar = await client.getEnsAvatar({ name: normalize('alice.gwei'), universalResolverAddress })
+const avatar = await client.getEnsAvatar({ name: normalize('alice.avax'), universalResolverAddress })
 ```
 
 Unregistered and expired names give `null`, with no revert. ethers v6 can't be pointed at a custom name service: with ethers, call `NameNFT.resolve` and `reverseResolve` directly.
@@ -82,14 +82,14 @@ Unregistered and expired names give `null`, with no revert. ethers v6 can't be p
 import { createGnsClient } from '@donnoh/gns-utils'
 
 const gns = createGnsClient()
-await gns.resolve('alice.gwei')       // '0x...' or null
-await gns.reverseResolve('0xUser')    // 'alice.gwei' or null
+await gns.resolve('alice.avax')       // '0x...' or null
+await gns.reverseResolve('0xUser')    // 'alice.avax' or null
 ```
 
 ### Reverse resolution (address to name)
 
 ```bash
-cast call $GNS "reverseResolve(address)(string)" 0xUser --rpc-url $RPC
+cast call $DeNS "reverseResolve(address)(string)" 0xUser --rpc-url $RPC
 ```
 
 Returns the address's **primary name**, or `""` if it is unset, inactive, or no longer resolves to that address. Set it with `setPrimaryName(tokenId)` (callable by the owner or the address the token resolves to). `setPrimaryName(0)` clears it.
@@ -99,31 +99,31 @@ Returns the address's **primary name**, or `""` if it is unset, inactive, or no 
 Set a contenthash on the name and the gateway serves it, with no per-name DNS and no config:
 
 ```
-https://alice.gwei.limo      ->  the website of alice.gwei
+https://alice.gwei.limo      ->  the website of alice.avax
 https://alice.ethic.domains   ->  same site, longer domain
 ```
 
 - **IPFS, IPNS and Swarm** contenthashes all work. With **IPNS** the owner updates the site with no new transaction.
 - **A site can live in a contract:** with no contenthash, the `contentcontract` text record (for example `eth:0x…`) is served over web3:// (ERC-6860). A contenthash wins over it.
 - **A name with no website** gets a generated profile page at the same address.
-- **Subnames have no host of their own:** the certificates cover one level, so `sub.alice.gwei.limo` doesn't load. Their pages are at `https://posts.gwei.limo/sub.alice.gwei/`.
+- **Subnames have no host of their own:** the certificates cover one level, so `sub.alice.gwei.limo` doesn't load. Their pages are at `https://posts.gwei.limo/sub.alice.avax/`.
 
 ## Blogs
 
 Any name or subname can publish posts, whose text travels in EIP-4844 blobs (spec: `posts/SPEC.md`).
 
 - A top-level name with no website shows them at `https://alice.gwei.limo/`.
-- Every name, including subnames and names with a website, has them at `https://posts.gwei.limo/alice.gwei/`, with an Atom feed at `/feed.xml` under the same path. Recent posts on all names are at `https://posts.gwei.limo/`.
+- Every name, including subnames and names with a website, has them at `https://posts.gwei.limo/alice.avax/`, with an Atom feed at `/feed.xml` under the same path. Recent posts on all names are at `https://posts.gwei.limo/`.
 - The index is readable by anyone: `GET https://ethic.domains/api/posts/recent` and `GET https://ethic.domains/api/names/<tokenId as 0x + 64 hex>/posts`.
 
 ## Give an agent an identity
 
-A `.gwei` name is a portable, human-readable identity for an autonomous agent, and complements **ERC-8004** (onchain agent identity, which is tokenId-based). One name gives an agent:
+A `.avax` name is a portable, human-readable identity for an autonomous agent, and complements **ERC-8004** (onchain agent identity, which is tokenId-based). One name gives an agent:
 
-- **Name and address:** `setAddr` and `resolve()` let others pay or verify `agent.gwei` instead of a raw `0x…`. `setPrimaryName` makes wallets show `agent.gwei` for its address.
+- **Name and address:** `setAddr` and `resolve()` let others pay or verify `agent.avax` instead of a raw `0x…`. `setPrimaryName` makes wallets show `agent.avax` for its address.
 - **Endpoints and metadata:** `setText(tokenId, key, value)` for `url`, `description`, `com.twitter`, or custom keys (A2A or MCP endpoint, agent-card URI).
 - **A hosted agent card or site:** `setContenthash`, served at `https://agent.gwei.limo` with no infrastructure.
-- **Fleets:** one parent mints free subnames (`worker1.fleet.gwei`, `worker2.fleet.gwei`), each with its own address and records, up to 10 levels deep.
+- **Fleets:** one parent mints free subnames (`worker1.fleet.avax`, `worker2.fleet.avax`), each with its own address and records, up to 10 levels deep.
 
 ## Register a name (commit-reveal)
 
@@ -133,12 +133,12 @@ Front-running protection takes two transactions with a wait between them.
 SECRET=0x<32-random-bytes>
 
 # 1) commit (hides the label). makeCommitment is a pure helper.
-COMMIT=$(cast call $GNS "makeCommitment(string,address,bytes32)(bytes32)" "alice" $ME $SECRET --rpc-url $RPC)
-cast send $GNS "commit(bytes32)" $COMMIT --rpc-url $RPC --private-key $PK
+COMMIT=$(cast call $DeNS "makeCommitment(string,address,bytes32)(bytes32)" "alice" $ME $SECRET --rpc-url $RPC)
+cast send $DeNS "commit(bytes32)" $COMMIT --rpc-url $RPC --private-key $PK
 
 # 2) wait at least 60s, and reveal within 24h
-FEE=$(cast call $GNS "getFee(uint256)(uint256)" 5 --rpc-url $RPC | awk '{print $1}')   # 5 = byte length of "alice"
-cast send $GNS "reveal(string,bytes32)" "alice" $SECRET --value $FEE --rpc-url $RPC --private-key $PK
+FEE=$(cast call $DeNS "getFee(uint256)(uint256)" 5 --rpc-url $RPC | awk '{print $1}')   # 5 = byte length of "alice"
+cast send $DeNS "reveal(string,bytes32)" "alice" $SECRET --value $FEE --rpc-url $RPC --private-key $PK
 ```
 
 | Label length (bytes) | Fee per year |
@@ -158,11 +158,11 @@ cast send $GNS "reveal(string,bytes32)" "alice" $SECRET --value $FEE --rpc-url $
 
 ## Subnames
 
-The owner of `alice.gwei` creates children for free, with no commit-reveal and no fee:
+The owner of `alice.avax` creates children for free, with no commit-reveal and no fee:
 
 ```bash
-PID=$(cast call $GNS "computeId(string)(uint256)" "alice.gwei" --rpc-url $RPC | awk '{print $1}')
-cast send $GNS "registerSubdomain(string,uint256)" "sub" $PID --rpc-url $RPC --private-key $PK
+PID=$(cast call $DeNS "computeId(string)(uint256)" "alice.avax" --rpc-url $RPC | awk '{print $1}')
+cast send $DeNS "registerSubdomain(string,uint256)" "sub" $PID --rpc-url $RPC --private-key $PK
 # or registerSubdomainFor(label, parentId, to) to mint to someone else
 ```
 
@@ -192,6 +192,6 @@ setPrimaryName(uint256 tokenId)                               // reverse record 
 ## Libraries and links
 
 - **`@donnoh/gns-utils`** (npm): resolve, reverse-resolve, tokenIds, zero runtime dependencies.
-- **`@1001-digital/ethereum-names`** (npm): one resolver for GNS, ENS and WNS.
+- **`@1001-digital/ethereum-names`** (npm): one resolver for DeNS, ENS and WNS.
 - **App and registration:** https://ethic.domains
 - **Source:** https://github.com/lucadonnoh/gwei-names

@@ -24,7 +24,7 @@ class_name = "RpcBroker"
 type = "durable-object"
 storage = "sqlite"
 
-# The index of .gwei posts, rebuilt from GnsPosts events and the blobs they name (posts-store.js).
+# The index of .avax posts, rebuilt from GnsPosts events and the blobs they name (posts-store.js).
 [[durable_objects.bindings]]
 name = "POST_INDEX"
 class_name = "PostIndex"
@@ -34,7 +34,7 @@ type = "durable-object"
 storage = "sqlite"
 
 [vars]
-# The same IPFS/IPNS retrieval path applies to every GNS name and CID, and the post index recovers lost
+# The same IPFS/IPNS retrieval path applies to every DeNS name and CID, and the post index recovers lost
 # posts through it. ipfs.slopo.net is the eth-node's Kubo (gateway/ops/nginx-ipfs-gateway.conf). Filebase is the public gateway
 # that still answers Worker traffic. ipfs.io and dweb.link are left out: they rate-limit Cloudflare's
 # shared egress (429 on every request in October 2026), so they never served content and would make

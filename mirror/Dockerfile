@@ -18,5 +18,5 @@ VOLUME /data
 EXPOSE 4001 4001/udp
 ENTRYPOINT ["/app/mirror/entrypoint.sh"]
 LABEL org.opencontainers.image.source=https://github.com/lucadonnoh/gwei-names \
-      org.opencontainers.image.description="Keep a copy of every .gwei post on IPFS" \
+      org.opencontainers.image.description="Keep a copy of every .avax post on IPFS" \
       org.opencontainers.image.licenses=MIT

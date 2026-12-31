@@ -1,4 +1,4 @@
-// The gateway's index of GNS posts (posts/SPEC.md), rebuilt from public data only: the GnsPosts
+// The gateway's index of DeNS posts (posts/SPEC.md), rebuilt from public data only: the GnsPosts
 // contract's events and the blobs they name. Every publisher's blobs count the same, ours included.
 // Post bytes arrive either in a blob or through the upload API (anyone may upload; bytes are kept
 // because their keccak-256 hash is what the name's owner authorized, so the source doesn't matter).
@@ -22,10 +22,10 @@ import { hexToBytes } from './web3-auto.js';
 import { ens_normalize } from './ens-normalize.js';
 
 // Where a post is read, for notifiers: a top-level name's own host, else the posts host (worker.js), which
-// has every name, subnames included (and posts.gwei's and diff.gwei's, whose hosts are taken). Only names
+// has every name, subnames included (and posts.avax's and diff.avax's, whose hosts are taken). Only names
 // of plain labels; any other is left to the reader to look up.
 export function postUrl(name, hash, title) {
-  const label = typeof name === 'string' && name.endsWith('.gwei') ? name.slice(0, -5) : null;
+  const label = typeof name === 'string' && name.endsWith('.avax') ? name.slice(0, -5) : null;
   if (!label || !/^[a-z0-9-]+(?:\.[a-z0-9-]+)*$/.test(label)) return null;
   const own = /^[a-z0-9-]+$/.test(label) && !['posts', 'diff'].includes(label);
   return (own ? `https://${label}.gwei.limo` : `https://posts.gwei.limo/${name}`) + postPath(hash, title);
@@ -39,7 +39,7 @@ const SEL_GETFULLNAME = '465411c1'; // getFullName(uint256)
 const SEL_OWNEROF = '6352211e'; // ownerOf(uint256)
 const SEL_RESOLVE = '4f896d4f'; // resolve(uint256): zero unless active
 const SEL_REVERSE = '9af8b7aa'; // reverseResolve(address): the address's primary name, if active and it resolves back
-const WNS = '0x0000000000696760E15f265e828DB644A0c242EB'; // Wei Name Service, the contract GNS was forked from
+const WNS = '0x0000000000696760E15f265e828DB644A0c242EB'; // Wei Name Service, the contract DeNS was forked from
 const ENS_UNIVERSAL_RESOLVER = '0xeEeEEEeE14D718C2B47D9923Deab1335E144EeEe';
 const SEL_ENS_REVERSE = '5d78a217'; // reverse(bytes,uint256): the primary ENS name; reverts unless it resolves back
 const SEL_TEXT = '308e3386'; // text(uint256,string)
@@ -68,7 +68,7 @@ const MAX_LIST = 200;
 // taken on its word: each reply it finds counts only once another endpoint's copy of its block holds the
 // same transaction, and the blocks it covered are read again from the owner's node once that is back.
 // So the fallback can leave a reply out for a while, but can't add or change one.
-const TRACE_FALLBACK = 'https://eth.drpc.org';
+const TRACE_FALLBACK = 'https://avax.drpc.org';
 const REPLY_RANGE = 200;
 const REPLY_RANGES_PER_SYNC = 10;
 const ROOMS_PER_QUERY = 200;
@@ -436,8 +436,8 @@ export class PostStore {
     return this.rows('SELECT COUNT(*) AS n FROM reply r JOIN room m ON m.room = r.room WHERE m.hash = ?', hash)[0].n;
   }
 
-  // address -> { name, system } or nothing: the name ethchat shows for a sender. Its primary GNS name, else
-  // WNS, else ENS, each only if it resolves back to the address: GNS's and WNS's reverseResolve check
+  // address -> { name, system } or nothing: the name ethchat shows for a sender. Its primary DeNS name, else
+  // WNS, else ENS, each only if it resolves back to the address: DeNS's and WNS's reverseResolve check
   // that themselves, ENS's Universal Resolver reverts otherwise. Every name must also be exactly its
   // ENSIP-15 normalization, so look-alikes don't show, and offchain (CCIP-Read) names aren't followed.
   // Cached for ten minutes.
@@ -464,12 +464,12 @@ export class PostStore {
       const decoded = decodeAggregate3(await this.rpc('eth_call', [{ to: MULTICALL3, data: encodeAggregate3(calls) }, 'latest']));
       if (!decoded) continue;
       chunk.forEach((a, j) => {
-        // GNS and WNS take any Unicode in a label, so their names are held to ENSIP-15 too: no look-alikes,
+        // DeNS and WNS take any Unicode in a label, so their names are held to ENSIP-15 too: no look-alikes,
         // no bidi or zero-width tricks, no "/" or "#" to turn a link into another site's.
         const gns = normalizedName(readAbiString(decoded[3 * j]));
         const wns = normalizedName(readAbiString(decoded[3 * j + 1]));
         const ens = normalizedName(readAbiString(decoded[3 * j + 2]));
-        const found = (/\.gwei$/.test(gns || '') && { name: gns, system: 'gns' }) || (/\.wei$/.test(wns || '') && { name: wns, system: 'wns' }) ||
+        const found = (/\.avax$/.test(gns || '') && { name: gns, system: 'gns' }) || (/\.wei$/.test(wns || '') && { name: wns, system: 'wns' }) ||
           (ens && { name: ens, system: 'ens' }) || null;
         this.primaries.set(a, { found, at: now });
         if (found) result.set(a, found);
@@ -594,7 +594,7 @@ export class PostStore {
   // while it waits for its blob); then a catch-up for new rooms; then every room, up to `until` (the
   // events cursor, so a room exists before the blocks that could hold its replies are read).
   async syncReplies(until) {
-    const { preferred } = rpcEndpointConfig(1, this.env);
+    const { preferred } = rpcEndpointConfig(43114, this.env);
     const budget = { calls: REPLY_CALLS_PER_SYNC, source: preferred ? { url: preferred, trusted: true } : fallbackSource() };
     const unsure = Number(this.meta('reply_unsure_from')) || 0;
     if (unsure && preferred && await this.sourceAnswers(budget)) {
@@ -724,7 +724,7 @@ export class PostStore {
   // differs or isn't there is dropped (logged); a block nobody else returns yet stops the range there,
   // so it is tried again next sync. Returns { calls, through } as scanRange does.
   async confirmCalls(calls, to, budget) {
-    const { endpoints, preferred } = rpcEndpointConfig(1, this.env);
+    const { endpoints, preferred } = rpcEndpointConfig(43114, this.env);
     const others = endpoints.filter((u) => u !== preferred && u !== budget.source.url);
     const confirmed = [];
     for (const number of [...new Set(calls.map((c) => c.block))].sort((a, b) => a - b)) {
@@ -1013,7 +1013,7 @@ export class PostStore {
   // The preferred endpoint (the owner's node) is trusted. Public fallbacks aren't taken on their own
   // word: two must answer, the lower head wins, and only logs both return are used.
   async head() {
-    const { preferred } = rpcEndpointConfig(1, this.env);
+    const { preferred } = rpcEndpointConfig(43114, this.env);
     if (preferred) {
       try { return Number(BigInt(await this.rpcAt([preferred], 'eth_blockNumber', []))); } catch (_) { }
     }
@@ -1022,7 +1022,7 @@ export class PostStore {
   }
 
   async logs(filter) {
-    const { preferred } = rpcEndpointConfig(1, this.env);
+    const { preferred } = rpcEndpointConfig(43114, this.env);
     if (preferred) {
       try {
         const logs = await this.rpcAt([preferred], 'eth_getLogs', [filter]);
@@ -1034,7 +1034,7 @@ export class PostStore {
     // the cursor stays and the range is read again next sync. One endpoint can't add or hide an event.
     const key = (log) => [log.blockNumber, log.logIndex, log.transactionHash, ...(log.topics || []), log.data, log.removed ? 1 : 0].join('|').toLowerCase();
     const seen = new Map();
-    for (const url of rpcEndpointConfig(1, this.env).endpoints.filter((u) => u !== preferred)) {
+    for (const url of rpcEndpointConfig(43114, this.env).endpoints.filter((u) => u !== preferred)) {
       let logs;
       try { logs = await this.rpcAt([url], 'eth_getLogs', [filter]); } catch (_) { continue; }
       if (!Array.isArray(logs)) continue;
@@ -1047,7 +1047,7 @@ export class PostStore {
 
   // Answers from two different public endpoints, or an error.
   async publicAnswers(method, params) {
-    const { endpoints, preferred } = rpcEndpointConfig(1, this.env);
+    const { endpoints, preferred } = rpcEndpointConfig(43114, this.env);
     const answers = [];
     for (const url of endpoints.filter((u) => u !== preferred)) {
       try {
@@ -1062,11 +1062,11 @@ export class PostStore {
 
   // Calls that only read (owners, names, block times) take any endpoint, preferred first.
   rpc(method, params) {
-    return this.rpcAt(rpcEndpointConfig(1, this.env).endpoints, method, params);
+    return this.rpcAt(rpcEndpointConfig(43114, this.env).endpoints, method, params);
   }
 
   async rpcAt(urls, method, params, maxBytes) {
-    const { preferred, preferredAuth } = rpcEndpointConfig(1, this.env);
+    const { preferred, preferredAuth } = rpcEndpointConfig(43114, this.env);
     const body = JSON.stringify({ jsonrpc: '2.0', id: 1, method, params });
     const failures = [];
     for (const url of urls) {

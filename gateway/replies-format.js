@@ -1,5 +1,5 @@
-// Replies to GNS posts (posts/SPEC.md, "Replies"). A reply is a calldata-chat message (the protocol
-// ethchat.gwei runs on) to the post's room: a successful top-level transaction from the replier to the
+// Replies to DeNS posts (posts/SPEC.md, "Replies"). A reply is a calldata-chat message (the protocol
+// ethchat.avax runs on) to the post's room: a successful top-level transaction from the replier to the
 // room's address, of exactly 1 wei, whose input is 0x01 + 1 to 1024 bytes of UTF-8. No contract and no
 // publisher: the transaction is the reply, and its sender is its author.
 

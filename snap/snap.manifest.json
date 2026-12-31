@@ -1,7 +1,7 @@
 {
   "version": "0.1.0",
-  "description": "Resolve Gwei Name Service names and addresses in MetaMask.",
-  "proposedName": "Gwei Name Service",
+  "description": "Resolve Decent Name Service names and addresses in MetaMask.",
+  "proposedName": "Decent Name Service",
   "repository": {
     "type": "git",
     "url": "https://github.com/lucadonnoh/gwei-names.git",
@@ -20,9 +20,9 @@
   },
   "initialPermissions": {
     "endowment:name-lookup": {
-      "chains": ["eip155:1", "eip155:11155111"],
+      "chains": ["eip155:43114", "eip155:43113"],
       "matchers": {
-        "tlds": ["gwei"]
+        "tlds": ["avax"]
       }
     },
     "endowment:ethereum-provider": {}

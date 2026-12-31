@@ -2,8 +2,8 @@ import { describe, expect, it } from '@jest/globals';
 import { installSnap } from '@metamask/snaps-jest';
 import type { ChainId } from '@metamask/snaps-sdk';
 
-const MAINNET = 'eip155:1' as ChainId;
-const SEPOLIA = 'eip155:11155111' as ChainId;
+const MAINNET = 'eip155:43114' as ChainId;
+const FUJI = 'eip155:43113' as ChainId;
 const RESOLVED_ADDRESS = '0x30710e0cff3530bb6d34c5baaaf9c11267b56fc6';
 const TOKEN_ID = 123n;
 const GNS_CONTRACT = '0x9D51D507BC7264d4fE8Ad1cf7Fe191933A0a81d6';
@@ -36,11 +36,11 @@ const encodedAddress = encodeAddressResult(RESOLVED_ADDRESS);
 const encodedZeroAddress = encodeAddressResult(
   '0x0000000000000000000000000000000000000000',
 );
-const encodedDomain = encodeStringResult('test.gwei');
+const encodedDomain = encodeStringResult('test.avax');
 const encodedEmptyDomain = encodeStringResult('');
 
 describe('onNameLookup', () => {
-  it('resolves a .gwei name on Avalanche mainnet', async () => {
+  it('resolves a .avax name on Avalanche mainnet', async () => {
     const { mockJsonRpcOnce, onNameLookup } = await installSnap();
     mockJsonRpcOnce((request) => {
       if (request.method !== 'eth_call') {
@@ -51,7 +51,7 @@ describe('onNameLookup', () => {
           method: 'eth_call',
           params: [
             {
-              data: `0xfb021939${encodeStringArgument('test.gwei')}`,
+              data: `0xfb021939${encodeStringArgument('test.avax')}`,
               to: GNS_CONTRACT,
             },
             'latest',
@@ -81,35 +81,35 @@ describe('onNameLookup', () => {
 
     const response = await onNameLookup({
       chainId: MAINNET,
-      domain: 'test.gwei',
+      domain: 'test.avax',
     });
 
     expect(response).toRespondWith({
       resolvedAddresses: [
         {
-          domainName: 'test.gwei',
-          protocol: 'Gwei Name Service',
+          domainName: 'test.avax',
+          protocol: 'Decent Name Service',
           resolvedAddress: RESOLVED_ADDRESS,
         },
       ],
     });
   });
 
-  it('resolves a .gwei name on Sepolia', async () => {
+  it('resolves a .avax name on Fuji', async () => {
     const { mockJsonRpcOnce, onNameLookup } = await installSnap();
     mockJsonRpcOnce({ method: 'eth_call', result: encodedTokenId });
     mockJsonRpcOnce({ method: 'eth_call', result: encodedAddress });
 
     const response = await onNameLookup({
-      chainId: SEPOLIA,
-      domain: 'test.gwei',
+      chainId: FUJI,
+      domain: 'test.avax',
     });
 
     expect(response).toRespondWith({
       resolvedAddresses: [
         {
-          domainName: 'test.gwei',
-          protocol: 'Gwei Name Service',
+          domainName: 'test.avax',
+          protocol: 'Decent Name Service',
           resolvedAddress: RESOLVED_ADDRESS,
         },
       ],
@@ -123,7 +123,7 @@ describe('onNameLookup', () => {
 
     const response = await onNameLookup({
       chainId: MAINNET,
-      domain: 'missing.gwei',
+      domain: 'missing.avax',
     });
 
     expect(response).toRespondWith(null);
@@ -158,8 +158,8 @@ describe('onNameLookup', () => {
     expect(response).toRespondWith({
       resolvedDomains: [
         {
-          protocol: 'Gwei Name Service',
-          resolvedDomain: 'test.gwei',
+          protocol: 'Decent Name Service',
+          resolvedDomain: 'test.avax',
         },
       ],
     });
@@ -177,7 +177,7 @@ describe('onNameLookup', () => {
     expect(response).toRespondWith(null);
   });
 
-  it('ignores domains outside the .gwei namespace', async () => {
+  it('ignores domains outside the .avax namespace', async () => {
     const { onNameLookup } = await installSnap();
     const response = await onNameLookup({
       chainId: MAINNET,
@@ -191,7 +191,7 @@ describe('onNameLookup', () => {
     const { onNameLookup } = await installSnap();
     const response = await onNameLookup({
       chainId: 'eip155:10',
-      domain: 'test.gwei',
+      domain: 'test.avax',
     });
 
     expect(response).toRespondWith(null);

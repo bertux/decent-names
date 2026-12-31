@@ -47,7 +47,7 @@ contract GnsUniversalResolverTest is Test {
                                  HELPERS
     //////////////////////////////////////////////////////////////*/
 
-    /// @dev Registers `label`.gwei for `to` via commit-reveal and returns the token id.
+    /// @dev Registers `label`.avax for `to` via commit-reveal and returns the token id.
     ///      `reveal` binds the commitment to msg.sender, so both steps run as `to`.
     function _register(string memory label, address to) internal returns (uint256 tokenId) {
         bytes32 secret = keccak256(abi.encodePacked("secret", label));
@@ -60,10 +60,10 @@ contract GnsUniversalResolverTest is Test {
         tokenId = nft.reveal{value: fee}(label, secret);
     }
 
-    /// @dev DNS-encodes `label`.gwei the way viem's packetToBytes does.
+    /// @dev DNS-encodes `label`.avax the way viem's packetToBytes does.
     function _dns(string memory label) internal pure returns (bytes memory) {
         return abi.encodePacked(
-            bytes1(uint8(bytes(label).length)), label, bytes1(0x04), "gwei", bytes1(0)
+            bytes1(uint8(bytes(label).length)), label, bytes1(0x04), "avax", bytes1(0)
         );
     }
 
@@ -126,7 +126,7 @@ contract GnsUniversalResolverTest is Test {
 
         bytes memory data = abi.encodeWithSignature("addr(bytes32)", bytes32(subId));
         bytes memory dnsName = abi.encodePacked(
-            bytes1(0x03), "pay", bytes1(0x05), "alice", bytes1(0x04), "gwei", bytes1(0)
+            bytes1(0x03), "pay", bytes1(0x05), "alice", bytes1(0x04), "avax", bytes1(0)
         );
         (bytes memory result,) = ur.resolveWithGateways(dnsName, data, gateways);
 
@@ -134,7 +134,7 @@ contract GnsUniversalResolverTest is Test {
     }
 
     function test_Resolve_UnregisteredName_ReturnsZero() public view {
-        bytes32 ghostNode = bytes32(nft.computeId("ghost.gwei"));
+        bytes32 ghostNode = bytes32(nft.computeId("ghost.avax"));
         bytes memory data = abi.encodeWithSignature("addr(bytes32)", ghostNode);
         (bytes memory result,) = ur.resolveWithGateways(_dns("ghost"), data, gateways);
 
@@ -193,7 +193,7 @@ contract GnsUniversalResolverTest is Test {
         (string memory name, address resolver, address reverseResolver) =
             ur.reverseWithGateways(abi.encodePacked(alice), 60, gateways);
 
-        assertEq(name, "alice.gwei");
+        assertEq(name, "alice.avax");
         assertEq(resolver, address(nft));
         assertEq(reverseResolver, address(nft));
     }
@@ -206,7 +206,7 @@ contract GnsUniversalResolverTest is Test {
 
         (string memory name,,) = ur.reverseWithGateways(abi.encodePacked(bob), 60, gateways);
 
-        assertEq(name, "pay.alice.gwei");
+        assertEq(name, "pay.alice.avax");
     }
 
     function test_Reverse_NoPrimaryName_ReturnsEmpty() public view {
@@ -264,7 +264,7 @@ contract GnsUniversalResolverTest is Test {
 
         (string memory name,,) = ur.reverse(abi.encodePacked(alice), 60);
 
-        assertEq(name, "alice.gwei");
+        assertEq(name, "alice.avax");
     }
 
     /*//////////////////////////////////////////////////////////////
@@ -275,17 +275,17 @@ contract GnsUniversalResolverTest is Test {
         (address resolver, bytes32 node, uint256 offset) = ur.findResolver(_dns("alice"));
 
         assertEq(resolver, address(nft));
-        assertEq(node, bytes32(nft.computeId("alice.gwei")), "namehash from DNS wire format");
+        assertEq(node, bytes32(nft.computeId("alice.avax")), "namehash from DNS wire format");
         assertEq(offset, 0);
     }
 
     function test_FindResolver_Subdomain() public view {
         bytes memory dnsName = abi.encodePacked(
-            bytes1(0x03), "pay", bytes1(0x05), "alice", bytes1(0x04), "gwei", bytes1(0)
+            bytes1(0x03), "pay", bytes1(0x05), "alice", bytes1(0x04), "avax", bytes1(0)
         );
         (, bytes32 node,) = ur.findResolver(dnsName);
 
-        assertEq(node, bytes32(nft.computeId("pay.alice.gwei")));
+        assertEq(node, bytes32(nft.computeId("pay.alice.avax")));
     }
 
     function test_FindResolver_RootName() public view {
@@ -299,7 +299,7 @@ contract GnsUniversalResolverTest is Test {
         ur.findResolver("");
 
         // Missing terminator
-        bytes memory noTerminator = abi.encodePacked(bytes1(0x04), "gwei");
+        bytes memory noTerminator = abi.encodePacked(bytes1(0x04), "avax");
         vm.expectRevert(abi.encodeWithSelector(GnsUniversalResolver.DNSDecodingFailed.selector, noTerminator));
         ur.findResolver(noTerminator);
 
@@ -309,7 +309,7 @@ contract GnsUniversalResolverTest is Test {
         ur.findResolver(truncated);
 
         // Garbage after the terminator
-        bytes memory trailing = abi.encodePacked(bytes1(0x04), "gwei", bytes1(0), bytes1(0x01));
+        bytes memory trailing = abi.encodePacked(bytes1(0x04), "avax", bytes1(0), bytes1(0x01));
         vm.expectRevert(abi.encodeWithSelector(GnsUniversalResolver.DNSDecodingFailed.selector, trailing));
         ur.findResolver(trailing);
     }
@@ -333,20 +333,20 @@ contract GnsUniversalResolverMainnetForkTest is Test {
     }
 
     function test_Fork_ForwardMatchesDirectRead() public view {
-        bytes32 node = bytes32(nft.computeId("gns.gwei"));
+        bytes32 node = bytes32(nft.computeId("gns.avax"));
         bytes memory data = abi.encodeWithSignature("addr(bytes32)", node);
 
-        bytes memory dnsName = abi.encodePacked(bytes1(0x03), "gns", bytes1(0x04), "gwei", bytes1(0));
+        bytes memory dnsName = abi.encodePacked(bytes1(0x03), "gns", bytes1(0x04), "avax", bytes1(0));
         (bytes memory result, address resolver) = ur.resolveWithGateways(dnsName, data, gateways);
 
         address viaResolver = abi.decode(result, (address));
         assertEq(viaResolver, nft.addr(node), "adapter answer matches direct read");
-        assertTrue(viaResolver != address(0), "gns.gwei is registered and active");
+        assertTrue(viaResolver != address(0), "gns.avax is registered and active");
         assertEq(resolver, NAME_NFT);
     }
 
     function test_Fork_ReverseMatchesDirectRead() public view {
-        address holder = nft.addr(bytes32(nft.computeId("gns.gwei")));
+        address holder = nft.addr(bytes32(nft.computeId("gns.avax")));
 
         (string memory name,,) = ur.reverseWithGateways(abi.encodePacked(holder), 60, gateways);
 

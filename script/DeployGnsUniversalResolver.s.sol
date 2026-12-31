@@ -4,18 +4,18 @@ pragma solidity ^0.8.30;
 import {Script, console} from "forge-std/Script.sol";
 import {GnsUniversalResolver, INameNFT} from "../src/GnsUniversalResolver.sol";
 
-/// @notice Deploys the GNS universal resolver, the router contract that lets viem-based apps
-///         and wallets resolve `.gwei` names via `universalResolverAddress`.
-/// @dev    NameNFT lives at the same address on Avalanche mainnet and Sepolia, so one script
+/// @notice Deploys the DeNS universal resolver, the router contract that lets viem-based apps
+///         and wallets resolve `.avax` names via `universalResolverAddress`.
+/// @dev    NameNFT lives at the same address on Avalanche mainnet and Fuji, so one script
 ///         serves both. To keep the resolver's address identical on both chains too (nice for
 ///         integrators, same as NameNFT itself), deploy from the same fresh deployer at the
 ///         same nonce on each chain.
 ///
-/// Usage (Sepolia first, then mainnet):
-///   forge script script/DeployGnsUniversalResolver.s.sol --rpc-url sepolia --broadcast --private-key $DEPLOYER_PK [--verify]
+/// Usage (Fuji first, then mainnet):
+///   forge script script/DeployGnsUniversalResolver.s.sol --rpc-url fuji --broadcast --private-key $DEPLOYER_PK [--verify]
 ///   forge script script/DeployGnsUniversalResolver.s.sol --rpc-url main --broadcast --private-key $DEPLOYER_PK [--verify]
 contract DeployGnsUniversalResolver is Script {
-    // Gwei Name Service (same address on all blockchains).
+    // Decent Name Service (same address on all blockchains).
     // address constant NAME_NFT = 0x9D51D507BC7264d4fE8Ad1cf7Fe191933A0a81d6;
     address constant NAME_NFT = 0xB671973E737c1793eE5AbCaA97769d7a81445704;
 

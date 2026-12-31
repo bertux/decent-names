@@ -178,7 +178,7 @@ export function avatarUrl(value) {
 
 // ENSIP-12 NFT avatar ("eip155:1/erc721:<contract>/<id>", erc1155 likewise) on mainnet.
 export function nftAvatarRef(value) {
-  const m = /^eip155:1\/(erc721|erc1155):(0x[0-9a-fA-F]{40})\/(\d{1,78})$/.exec((value || '').trim());
+  const m = /^eip155:43114\/(erc721|erc1155):(0x[0-9a-fA-F]{40})\/(\d{1,78})$/.exec((value || '').trim());
   return m ? { standard: m[1], contract: m[2].toLowerCase(), tokenId: BigInt(m[3]) } : null;
 }
 const handle = (value, pattern) => {
@@ -189,9 +189,9 @@ const handle = (value, pattern) => {
 // Label/value rows for the info panel. Values are already-escaped HTML.
 function profileRows(profile) {
   const rows = [];
-  const etherscan = (a) => `<a href="https://etherscan.io/address/${a}">${a}</a>`;
-  rows.push(['Address', etherscan(profile.address)]);
-  if (profile.owner && profile.owner.toLowerCase() !== profile.address.toLowerCase()) rows.push(['Owner', etherscan(profile.owner)]);
+  const explorer = (a) => `<a href="https://snowtrace.io/address/${a}">${a}</a>`;
+  rows.push(['Address', explorer(profile.address)]);
+  if (profile.owner && profile.owner.toLowerCase() !== profile.address.toLowerCase()) rows.push(['Owner', explorer(profile.owner)]);
   if (profile.expiresAt) rows.push(['Expires', new Date(profile.expiresAt * 1000).toISOString().slice(0, 10)]);
   const t = profile.text || {};
   const site = t.url && webLink(t.url);
@@ -341,10 +341,10 @@ export const AVATAR_PNG_PATH = '/.well-known/gwei-avatar.png';
 function nameBadges(name, profile) {
   const badges = [];
   // Only the registrars' own children: a deeper name was minted by whoever owns its parent.
-  if (/^[^.]+\.zkpassport\.gwei$/.test(name)) badges.push('Proof of humanity');
-  else if (/^[^.]+\.id\.gwei$/.test(name)) badges.push('Free name');
+  if (/^[^.]+\.zkpassport\.avax$/.test(name)) badges.push('Proof of humanity');
+  else if (/^[^.]+\.id\.avax$/.test(name)) badges.push('Free name');
   if (profile.primary) badges.push('Primary name');
-  const labels = name.slice(0, -'.gwei'.length).split('.');
+  const labels = name.slice(0, -'.avax'.length).split('.');
   if (labels.length === 1) {
     const label = labels[0];
     const length = typeof Intl.Segmenter === 'function' ? [...new Intl.Segmenter().segment(label)].length : [...label].length;
@@ -447,7 +447,7 @@ export function renderLayout({ title, head = '', body, subtitle = '', icon = '<l
     '<meta name="color-scheme" content="light dark">' +
     `<title>${escapeHtml(title)}</title>${icon}${head}<style>${STYLE}</style>` +
     `<script>${THEME_SCRIPT}</script>` +
-    '<h1><a href="https://ethic.domains">Gwei Name Service</a></h1>' +
+    '<h1><a href="https://ethic.domains">Decent Name Service</a></h1>' +
     (subtitle ? `<div class="subtitle">${subtitle}</div>` : '<div class="subtitle"></div>') + body + THEME_TOGGLE;
 }
 
@@ -456,7 +456,7 @@ export function renderLayout({ title, head = '', body, subtitle = '', icon = '<l
 export function metaTags({ title, description, url, image, imageWidth, imageHeight, imageType = 'image/png', imageAlt, type = 'website', large = imageWidth > imageHeight }) {
   const tag = (attr, key, value) => `<meta ${attr}="${key}" content="${escapeHtml(value)}">`;
   return `<link rel="canonical" href="${escapeHtml(url)}">` + tag('name', 'description', description) +
-    tag('property', 'og:type', type) + tag('property', 'og:site_name', 'Gwei Name Service') +
+    tag('property', 'og:type', type) + tag('property', 'og:site_name', 'Decent Name Service') +
     tag('property', 'og:title', title) + tag('property', 'og:description', description) +
     tag('property', 'og:url', url) + tag('property', 'og:image', image) +
     (imageWidth ? tag('property', 'og:image:type', imageType) + tag('property', 'og:image:width', imageWidth) + tag('property', 'og:image:height', imageHeight) : '') +
@@ -484,7 +484,7 @@ export const basePath = (pageUrl) => new URL(pageUrl).pathname;
 // posts host and the name.
 const cardHost = (name, pageUrl) => {
   const url = new URL(pageUrl);
-  return url.pathname === '/' ? `${name.slice(0, -'.gwei'.length)}.${url.hostname.split('.').slice(-2).join('.')}` : `${url.hostname}/${name}`;
+  return url.pathname === '/' ? `${name.slice(0, -'.avax'.length)}.${url.hostname.split('.').slice(-2).join('.')}` : `${url.hostname}/${name}`;
 };
 const CARD_BADGES = ['Proof of humanity', 'Free name', 'Primary name']; // the rest are plain from the name
 export function profileCard(name, profile, pageUrl) {
@@ -494,8 +494,8 @@ export function profileCard(name, profile, pageUrl) {
     kind: 'profile', name, host: cardHost(name, pageUrl), seed: profile.seed || null, accent: profile.page?.color || null,
     // The owner's own avatar isn't drawn (see share-card.js), and the generated mark would contradict it.
     mark: !avatarUrl(profile.avatarImage || t.avatar),
-    // A display name that only repeats the label ("alice" on alice.gwei) adds nothing to the card.
-    display: display.toLowerCase() === name.slice(0, -'.gwei'.length).toLowerCase() ? '' : display,
+    // A display name that only repeats the label ("alice" on alice.avax) adds nothing to the card.
+    display: display.toLowerCase() === name.slice(0, -'.avax'.length).toLowerCase() ? '' : display,
     bio: t.description || '', badges: nameBadges(name, profile).filter((b) => CARD_BADGES.includes(b)),
   };
 }
@@ -532,7 +532,7 @@ export function cardImage(card, path, pageUrl, alt) {
   return { image: new URL(`${path.slice(1)}?v=${cardVersion(card)}`, pageUrl).href, imageWidth: 1200, imageHeight: 630, imageAlt: alt };
 }
 
-// `name` is the full name ("alice.gwei"), `dappHash` its ethic.domains link fragment, `pageUrl` this page.
+// `name` is the full name ("alice.avax"), `dappHash` its ethic.domains link fragment, `pageUrl` this page.
 // Readable text on an accent background: black or white, by relative luminance.
 export function textOn(hex) {
   const [r, g, b] = rgb(hex).map((v) => {
@@ -564,7 +564,7 @@ export function renderProfile({ name, dappHash, pageUrl, profile, postsHtml = ''
   const links = (page.links || []).map(webLink).filter(Boolean);
   const display = displayName(name, t);
   const avatar = avatarUrl(profile.avatarImage || t.avatar);
-  const description = t.description || `${name} on the Gwei Name Service, an ownerless namespace on Avalanche.`;
+  const description = t.description || `${name} on the Decent Name Service, an ownerless namespace on Avalanche.`;
   const dapp = `https://ethic.domains/#${dappHash}`;
   const rows = profileRows(profile).map(([label, value]) => `<div><span>${label}</span>${value}</div>`).join('');
   const badges = nameBadges(name, profile);
@@ -600,11 +600,11 @@ export function renderProfile({ name, dappHash, pageUrl, profile, postsHtml = ''
   const feed = postsHtml ? `<link rel="alternate" type="application/atom+xml" title="${escapeHtml(name)}" href="${escapeHtml(root)}feed.xml">` : '';
   return renderLayout({
     title: name,
-    subtitle: '.gwei name',
+    subtitle: '.avax name',
     icon: faviconLinks(profile, root),
     head: feed + metaTags({
       title: name, description, url: pageUrl,
-      ...cardImage(profileCard(name, profile, pageUrl), CARD_PATH, pageUrl, `${name} on the Gwei Name Service`),
+      ...cardImage(profileCard(name, profile, pageUrl), CARD_PATH, pageUrl, `${name} on the Decent Name Service`),
     }),
     body,
   });
@@ -636,7 +636,7 @@ export function renderUnregistered({ name, dappHash, pageUrl, price }) {
     (card.premium ? `, plus a ${card.premium} ETH premium that falls to 0 by ${card.premiumEnds}` : '') + '. Register it on ethic.domains.';
   return renderLayout({
     title: name,
-    subtitle: '.gwei name',
+    subtitle: '.avax name',
     head: card ? '<meta name="robots" content="noindex">' + metaTags({
       title: name, description, url: pageUrl,
       ...cardImage(card, CARD_PATH, pageUrl, card.fee ? `${name} is available for ${card.fee} ETH a year` : `${name} isn't registered`),

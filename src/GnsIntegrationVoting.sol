@@ -18,8 +18,8 @@ interface IGnsVotingNameNFT {
     function getFee(uint256 length) external view returns (uint256);
 }
 
-/// @title GNS Integration Voting
-/// @notice Emits price-weighted integration ballots for active top-level `.gwei` names.
+/// @title DeNS Integration Voting
+/// @notice Emits price-weighted integration ballots for active top-level `.avax` names.
 ///
 ///         A ballot is a complete replacement for one name's previous ballot. Clients reconstruct
 ///         the current result from the latest `BallotCast` event for each `(tokenId, epoch)`, then

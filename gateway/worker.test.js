@@ -19,7 +19,7 @@ import {
   RPCS,
   RPC_PAGE_TIMEOUT_MS,
   RPC_TIMEOUT_MS,
-  SEPOLIA_RPCS,
+  FUJI_RPCS,
   rpcEndpointConfig,
 } from './rpc-config.js';
 import { RpcPool } from './rpc-pool.js';
@@ -52,7 +52,7 @@ function abiBytes(chHex) {
   let data = chHex; while (data.length % 64) data += '0';
   return '0x' + pad32('20') + lenHex + data;
 }
-// donnoh.gwei's real IPFS website CID (verified on mainnet). Round-trip it into a contenthash.
+// donnoh.avax's real IPFS website CID (verified on mainnet). Round-trip it into a contenthash.
 const DONNOH_CID = 'bafybeif4fkci4bylob5wmge5mwavvzuk6mjjq6cj2f46egyuqt5on5e644';
 const DONNOH_CH = 'e301' + toHex(base32Decode(DONNOH_CID.slice(1))); // strip 'b' multibase prefix
 const CH_IPFS = abiBytes(DONNOH_CH);                 // e301 || cidv1  → ipfs
@@ -85,12 +85,12 @@ const TEXT_NONE = abiString('');                                // no contentcon
 // The real EthereumRock deployment, the contract this feature was built against.
 const ROCK = '0x6485b8b75a8ad382340abe333e1f6ee10e39f818';
 const ROCK_2 = '0x1111111111111111111111111111111111111111';
-const CC_MAINNET = abiString(`eth:${ROCK}`);
-const CC_MAINNET_2 = abiString(`eth:${ROCK_2}`);
-const CC_SEPOLIA = abiString(`sep:${ROCK}`);
+const CC_MAINNET = abiString(`avax:${ROCK}`);
+const CC_MAINNET_2 = abiString(`avax:${ROCK_2}`);
+const CC_FUJI = abiString(`fuji:${ROCK}`);
 const CC_BARE = abiString(ROCK);                                // no chain prefix → mainnet per ERC-6821
 const CC_UNKNOWN_CHAIN = abiString(`base:${ROCK}`);
-const CC_MALFORMED = abiString('eth:0xdeadbeef');
+const CC_MALFORMED = abiString('avax:0xdeadbeef');
 // bytes32 resolveMode() answers.
 const modeWord = (s) => { let h = toHex(utf8(s)); return '0x' + h.padEnd(64, '0'); };
 const MODE_5219 = modeWord('5219');
@@ -309,7 +309,7 @@ test('happy path: resolves, decodes the real CID, proxies content', async () => 
   const res = await invoke('https://donnoh.ethic.domains/', { cache, fetchMock });
   assert.equal(res.status, 200);
   assert.equal(await res.text(), '<h1>donnoh</h1>');
-  assert.equal(res.headers.get('x-gwei-name'), 'donnoh.gwei');
+  assert.equal(res.headers.get('x-gwei-name'), 'donnoh.avax');
   assert.equal(res.headers.get('x-ipfs-cid'), DONNOH_CID);
   // CID decode is byte-correct: the upstream IPFS URL uses the real CID.
   assert.equal(fetchMock.calls.ipfsUrls[0], `https://ipfs.io/ipfs/${DONNOH_CID}/`);
@@ -317,22 +317,22 @@ test('happy path: resolves, decodes the real CID, proxies content', async () => 
 
 // computeId(name) on mainnet, which the worker computes itself rather than asking for.
 const ON_CHAIN_IDS = {
-  'donnoh.gwei': '4af9471d1f0ffa0a3f725e0f0932984bb35187d5da3e24a9a55c9754aa9c0a01',
-  'Sub.Donnoh.GWEI': '0b1b9185866e2c594b02a5963cbbdc0cfb0d520e68d5aad3aa1b39e4dbd167f6',
-  'alice.zkpassport.gwei': 'f8f50fd1d3f16c66f888490c3a555959f9d4e57e460bea92cba082f98395d933',
-  '🐳.gwei': '637d65e04637f3878f890959a1ee0c76806b71b5846bbeedcd1ab577de619f5f',
-  'sub.🐳.gwei': 'f490de5a25a9d88854c60d29b11e94abe23e9d15dd3fc05579863ee5603bc92e',
+  'donnoh.avax': 'db239c87be5ba807bc4aa770be0e54f8b2a725d44219f1fd9c91f8311f38bcee',
+  'Sub.Donnoh.AVAX': '95cbebb3e8a2dbf63c8a808832d7324c9972ef273c022c7f279f41146e65ca5c',
+  'alice.zkpassport.avax': 'b83b3dc84735c79e3650448281b428d635caee6272f6931f44f1b2ad0c6ba6e8',
+  '🐳.avax': 'd6003dafab7de9df3560f36eb05223ebfcd1bdea6120c8daa611f4710e226fa3',
+  'sub.🐳.avax': 'a1e8ba6d29c740cad43028b5818d94519d47b50dd07d0f24ffcb01a87946ce3c',
 };
 
 test('token ids are computed as NameNFT.computeId does, without an RPC call', async () => {
   for (const [name, id] of Object.entries(ON_CHAIN_IDS)) assert.equal(nameTokenId(name), id, name);
-  assert.equal(nameTokenId('a..b.gwei'), null, 'computeId rejects empty labels');
+  assert.equal(nameTokenId('a..b.avax'), null, 'computeId rejects empty labels');
 
   // For those the contract is still asked, so its revert keeps meaning a failed lookup.
   let asked;
   const fetchMock = makeFetch({ rpc: (data) => { if (data.startsWith(SEL.id)) asked = decodeStringCall(data); return null; } });
   const res = await invoke('https://a..b.ethic.domains/', { cache: makeCache(), fetchMock });
-  assert.equal(asked, 'a..b.gwei');
+  assert.equal(asked, 'a..b.avax');
   assert.equal(res.status, 502);
 });
 
@@ -353,8 +353,8 @@ test('emoji hostname is decoded from Punycode before its token id is computed', 
   // Request/URL normalizes the Unicode hostname to xn--7o8h before the Worker sees it.
   const res = await invoke('https://🐳.ethic.domains/', { cache, fetchMock });
   assert.equal(res.status, 200);
-  assert.equal(tokenId, ON_CHAIN_IDS['🐳.gwei']);
-  assert.equal(decodeURIComponent(res.headers.get('x-gwei-name')), '🐳.gwei');
+  assert.equal(tokenId, ON_CHAIN_IDS['🐳.avax']);
+  assert.equal(decodeURIComponent(res.headers.get('x-gwei-name')), '🐳.avax');
   assert.equal(await res.text(), '<h1>whale</h1>');
 });
 
@@ -373,8 +373,8 @@ test('Punycode is decoded label-by-label for nested gwei names', async () => {
 
   const res = await invoke('https://sub.xn--7o8h.ethic.domains/', { cache, fetchMock });
   assert.equal(res.status, 200);
-  assert.equal(tokenId, ON_CHAIN_IDS['sub.🐳.gwei']);
-  assert.equal(decodeURIComponent(res.headers.get('x-gwei-name')), 'sub.🐳.gwei');
+  assert.equal(tokenId, ON_CHAIN_IDS['sub.🐳.avax']);
+  assert.equal(decodeURIComponent(res.headers.get('x-gwei-name')), 'sub.🐳.avax');
 });
 
 test('security headers are applied and upstream CORS is overridden', async () => {
@@ -439,7 +439,7 @@ test('IPNS sha2-256 Peer ID: decodes to canonical base36 and proxies content', a
   const res = await invoke('https://xav.ethic.domains/', { cache, fetchMock });
   assert.equal(res.status, 200);
   assert.equal(await res.text(), '<h1>xav</h1>');
-  assert.equal(res.headers.get('x-gwei-name'), 'xav.gwei');
+  assert.equal(res.headers.get('x-gwei-name'), 'xav.avax');
   assert.equal(res.headers.get('x-ipns-name'), XAV_IPNS);
   assert.equal(fetchMock.calls.ipnsUrls[0], `https://ipfs.io/ipns/${XAV_IPNS}/`);
   assert.equal(fetchMock.calls.ipfs, 0);
@@ -505,7 +505,7 @@ test('Swarm (bzz) contenthash: uses the raw endpoint and renders content inline'
   const res = await invoke('https://conall.ethic.domains/', { cache, fetchMock });
   assert.equal(res.status, 200);
   assert.equal(await res.text(), '<h1>swarm site</h1>');
-  assert.equal(res.headers.get('x-gwei-name'), 'conall.gwei');
+  assert.equal(res.headers.get('x-gwei-name'), 'conall.avax');
   assert.equal(res.headers.get('x-swarm-reference'), SWARM_HASH);
   assert.equal(res.headers.get('content-type'), 'text/html');
   assert.equal(res.headers.get('content-disposition'), null, 'forced download header is stripped');
@@ -570,7 +570,7 @@ test('RPC failover: first endpoint down, second succeeds', async () => {
   const res = await invoke('https://donnoh.ethic.domains/', { cache, fetchMock });
   assert.equal(res.status, 200);
   assert.ok(fetchMock.calls.rpcUrls.some((u) => u.includes('drpc')), 'tried the down endpoint');
-  assert.ok(fetchMock.calls.rpcUrls.some((u) => u.includes('blastapi')), 'failed over to the next');
+  assert.ok(fetchMock.calls.rpcUrls.some((u) => u.includes('api.avax.network')), 'failed over to the next');
 });
 
 test('reserved subdomain (diff) is proxied through, not hardened/cached', async () => {
@@ -605,7 +605,7 @@ test('gwei.limo serves the same name sites as ethic.domains', async () => {
   const res = await invoke('https://donnoh.gwei.limo/', { cache: makeCache(), fetchMock });
   assert.equal(res.status, 200);
   assert.equal(await res.text(), '<h1>donnoh</h1>');
-  assert.equal(res.headers.get('x-gwei-name'), 'donnoh.gwei');
+  assert.equal(res.headers.get('x-gwei-name'), 'donnoh.avax');
   assert.equal(res.headers.get('x-ipfs-cid'), DONNOH_CID);
   assert.ok(res.headers.get('content-security-policy') || res.headers.get('x-frame-options'), 'hardened like any name site');
 
@@ -688,9 +688,9 @@ test('5219 mode: serves the contract body and its own content-type', async () =>
   assert.equal(await res.text(), '<h1>on-chain</h1>');
   assert.equal(res.headers.get('content-type'), 'text/html; charset=utf-8');
   assert.equal(res.headers.get('cache-control'), 'public, max-age=300');
-  assert.equal(res.headers.get('x-web3-contract'), `eth:${ROCK}`);
+  assert.equal(res.headers.get('x-web3-contract'), `avax:${ROCK}`);
   assert.equal(res.headers.get('x-web3-resolve-mode'), '5219');
-  assert.equal(res.headers.get('x-gwei-name'), 'rock.gwei');
+  assert.equal(res.headers.get('x-gwei-name'), 'rock.avax');
   for (const [k, v] of SEC_HEADERS) assert.equal(res.headers.get(k), v);
 });
 
@@ -717,13 +717,13 @@ test('a name with no website record is served from its address, when that is a c
   // A wallet, a contract that answers anything, an empty html(), or a mode it doesn't name: its profile.
   for (const answer of [() => '0x', () => MODE_AUTO.slice(0, 10), (d) => (d.startsWith('0x33c34ac3') ? abiBytesReturn('') : null), () => modeWord('website'), () => '0x' + '00'.repeat(32)]) {
     res = await invoke('https://alice.ethic.domains/', { cache: makeCache(), fetchMock: site(answer) });
-    assert.match(await res.text(), /<div class="name">alice\.gwei<\/div>/, String(answer));
+    assert.match(await res.text(), /<div class="name">alice\.avax<\/div>/, String(answer));
     assert.equal(res.headers.get('x-gwei-site-from'), null);
   }
   // The address can't be asked: its profile, never an error page.
   res = await invoke('https://alice.ethic.domains/', { cache: makeCache(), fetchMock: site(() => 'THROW') });
   assert.equal(res.status, 200);
-  assert.match(await res.text(), /<div class="name">alice\.gwei<\/div>/);
+  assert.match(await res.text(), /<div class="name">alice\.avax<\/div>/);
 
   // Either record still wins over the address.
   const both = (record) => makeFetch({
@@ -766,7 +766,7 @@ test('web3 cache entries follow the resolved contract when a name is repointed',
   cache.advance(51);
   const repointed = await invoke('https://rock.ethic.domains/late', { cache, fetchMock });
   assert.equal(await repointed.text(), 'new contract');
-  assert.equal(repointed.headers.get('x-web3-contract'), `eth:${ROCK_2}`);
+  assert.equal(repointed.headers.get('x-web3-contract'), `avax:${ROCK_2}`);
 });
 
 test('restrictive contract cache directives are preserved and skip the edge cache', async () => {
@@ -948,7 +948,7 @@ test('auto mode: the root is a call with empty calldata, and its bytes are serve
   }
 });
 
-test('auto mode: a root that reverts falls back to html() (privacypools.gwei)', async () => {
+test('auto mode: a root that reverts falls back to html() (privacypools.avax)', async () => {
   const cache = makeCache();
   const seen = [];
   const page = '<!doctype html>\n<title>Privacy Pools v2</title>' + 'x'.repeat(5000);
@@ -1083,18 +1083,18 @@ test('bare address record resolves on mainnet (ERC-6821 default)', async () => {
   });
   const res = await invoke('https://rock.ethic.domains/', { cache, fetchMock });
   assert.equal(res.status, 200);
-  assert.equal(res.headers.get('x-web3-contract'), `eth:${ROCK}`);
+  assert.equal(res.headers.get('x-web3-contract'), `avax:${ROCK}`);
 });
 
-test('sepolia record calls the sepolia RPC pool, not mainnet', async () => {
+test('fuji record calls the fuji RPC pool, not mainnet', async () => {
   const cache = makeCache();
   const fetchMock = makeFetch({
-    rpc: rpcWeb3({ cc: CC_SEPOLIA, onCall: (data) => data.startsWith(SEL.request) ? abiRequestResult(200, 'ok') : null }),
+    rpc: rpcWeb3({ cc: CC_FUJI, onCall: (data) => data.startsWith(SEL.request) ? abiRequestResult(200, 'ok') : null }),
   });
   const res = await invoke('https://rock.ethic.domains/', { cache, fetchMock });
   assert.equal(res.status, 200);
-  assert.equal(res.headers.get('x-web3-contract'), `sep:${ROCK}`);
-  assert.ok(fetchMock.calls.rpcUrls.some((u) => u.includes('sepolia')), 'used a sepolia endpoint');
+  assert.equal(res.headers.get('x-web3-contract'), `fuji:${ROCK}`);
+  assert.ok(fetchMock.calls.rpcUrls.some((u) => u.includes('fuji')), 'used a fuji endpoint');
 });
 
 test('custom RPC_URL is used for mainnet contract calls as well as name resolution', async () => {
@@ -1155,7 +1155,7 @@ test('unknown chain or malformed address reads as no website, with no contract c
     const res = await invoke('https://rock.ethic.domains/', { cache, fetchMock });
     assert.equal(res.status, 404);
     assert.match(await res.text(), /has no website set/);
-    assert.ok(!fetchMock.calls.rpcUrls.some((u) => u.includes('sepolia')));
+    assert.ok(!fetchMock.calls.rpcUrls.some((u) => u.includes('fuji')));
   }
 });
 
@@ -1169,7 +1169,7 @@ test('contentcontract lookup failure → 502 no-store, not a cached 404', async 
   const res = await invoke('https://rock.ethic.domains/', { cache, fetchMock });
   assert.equal(res.status, 502);
   assert.match(res.headers.get('cache-control'), /no-store/);
-  assert.equal(await cache.match(new Request('https://gwei-cache.internal/resolve/rock.gwei')), undefined);
+  assert.equal(await cache.match(new Request('https://gwei-cache.internal/resolve/rock.avax')), undefined);
 });
 
 test('web3 content is cached: a repeat GET makes no RPC calls at all', async () => {
@@ -1264,7 +1264,7 @@ test('an emoji name is served from a contract, with its name header percent-enco
   const res = await invoke('https://🐳.ethic.domains/', { cache, fetchMock });
   assert.equal(res.status, 200);
   assert.equal(await res.text(), '<h1>whale</h1>');
-  assert.equal(decodeURIComponent(res.headers.get('x-gwei-name')), '🐳.gwei');
+  assert.equal(decodeURIComponent(res.headers.get('x-gwei-name')), '🐳.avax');
 });
 
 test('a cold request herd shares each identical RPC call through the broker', async () => {
@@ -1305,7 +1305,7 @@ test('a full RPC broker queue sheds load as a retryable 503', async () => {
   assert.equal(res.status, 503);
   assert.equal(res.headers.get('retry-after'), '2');
   assert.equal(res.headers.get('cache-control'), 'no-store');
-  assert.equal(await cache.match(new Request('https://gwei-cache.internal/resolve/busy.gwei')), undefined);
+  assert.equal(await cache.match(new Request('https://gwei-cache.internal/resolve/busy.avax')), undefined);
 });
 
 test('configured IPFS gateway applies to every name and overrides transport CSP at the site origin', async () => {
@@ -1316,7 +1316,7 @@ test('configured IPFS gateway applies to every name and overrides transport CSP 
     assert.equal(res.status, 200);
     assert.ok(fetchMock.calls.ipfsUrls[0].startsWith('https://node.example/ipfs/'));
     assert.equal(res.headers.get('content-security-policy'), "frame-ancestors 'self';");
-    assert.equal(res.headers.get('x-gwei-name'), `${name}.gwei`);
+    assert.equal(res.headers.get('x-gwei-name'), `${name}.avax`);
   }
 });
 
@@ -1352,7 +1352,7 @@ test('a page missing from the site is a 404, not the outage page', async () => {
   const fetchMock = makeFetch({ rpc: rpcReturning(CH_IPFS), ipfs: () => new Response('no link named "nope"', { status: 404 }) });
   const res = await invoke('https://donnoh.ethic.domains/nope', { cache: makeCache(), fetchMock });
   assert.equal(res.status, 404);
-  assert.match(await res.text(), /doesn't exist on <b>donnoh\.gwei<\/b>/);
+  assert.match(await res.text(), /doesn't exist on <b>donnoh\.avax<\/b>/);
 });
 
 test('transient error pages retry themselves and are never cached', async () => {
@@ -1390,7 +1390,7 @@ test('an unregistered name gets a register page; a registered one without a site
   let html = await res.text();
   assert.match(html, /isn't registered, or has expired/);
   assert.match(html, /<meta name="robots" content="noindex">/);
-  assert.match(html, /href="https:\/\/gwei\.domains\/#nobody">Register it/);
+  assert.match(html, /href="https:\/\/ethic\.domains\/#nobody">Register it/);
   assert.match(res.headers.get('content-security-policy'), /default-src 'none'/);
 
   const fetchMock = makeFetch({
@@ -1402,10 +1402,10 @@ test('an unregistered name gets a register page; a registered one without a site
   res = await invoke('https://alice.ethic.domains/', { cache: makeCache(), fetchMock });
   assert.equal(res.status, 200);
   html = await res.text();
-  assert.match(html, /<div class="name">alice\.gwei<\/div>/);
+  assert.match(html, /<div class="name">alice\.avax<\/div>/);
   assert.match(html, /builds &lt;things&gt;/);
   assert.match(html, /href="https:\/\/x\.com\/alice"/);
-  assert.match(html, /<meta property="og:url" content="https:\/\/alice\.gwei\.domains\/">/);
+  assert.match(html, /<meta property="og:url" content="https:\/\/alice\.ethic\.domains\/">/);
   assert.match(res.headers.get('content-security-policy'), /script-src|default-src 'none'/);
   assert.doesNotMatch(res.headers.get('content-security-policy'), /unsafe-eval|script-src 'unsafe-inline'/);
   assert.equal(res.headers.get('x-frame-options'), 'SAMEORIGIN');
@@ -1413,10 +1413,10 @@ test('an unregistered name gets a register page; a registered one without a site
 
   res = await invoke('https://alice.ethic.domains/favicon.ico', { cache: makeCache(), fetchMock });
   assert.equal(res.status, 404, 'other paths are not the profile');
-  assert.match(await res.text(), /doesn't exist on <b>alice\.gwei<\/b>/);
+  assert.match(await res.text(), /doesn't exist on <b>alice\.avax<\/b>/);
 
   res = await invoke('https://xn--ls8h.ethic.domains/', { cache: makeCache(), fetchMock: makeFetch({ rpc: rpcProfile({ address: '0' }) }) });
-  assert.match(await res.text(), /href="https:\/\/gwei\.domains\/#%F0%9F%92%A9">Register it/);
+  assert.match(await res.text(), /href="https:\/\/ethic\.domains\/#%F0%9F%92%A9">Register it/);
 });
 
 test('a website that doesn’t load shows its profile instead of a dead end, then opens once it is back', async () => {
@@ -1433,7 +1433,7 @@ test('a website that doesn’t load shows its profile instead of a dead end, the
   assert.equal(res.headers.get('retry-after'), '10');
   assert.match(res.headers.get('content-security-policy'), /connect-src 'self'/);
   const html = await res.text();
-  assert.match(html, /The website of <b>alice\.gwei<\/b> isn\u2019t loading right now, so here is its profile/);
+  assert.match(html, /The website of <b>alice\.avax<\/b> isn\u2019t loading right now, so here is its profile/);
   assert.match(html, /builds things/);
   assert.ok(!IPFS_OUTAGE || html.includes(IPFS_OUTAGE), 'it says our IPFS node is offline while it is');
   assert.match(html, /Websites on IPFS load while some node keeps a copy online/);
@@ -1495,15 +1495,15 @@ test('the daily health check reports each endpoint that no longer answers', asyn
   const originalError = console.error;
   console.error = (line) => logged.push(line);
   globalThis.fetch = async (url) => {
-    if (url.includes('blastapi')) return new Response('{"error":"rate limit exceeded"}', { status: 429 });
+    if (url.includes('api.avax.network')) return new Response('{"error":"rate limit exceeded"}', { status: 429 });
     if (url.includes('dweb.link')) throw new Error('connection reset');
     if (url.includes('/ipfs/bafkqaaa')) return new Response('');
     return new Response('{"jsonrpc":"2.0","id":1,"result":"0x1909b77"}');
   };
   try {
     const summary = await checkEndpoints({ IPFS_GATEWAYS: '["https://node.example","https://dweb.link"]' });
-    assert.deepEqual(summary.failures, ['eth-mainnet.public.blastapi.io: HTTP 429', 'dweb.link: connection reset']);
-    assert.equal(summary.checked, RPCS.length + SEPOLIA_RPCS.length + 2);
+    assert.deepEqual(summary.failures, ['api.avax.network: HTTP 429', 'dweb.link: connection reset']);
+    assert.equal(summary.checked, RPCS.length + FUJI_RPCS.length + 2);
     assert.match(logged[0], /endpoint_health/);
   } finally {
     globalThis.fetch = original;
@@ -1598,7 +1598,7 @@ test('health-check failures are pushed to ntfy when configured, and only then', 
       posts.push({ url, headers: init.headers, body: init.body });
       return new Response('{}', { status: 200 });
     }
-    if (url.includes('blastapi')) return new Response('rate limited', { status: 429 });
+    if (url.includes('api.avax.network')) return new Response('rate limited', { status: 429 });
     if (url.includes('/ipfs/bafkqaaa')) return new Response('');
     return new Response('{"jsonrpc":"2.0","id":1,"result":"0x1"}');
   };
@@ -1610,7 +1610,7 @@ test('health-check failures are pushed to ntfy when configured, and only then', 
     assert.equal(posts[0].headers.authorization, 'Bearer tk_test');
     assert.match(posts[0].headers.title, /endpoint check failed/);
     assert.match(posts[0].headers['user-agent'], /gwei-gateway/);
-    assert.match(posts[0].body, /eth-mainnet\.public\.blastapi\.io: HTTP 429/);
+    assert.match(posts[0].body, /api\.avax\.network: HTTP 429/);
 
     posts.length = 0;
     await checkEndpoints({ IPFS_GATEWAYS: '["https://node.example"]' }); // not configured
@@ -1633,7 +1633,7 @@ test('an NFT avatar is resolved through tokenURI and its metadata', async () => 
   const strTail = (v) => { let d = toHex(utf8(v)); while (d.length % 64) d += '0'; return '0x' + pad32('20') + pad32(utf8(v).length.toString(16)) + d; };
   const rpc = (data, url, to) => {
     if (to?.toLowerCase() === NFTC && data.startsWith('0xc87b56dd')) return strTail(metadata);
-    return rpcProfile({ address: 'a11ce', text: { avatar: `eip155:1/erc721:${NFTC}/8977` } })(data, url, to);
+    return rpcProfile({ address: 'a11ce', text: { avatar: `eip155:43114/erc721:${NFTC}/8977` } })(data, url, to);
   };
   const res = await invoke('https://geek.ethic.domains/', { cache: makeCache(), fetchMock: makeFetch({ rpc }) });
   assert.equal(res.status, 200);
@@ -1662,16 +1662,16 @@ test('an NFT avatar is resolved through tokenURI and its metadata', async () => 
 
 test('profiles: primary-name badge, the preview card, and the generated avatar PNG', async () => {
   const strTail = (v) => { let d = toHex(utf8(v)); while (d.length % 64) d += '0'; return '0x' + pad32('20') + pad32(utf8(v).length.toString(16)) + d; };
-  const rpc = (data, url, to) => (data.startsWith('0x9af8b7aa') ? strTail('Alice.gwei') : rpcProfile({ address: 'a11ce' })(data, url, to));
+  const rpc = (data, url, to) => (data.startsWith('0x9af8b7aa') ? strTail('Alice.avax') : rpcProfile({ address: 'a11ce' })(data, url, to));
   const fetchMock = makeFetch({ rpc });
   const cache = makeCache();
   let res = await invoke('https://alice.ethic.domains/', { cache, fetchMock });
   const html = await res.text();
   assert.match(html, /<span class="badge">Primary name<\/span>/);
   assert.match(html, /<svg class="avatar"/);
-  assert.match(html, /og:image" content="https:\/\/alice\.gwei\.domains\/\.well-known\/gwei-card\.png\?v=[0-9a-f]{8}"/);
+  assert.match(html, /og:image" content="https:\/\/alice\.ethic\.domains\/\.well-known\/gwei-card\.png\?v=[0-9a-f]{8}"/);
   assert.match(html, /<link rel="icon" type="image\/png" href="\/\.well-known\/gwei-avatar\.png">/, 'the generated PNG is still the favicon');
-  assert.match(html, /href="https:\/\/x\.com\/intent\/post\?text=alice\.gwei&amp;url=https%3A%2F%2Falice\.gwei\.domains%2F"/);
+  assert.match(html, /href="https:\/\/x\.com\/intent\/post\?text=alice\.avax&amp;url=https%3A%2F%2Falice\.ethic\.domains%2F"/);
 
   res = await invoke('https://alice.ethic.domains/.well-known/gwei-avatar.png', { cache, fetchMock });
   assert.equal(res.status, 200);
@@ -1695,12 +1695,12 @@ const POST_B = { hash: '0x' + 'a2'.repeat(32), title: 'Pending <one>', time: 170
 const BODIES = { [POST_A.hash]: '## Hello\n\nSome **math**: $y_0$.', [POST_B.hash]: 'pending body' };
 const REPLIES_A = {
   room: '0x' + 'ee'.repeat(20), replies: [
-    { tx: '0x' + 'd1'.repeat(32), block: 26290000, time: 1792890000, from: '0x' + 'b0'.repeat(20), name: 'bob.gwei', system: 'gns', text: 'Great <post>\nsecond line' },
+    { tx: '0x' + 'd1'.repeat(32), block: 26290000, time: 1792890000, from: '0x' + 'b0'.repeat(20), name: 'bob.avax', system: 'gns', text: 'Great <post>\nsecond line' },
     { tx: '0x' + 'd2'.repeat(32), block: 26290001, time: 1792890012, from: '0x' + 'c0'.repeat(20), name: null, system: null, text: 'anon here' },
-    { tx: '0x' + 'd3'.repeat(32), block: 26290002, time: 1792890024, from: '0x' + 'c1'.repeat(20), name: 'sub.team.gwei', system: 'gns', text: 'from a subname' },
+    { tx: '0x' + 'd3'.repeat(32), block: 26290002, time: 1792890024, from: '0x' + 'c1'.repeat(20), name: 'sub.team.avax', system: 'gns', text: 'from a subname' },
     { tx: '0x' + 'd4'.repeat(32), block: 26290003, time: 1792890036, from: '0x' + 'c2'.repeat(20), name: 'carol.wei', system: 'wns', text: 'from wns' },
     { tx: '0x' + 'd5'.repeat(32), block: 26290004, time: 1792890048, from: '0x' + 'c3'.repeat(20), name: 'dave.eth', system: 'ens', text: 'from ens' },
-    { tx: '0x' + 'd6'.repeat(32), block: 26290005, time: null, from: '0x' + 'c4'.repeat(20), name: '🦄.gwei', system: 'gns', text: 'time not looked up yet' },
+    { tx: '0x' + 'd6'.repeat(32), block: 26290005, time: null, from: '0x' + 'c4'.repeat(20), name: '🦄.avax', system: 'gns', text: 'time not looked up yet' },
   ]
 };
 function fakePostIndex({ posts = [POST_A, POST_B], fail = false, postReplies } = {}) {
@@ -1721,7 +1721,7 @@ function fakePostIndex({ posts = [POST_A, POST_B], fail = false, postReplies } =
     detail: answer('detail', (hash) => (hash === POST_A.hash ? { hash, title: POST_A.title, body: BODIES[hash] } : null)),
     raw: answer('raw', (hash) => (hash === POST_A.hash ? utf8('{"v":1}') : null)),
     blobBytes: answer('blobBytes', (vh) => (vh === POST_A.onchain.blob ? new Uint8Array([1, 2, 3]) : null)),
-    recent: answer('recent', [{ name: 'alice.gwei', ...POST_A }]),
+    recent: answer('recent', [{ name: 'alice.avax', ...POST_A }]),
     replies: answer('replies', (hash) => (hash === POST_A.hash ? REPLIES_A : { room: '0x' + 'ef'.repeat(20), replies: [] })),
     archive: answer('archive', (after) => ({ posts: after ? [] : [{ seq: 1, ...POST_A }], next: after || 1 })),
     replyArchive: answer('replyArchive', (after) => ({ replies: [], next: after })),
@@ -1731,10 +1731,10 @@ function fakePostIndex({ posts = [POST_A, POST_B], fail = false, postReplies } =
     sync: answer('sync', { events: 2, blobs: 1 }),
     networkNames: answer('networkNames', {
       ready: true, names: [
-        { name: 'alice.gwei', mark: '9e0f6f68e7256d', time: 1790000000 },
-        { name: 'pic.gwei', mark: 'aa', time: 1, avatar: 'ipfs://bafkreigw36dmko6bpsp355lk5k6u35zbhu3egeaxkm42wfczvfrbcimsnq', token: '0x' + 'aa'.repeat(32) },
-        { name: 'nft.gwei', mark: 'bb', time: 1, avatar: 'eip155:1/erc721:0x' + 'ab'.repeat(20) + '/7', token: '0x' + 'bb'.repeat(32), site: true },
-        { name: 'junk.gwei', mark: 'cc', time: 1, avatar: 'javascript:alert(1)', token: '0x' + 'cc'.repeat(32) },
+        { name: 'alice.avax', mark: '9e0f6f68e7256d', time: 1790000000 },
+        { name: 'pic.avax', mark: 'aa', time: 1, avatar: 'ipfs://bafkreigw36dmko6bpsp355lk5k6u35zbhu3egeaxkm42wfczvfrbcimsnq', token: '0x' + 'aa'.repeat(32) },
+        { name: 'nft.avax', mark: 'bb', time: 1, avatar: 'eip155:43114/erc721:0x' + 'ab'.repeat(20) + '/7', token: '0x' + 'bb'.repeat(32), site: true },
+        { name: 'junk.avax', mark: 'cc', time: 1, avatar: 'javascript:alert(1)', token: '0x' + 'cc'.repeat(32) },
       ]
     }),
     networkStats: answer('networkStats', { ready: true, block: 26270000, names: 4382, subdomains: 120, burnedWei: '1500000000000000000', lengths: { 3: 10 }, sites: ['donnoh'] }),
@@ -1751,10 +1751,10 @@ test('/api/names lists every name for the names page, readable from anywhere and
   assert.match(res.headers.get('cache-control'), /max-age=300/);
   assert.deepEqual(await res.json(), {
     ready: true, names: [
-      { name: 'alice.gwei', mark: '9e0f6f68e7256d', time: 1790000000 },
-      { name: 'pic.gwei', mark: 'aa', time: 1, image: 'https://ipfs.filebase.io/ipfs/bafkreigw36dmko6bpsp355lk5k6u35zbhu3egeaxkm42wfczvfrbcimsnq' },
-      { name: 'nft.gwei', mark: 'bb', time: 1, site: true, nft: '0x' + 'bb'.repeat(32) },
-      { name: 'junk.gwei', mark: 'cc', time: 1 },
+      { name: 'alice.avax', mark: '9e0f6f68e7256d', time: 1790000000 },
+      { name: 'pic.avax', mark: 'aa', time: 1, image: 'https://ipfs.filebase.io/ipfs/bafkreigw36dmko6bpsp355lk5k6u35zbhu3egeaxkm42wfczvfrbcimsnq' },
+      { name: 'nft.avax', mark: 'bb', time: 1, site: true, nft: '0x' + 'bb'.repeat(32) },
+      { name: 'junk.avax', mark: 'cc', time: 1 },
     ]
   }, 'an avatar becomes an image a page can show, an NFT the token to ask with, and anything else nothing');
   await get();
@@ -1799,7 +1799,7 @@ test('/api/stats serves the network stats from the index, cached for a minute', 
 });
 
 const aliceProfile = (text = {}) => makeFetch({ rpc: rpcProfile({ address: 'a11ce', owner: 'b0b', expires: (1877108399).toString(16), text }) });
-const TOKEN_HEX = '0x9e0f6f68e7256d6a947a0578c7e746a0ff47e3b83c72fca64c940351d60da810'; // computeId('alice.gwei') on mainnet
+const TOKEN_HEX = '0xcfb9700b624d61dfc68d428e95fbfcc3596935f0b639a14a556b691fee1ef06d'; // computeId('alice.avax') on mainnet
 
 test('a profile lists the owner’s posts, newest first, with a feed link', async () => {
   const POST_INDEX = fakePostIndex();
@@ -1809,7 +1809,7 @@ test('a profile lists the owner’s posts, newest first, with a feed link', asyn
   assert.match(html, /<div class="section">Posts<\/div>/);
   assert.match(html, /<a class="post-link" href="\/posts\/a1a1a1a1a1a1-exploring-the-blobspace"><span class="post-date">Nov 7, 2022<\/span><span class="post-name">Exploring the blobspace<\/span><\/a>/);
   assert.match(html, /<span class="post-name">Pending &lt;one&gt;<\/span><span class="badge">Publishing<\/span>/);
-  assert.match(html, /<link rel="alternate" type="application\/atom\+xml" title="alice\.gwei" href="\/feed\.xml">/);
+  assert.match(html, /<link rel="alternate" type="application\/atom\+xml" title="alice\.avax" href="\/feed\.xml">/);
   assert.deepEqual(POST_INDEX.calls.find((c) => c[0] === 'forToken'), ['forToken', TOKEN_HEX, '0x' + pad32('b0b').slice(24), 50],
     'posts are read for the token and its current owner (ownerOf), not the resolved address');
 });
@@ -1822,7 +1822,7 @@ test('a profile without posts has no posts section, and a broken index only drop
   res = await invoke('https://alice.ethic.domains/', { cache: makeCache(), fetchMock: aliceProfile(), env: { POST_INDEX: fakePostIndex({ fail: true }) } });
   assert.equal(res.status, 200);
   html = await res.text();
-  assert.match(html, /<div class="name">alice\.gwei<\/div>/);
+  assert.match(html, /<div class="name">alice\.avax<\/div>/);
   assert.doesNotMatch(html, /class="section">Posts/);
 });
 
@@ -1838,7 +1838,7 @@ test('a post link on a name a website took since goes to the posts host, unless 
 
   let res = await get('/posts/a1a1a1a1a1a1-exploring-the-blobspace?ref=ntfy', site({}));
   assert.equal(res.status, 302);
-  assert.equal(res.headers.get('location'), 'https://posts.ethic.domains/alice.gwei/posts/a1a1a1a1a1a1-exploring-the-blobspace?ref=ntfy');
+  assert.equal(res.headers.get('location'), 'https://posts.ethic.domains/alice.avax/posts/a1a1a1a1a1a1-exploring-the-blobspace?ref=ntfy');
   res = await get('/posts/a1a1a1a1a1a1-exploring-the-blobspace', site({ '/posts/a1a1a1a1a1a1-exploring-the-blobspace': 'the website’s own page' }));
   assert.equal(res.status, 200);
   assert.equal(await res.text(), 'the website’s own page', 'the website owns its host');
@@ -1859,13 +1859,13 @@ test('a post link on a name a website took since goes to the posts host, unless 
   });
   res = await get('/posts/a1a1a1a1a1a1', contract);
   assert.equal(res.status, 302);
-  assert.equal(res.headers.get('location'), 'https://posts.ethic.domains/alice.gwei/posts/a1a1a1a1a1a1');
+  assert.equal(res.headers.get('location'), 'https://posts.ethic.domains/alice.avax/posts/a1a1a1a1a1a1');
 });
 
 test('a name that is also an Object property is an ordinary name, not a reserved service', async () => {
   const res = await invoke('https://constructor.ethic.domains/', { cache: makeCache(), fetchMock: aliceProfile() });
   assert.equal(res.status, 200);
-  assert.match(await res.text(), /<div class="name">constructor\.gwei<\/div>/);
+  assert.match(await res.text(), /<div class="name">constructor\.avax<\/div>/);
 });
 
 test('posts.<domain> serves every name’s posts by path, subnames included, and nothing a name’s owner writes runs there', async () => {
@@ -1879,77 +1879,77 @@ test('posts.<domain> serves every name’s posts by path, subnames included, and
     let res = await get('/');
     assert.equal(res.status, 200);
     let html = await res.text();
-    assert.match(html, /<a class="post-link" href="\/alice\.gwei\/posts\/a1a1a1a1a1a1-exploring-the-blobspace">/);
-    assert.match(html, /<meta property="og:image" content="https:\/\/posts\.gwei\.domains\/\.well-known\/gwei-card\.png\?v=[0-9a-f]{8}">/);
+    assert.match(html, /<a class="post-link" href="\/alice\.avax\/posts\/a1a1a1a1a1a1-exploring-the-blobspace">/);
+    assert.match(html, /<meta property="og:image" content="https:\/\/posts\.ethic\.domains\/\.well-known\/gwei-card\.png\?v=[0-9a-f]{8}">/);
     assert.match(res.headers.get('content-security-policy'), /default-src 'none'/);
     res = await get('/.well-known/gwei-card.png');
     assert.equal(res.headers.get('content-type'), 'image/png');
     sandboxed(res);
 
     // One address per name.
-    res = await get('/sub.alice.gwei');
+    res = await get('/sub.alice.avax');
     assert.equal(res.status, 301);
-    assert.equal(res.headers.get('location'), 'https://posts.ethic.domains/sub.alice.gwei/');
-    res = await get('/Sub.Alice.gwei/posts/a1a1a1a1a1a1');
-    assert.equal(res.headers.get('location'), 'https://posts.ethic.domains/sub.alice.gwei/posts/a1a1a1a1a1a1', 'as ENSIP-15 writes it');
+    assert.equal(res.headers.get('location'), 'https://posts.ethic.domains/sub.alice.avax/');
+    res = await get('/Sub.Alice.avax/posts/a1a1a1a1a1a1');
+    assert.equal(res.headers.get('location'), 'https://posts.ethic.domains/sub.alice.avax/posts/a1a1a1a1a1a1', 'as ENSIP-15 writes it');
 
     // A subname: its profile, posts, feed, cards and avatar, every link under its base.
-    res = await get('/sub.alice.gwei/');
+    res = await get('/sub.alice.avax/');
     assert.equal(res.status, 200);
     html = await res.text();
-    assert.match(html, /<div class="name">sub\.alice\.gwei<\/div>/);
-    assert.match(html, /<a class="post-link" href="\/sub\.alice\.gwei\/posts\/a1a1a1a1a1a1-exploring-the-blobspace">/);
-    assert.match(html, /<link rel="alternate" type="application\/atom\+xml" title="sub\.alice\.gwei" href="\/sub\.alice\.gwei\/feed\.xml">/);
-    assert.match(html, /<link rel="icon" type="image\/png" href="\/sub\.alice\.gwei\/\.well-known\/gwei-avatar\.png">/);
-    assert.match(html, /<meta property="og:url" content="https:\/\/posts\.gwei\.domains\/sub\.alice\.gwei\/">/);
-    assert.match(html, /<meta property="og:image" content="https:\/\/posts\.gwei\.domains\/sub\.alice\.gwei\/\.well-known\/gwei-card\.png\?v=/);
-    assert.match(html, /The owner of sub\.alice\.gwei can <a href="https:\/\/gwei\.domains\/#sub\.alice">edit this profile<\/a>\./);
+    assert.match(html, /<div class="name">sub\.alice\.avax<\/div>/);
+    assert.match(html, /<a class="post-link" href="\/sub\.alice\.avax\/posts\/a1a1a1a1a1a1-exploring-the-blobspace">/);
+    assert.match(html, /<link rel="alternate" type="application\/atom\+xml" title="sub\.alice\.avax" href="\/sub\.alice\.avax\/feed\.xml">/);
+    assert.match(html, /<link rel="icon" type="image\/png" href="\/sub\.alice\.avax\/\.well-known\/gwei-avatar\.png">/);
+    assert.match(html, /<meta property="og:url" content="https:\/\/posts\.ethic\.domains\/sub\.alice\.avax\/">/);
+    assert.match(html, /<meta property="og:image" content="https:\/\/posts\.ethic\.domains\/sub\.alice\.avax\/\.well-known\/gwei-card\.png\?v=/);
+    assert.match(html, /The owner of sub\.alice\.avax can <a href="https:\/\/ethic\.domains\/#sub\.alice">edit this profile<\/a>\./);
     assert.doesNotMatch(html, /host a website/, 'a subname’s page isn’t one a website replaces');
     assert.match(res.headers.get('content-security-policy'), /default-src 'none'/);
 
     BODIES[POST_A.hash] = `![sunrise](data:image/png;base64,${pixel})\n\nThe post starts here.`;
-    res = await get('/sub.alice.gwei/posts/a1a1a1a1a1a1');
+    res = await get('/sub.alice.avax/posts/a1a1a1a1a1a1');
     assert.equal(res.status, 200);
     html = await res.text();
-    assert.match(html, /<a class="byline" href="\/sub\.alice\.gwei\/">/);
-    assert.match(html, /href="\/sub\.alice\.gwei\/">More from sub\.alice\.gwei<\/a>/);
-    assert.match(html, /<link rel="canonical" href="https:\/\/posts\.gwei\.domains\/sub\.alice\.gwei\/posts\/a1a1a1a1a1a1-exploring-the-blobspace">/);
-    assert.match(html, /<meta property="og:image" content="https:\/\/posts\.gwei\.domains\/sub\.alice\.gwei\/posts\/a1a1a1a1a1a1\/cover">/);
+    assert.match(html, /<a class="byline" href="\/sub\.alice\.avax\/">/);
+    assert.match(html, /href="\/sub\.alice\.avax\/">More from sub\.alice\.avax<\/a>/);
+    assert.match(html, /<link rel="canonical" href="https:\/\/posts\.ethic\.domains\/sub\.alice\.avax\/posts\/a1a1a1a1a1a1-exploring-the-blobspace">/);
+    assert.match(html, /<meta property="og:image" content="https:\/\/posts\.ethic\.domains\/sub\.alice\.avax\/posts\/a1a1a1a1a1a1\/cover">/);
     assert.match(res.headers.get('content-security-policy'), /^default-src 'none'; script-src 'sha256-/, 'the theme and reply scripts only, by hash');
-    res = await get('/sub.alice.gwei/posts/a1a1a1a1a1a1/cover');
+    res = await get('/sub.alice.avax/posts/a1a1a1a1a1a1/cover');
     assert.equal(res.headers.get('content-type'), 'image/png');
     sandboxed(res);
     BODIES[POST_A.hash] = original;
-    res = await get('/sub.alice.gwei/feed.xml');
-    assert.match(await res.text(), /<link href="https:\/\/posts\.gwei\.domains\/sub\.alice\.gwei\/posts\/a1a1a1a1a1a1-exploring-the-blobspace"\/>/);
+    res = await get('/sub.alice.avax/feed.xml');
+    assert.match(await res.text(), /<link href="https:\/\/posts\.ethic\.domains\/sub\.alice\.avax\/posts\/a1a1a1a1a1a1-exploring-the-blobspace"\/>/);
     sandboxed(res);
-    for (const path of ['/sub.alice.gwei/.well-known/gwei-avatar.png', '/sub.alice.gwei/.well-known/gwei-card.png', '/sub.alice.gwei/.well-known/gwei-card/a1a1a1a1a1a1.png']) {
+    for (const path of ['/sub.alice.avax/.well-known/gwei-avatar.png', '/sub.alice.avax/.well-known/gwei-card.png', '/sub.alice.avax/.well-known/gwei-card/a1a1a1a1a1a1.png']) {
       res = await get(path);
       assert.equal(res.headers.get('content-type'), 'image/png', path);
       sandboxed(res);
     }
 
     // A top-level name keeps its pages on its own host, unless a website took it.
-    res = await get('/alice.gwei/posts/a1a1a1a1a1a1?ref=x');
+    res = await get('/alice.avax/posts/a1a1a1a1a1a1?ref=x');
     assert.equal(res.status, 302);
     assert.equal(res.headers.get('location'), 'https://alice.ethic.domains/posts/a1a1a1a1a1a1?ref=x');
     const withSite = makeFetch({ rpc: (data) => (data.startsWith(SEL.ch) ? CH_IPFS : rpcProfile({ address: 'a11ce', owner: 'b0b', expires: (1877108399).toString(16) })(data)) });
-    res = await get('/alice.gwei/', { fetchMock: withSite });
+    res = await get('/alice.avax/', { fetchMock: withSite });
     assert.equal(res.status, 200);
     html = await res.text();
-    assert.match(html, /<div class="name">alice\.gwei<\/div>/, 'its profile and posts, never its website');
-    assert.match(html, /href="\/alice\.gwei\/posts\/a1a1a1a1a1a1-exploring-the-blobspace"/);
+    assert.match(html, /<div class="name">alice\.avax<\/div>/, 'its profile and posts, never its website');
+    assert.match(html, /href="\/alice\.avax\/posts\/a1a1a1a1a1a1-exploring-the-blobspace"/);
     assert.equal(withSite.calls.ipfs + withSite.calls.ipns + withSite.calls.swarm, 0, 'no content is fetched for the posts host');
 
-    res = await get('/posts.gwei/posts/a1a1a1a1a1a1');
-    assert.equal(res.status, 200, 'posts.gwei’s own host is this one, so its pages stay here');
-    assert.match(await res.text(), /<a class="byline" href="\/posts\.gwei\/">/);
+    res = await get('/posts.avax/posts/a1a1a1a1a1a1');
+    assert.equal(res.status, 200, 'posts.avax’s own host is this one, so its pages stay here');
+    assert.match(await res.text(), /<a class="byline" href="\/posts\.avax\/">/);
 
     // One spelling per name, and nothing a visitor types is shown back on this shared origin.
-    res = await get('/%73ub.alice.gwei/posts/a1a1a1a1a1a1');
+    res = await get('/%73ub.alice.avax/posts/a1a1a1a1a1a1');
     assert.equal(res.status, 301);
-    assert.equal(res.headers.get('location'), 'https://posts.ethic.domains/sub.alice.gwei/posts/a1a1a1a1a1a1');
-    res = await get('/Your%20wallet%20is%20compromised%2C%20visit%20evil.gwei/');
+    assert.equal(res.headers.get('location'), 'https://posts.ethic.domains/sub.alice.avax/posts/a1a1a1a1a1a1');
+    res = await get('/Your%20wallet%20is%20compromised%2C%20visit%20evil.avax/');
     assert.equal(res.status, 404);
     html = await res.text();
     assert.doesNotMatch(html, /compromised/);
@@ -1959,11 +1959,11 @@ test('posts.<domain> serves every name’s posts by path, subnames included, and
     assert.equal(RETRY_SCRIPT_HASH, `'sha256-${createHash('sha256').update(RETRY_JS).digest('base64')}'`, 'the retry script, should a page need it');
 
     // Nothing else.
-    res = await get('/nobody.gwei/', { fetchMock: makeFetch({ rpc: rpcProfile({ address: '0' }) }) });
+    res = await get('/nobody.avax/', { fetchMock: makeFetch({ rpc: rpcProfile({ address: '0' }) }) });
     assert.equal(res.status, 404);
     assert.match(await res.text(), /isn’t registered/);
-    for (const path of ['/robots.txt', '/a..gwei/', '/bad%ZZ.gwei/', '/x%2Fy.gwei/']) assert.equal((await get(path)).status, 404, path);
-    assert.equal((await get('/sub.alice.gwei/', { method: 'POST' })).status, 405);
+    for (const path of ['/robots.txt', '/a..avax/', '/bad%ZZ.avax/', '/x%2Fy.avax/']) assert.equal((await get(path)).status, 404, path);
+    assert.equal((await get('/sub.alice.avax/', { method: 'POST' })).status, 405);
   } finally {
     BODIES[POST_A.hash] = original;
   }
@@ -1994,7 +1994,7 @@ test('a post’s cover is its banner and its link preview, and a stored one is s
     let html = await (await get('/posts/a1a1a1a1a1a1')).text();
     assert.match(html, /<figure class="cover"><img src="data:image\/png;base64,iVBOR[^"]*" alt="sunrise" width="1200" height="628"/, 'with its size, so it shows whole without moving the page');
     assert.match(html, /<div class="post-body"><p>The post starts here\.<\/p><\/div>/, 'the cover isn’t shown twice');
-    assert.match(html, /<meta property="og:image" content="https:\/\/alice\.gwei\.domains\/posts\/a1a1a1a1a1a1\/cover">/);
+    assert.match(html, /<meta property="og:image" content="https:\/\/alice\.ethic\.domains\/posts\/a1a1a1a1a1a1\/cover">/);
     assert.match(html, /<meta property="og:image:type" content="image\/png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="628">/);
     assert.match(html, /<meta name="twitter:card" content="summary_large_image">/);
     let res = await get('/posts/a1a1a1a1a1a1/cover');
@@ -2007,7 +2007,7 @@ test('a post’s cover is its banner and its link preview, and a stored one is s
     BODIES[POST_A.hash] = `![wide](data:image/png;base64,${BANNER_PNG})\n\nText`;
     html = await (await get('/posts/a1a1a1a1a1a1')).text();
     assert.match(html, /<figure class="cover"><img src="data:image\/png;base64,[^"]*" alt="wide" width="1200" height="480"/);
-    assert.match(html, /og:image" content="https:\/\/alice\.gwei\.domains\/\.well-known\/gwei-card\/a1a1a1a1a1a1\.png/, 'a banner X would crop isn’t the preview');
+    assert.match(html, /og:image" content="https:\/\/alice\.ethic\.domains\/\.well-known\/gwei-card\/a1a1a1a1a1a1\.png/, 'a banner X would crop isn’t the preview');
     assert.equal((await get('/posts/a1a1a1a1a1a1/cover')).status, 200, 'though it is still served');
     BODIES[POST_A.hash] = '![](https://example.com/banner.jpg)\n\nText';
     html = await (await get('/posts/a1a1a1a1a1a1')).text();
@@ -2016,7 +2016,7 @@ test('a post’s cover is its banner and its link preview, and a stored one is s
     BODIES[POST_A.hash] = '![](data:image/svg+xml;base64,PHN2Zy8+)\n\nText';
     html = await (await get('/posts/a1a1a1a1a1a1')).text();
     assert.match(html, /<figure class="cover">/, 'an SVG cover shows, in an <img>');
-    assert.match(html, /og:image" content="https:\/\/alice\.gwei\.domains\/\.well-known\/gwei-card\/a1a1a1a1a1a1\.png/, 'but the preview is the drawn card');
+    assert.match(html, /og:image" content="https:\/\/alice\.ethic\.domains\/\.well-known\/gwei-card\/a1a1a1a1a1a1\.png/, 'but the preview is the drawn card');
     res = await get('/posts/a1a1a1a1a1a1/cover');
     assert.equal(res.status, 404, 'an SVG is never served from the name’s own host');
     BODIES[POST_A.hash] = 'No cover here.\n\n![](https://example.com/x.jpg)';
@@ -2033,13 +2033,13 @@ test('a post page renders the body safely and shows where it lives on Avalanche'
   assert.equal(res.status, 200);
   assert.match(res.headers.get('content-security-policy'), /default-src 'none'/);
   let html = await res.text();
-  assert.match(html, /<title>Exploring the blobspace · alice\.gwei<\/title>/);
+  assert.match(html, /<title>Exploring the blobspace · alice\.avax<\/title>/);
   assert.match(html, /<h2 class="post-title">Exploring the blobspace<\/h2><div class="post-meta"><time datetime="2022-11-07">November 7, 2022<\/time><\/div>/);
   assert.match(html, /<div class="post-body"><h2 id="hello">Hello<\/h2><p>Some <strong>math<\/strong>: <math><msub><mi>y<\/mi><mn>0<\/mn><\/msub><\/math>\.<\/p><\/div>/);
-  assert.match(html, /On Avalanche since block <a href="https:\/\/etherscan\.io\/block\/26263300">26263300<\/a>/);
+  assert.match(html, /On Avalanche since block <a href="https:\/\/snowtrace\.io\/block\/26263300">26263300<\/a>/);
   assert.match(html, /href="https:\/\/blobscan\.com\/blob\/0x01b1b1/);
   assert.match(html, /<meta property="og:type" content="article">/);
-  assert.match(html, /<meta property="og:url" content="https:\/\/alice\.gwei\.domains\/posts\/a1a1a1a1a1a1-exploring-the-blobspace">/);
+  assert.match(html, /<meta property="og:url" content="https:\/\/alice\.ethic\.domains\/posts\/a1a1a1a1a1a1-exploring-the-blobspace">/);
   assert.deepEqual(POST_INDEX.calls.find((c) => c[0] === 'postForToken').slice(1), [TOKEN_HEX, '0x' + pad32('b0b').slice(24), 'a1a1a1a1a1a1']);
 
   res = await invoke('https://alice.ethic.domains/posts/a2a2a2a2a2a2', { cache: makeCache(), fetchMock: aliceProfile(), env: { POST_INDEX } });
@@ -2054,8 +2054,8 @@ test('the Atom feed carries rendered, escaped post bodies', async () => {
   assert.equal(res.status, 200);
   assert.equal(res.headers.get('content-type'), 'application/atom+xml; charset=utf-8');
   const xml = await res.text();
-  assert.match(xml, /^<\?xml version="1\.0" encoding="utf-8"\?><feed xmlns="http:\/\/www\.w3\.org\/2005\/Atom"><title>alice\.gwei<\/title>/);
-  assert.match(xml, /<entry><title>Exploring the blobspace<\/title><link href="https:\/\/alice\.gwei\.domains\/posts\/a1a1a1a1a1a1-exploring-the-blobspace"\/><id>urn:gwei-post:0xa1a1/);
+  assert.match(xml, /^<\?xml version="1\.0" encoding="utf-8"\?><feed xmlns="http:\/\/www\.w3\.org\/2005\/Atom"><title>alice\.avax<\/title>/);
+  assert.match(xml, /<entry><title>Exploring the blobspace<\/title><link href="https:\/\/alice\.ethic\.domains\/posts\/a1a1a1a1a1a1-exploring-the-blobspace"\/><id>urn:gwei-post:0xa1a1/);
   assert.match(xml, /<content type="html">&lt;h2 id=&quot;hello&quot;&gt;Hello&lt;\/h2&gt;/);
   assert.match(xml, /<title>Pending &lt;one&gt;<\/title>/);
 });
@@ -2096,17 +2096,17 @@ test('the posts API: uploads, reads, CORS and sandboxing', async () => {
   res = await api('/api/posts/preview', { method: 'POST', body: '{"v":1,"title":"T","body":"<b>hi</b> *there*"}' });
   let preview = await res.json();
   assert.ok(preview.page.includes('<h2 class="post-title">T</h2>'), 'the draft as its post page');
-  assert.ok(preview.page.includes('<span>yourname.gwei</span>'), 'no name given: a stand-in in the byline');
+  assert.ok(preview.page.includes('<span>yourname.avax</span>'), 'no name given: a stand-in in the byline');
   assert.match(preview.page, /Authorized by the owner, waiting for its blob/);
   delete preview.page;
   assert.deepEqual(preview, { title: 'T', cover: null, html: '<p>&lt;b&gt;hi&lt;/b&gt; <em>there</em></p>' });
-  res = await api('/api/posts/preview?name=blog.alice.gwei', { method: 'POST', body: '{"v":1,"title":"T","body":"x","replies":true}' });
+  res = await api('/api/posts/preview?name=blog.alice.avax', { method: 'POST', body: '{"v":1,"title":"T","body":"x","replies":true}' });
   preview = await res.json();
-  assert.ok(preview.page.includes('<span>blog.alice.gwei</span>'));
+  assert.ok(preview.page.includes('<span>blog.alice.avax</span>'));
   assert.match(preview.page, /<div class="section">Replies<\/div>/, 'a post that takes replies shows they will be there');
-  res = await api('/api/posts/preview?name=' + encodeURIComponent('<img src=x onerror=alert(1)>.gwei'), { method: 'POST', body: '{"v":1,"title":"T","body":"x"}' });
+  res = await api('/api/posts/preview?name=' + encodeURIComponent('<img src=x onerror=alert(1)>.avax'), { method: 'POST', body: '{"v":1,"title":"T","body":"x"}' });
   preview = await res.json();
-  assert.ok(preview.page.includes('<span>yourname.gwei</span>'), 'what isn’t a name is never shown');
+  assert.ok(preview.page.includes('<span>yourname.avax</span>'), 'what isn’t a name is never shown');
   assert.doesNotMatch(preview.page, /onerror/);
   res = await api('/api/posts/preview', { method: 'POST', body: '{"v":1,"title":"T","body":"![](https://e.example/c.png)\\n\\nText"}' });
   preview = await res.json();
@@ -2139,7 +2139,7 @@ test('the posts API: uploads, reads, CORS and sandboxing', async () => {
   res = await api('/api/authors/0x1234/paid');
   assert.equal(res.status, 404);
   res = await api('/api/posts/recent?limit=500');
-  assert.equal((await res.json()).posts[0].name, 'alice.gwei');
+  assert.equal((await res.json()).posts[0].name, 'alice.avax');
   assert.deepEqual(POST_INDEX.calls.find((c) => c[0] === 'recent'), ['recent', 50], 'limit is capped');
 
   res = await api('/api/sync', { method: 'POST' });
@@ -2254,7 +2254,7 @@ test('cards: drawn once per version of the records, kept at the edge, never redr
 
   // The same name on ethic.domains has its own URLs (and card, which shows that host).
   const other = ogImage(await (await invoke('https://alice.ethic.domains/', { cache, fetchMock })).text());
-  assert.match(other, /^https:\/\/alice\.gwei\.domains\/\.well-known\/gwei-card\.png\?v=/);
+  assert.match(other, /^https:\/\/alice\.ethic\.domains\/\.well-known\/gwei-card\.png\?v=/);
 });
 
 test('cards: an unregistered name shows its price; only its root page answers 200', async () => {
@@ -2263,7 +2263,7 @@ test('cards: an unregistered name shows its price; only its root page answers 20
   const res = await invoke('https://nobody.gwei.limo/', { cache, fetchMock });
   assert.equal(res.status, 200);
   const html = await res.text();
-  assert.match(html, /<meta property="og:description" content="nobody\.gwei is available for 0\.0005 ETH a year\. Register it on gwei\.domains\.">/);
+  assert.match(html, /<meta property="og:description" content="nobody\.avax is available for 0\.0005 ETH a year\. Register it on ethic\.domains\.">/);
   const card = await invoke(ogImage(html), { cache, fetchMock });
   assert.equal(card.status, 200);
   assert.deepEqual(pngSize(new Uint8Array(await card.arrayBuffer())), [1200, 630]);
@@ -2272,7 +2272,7 @@ test('cards: an unregistered name shows its price; only its root page answers 20
   assert.equal(fetchMock.calls.rpc, 1, 'one multicall for every record');
 
   const lapsed = await invoke('https://lapsed.gwei.limo/', { cache: makeCache(), fetchMock: makeFetch({ rpc: rpcProfile({ address: '0' }) }) });
-  assert.match(await lapsed.text(), /content="lapsed\.gwei isn&#39;t registered, or has expired\./, 'no price while it can’t be registered');
+  assert.match(await lapsed.text(), /content="lapsed\.avax isn&#39;t registered, or has expired\./, 'no price while it can’t be registered');
 });
 
 test('cards: a post’s card names the post; unknown posts and named websites are left alone', async () => {
@@ -2280,8 +2280,8 @@ test('cards: a post’s card names the post; unknown posts and named websites ar
   const env = { POST_INDEX: fakePostIndex() };
   const html = await (await invoke('https://alice.ethic.domains/posts/a1a1a1a1a1a1-exploring-the-blobspace', { cache, fetchMock: aliceProfile(), env })).text();
   const image = ogImage(html);
-  assert.match(image, /^https:\/\/alice\.gwei\.domains\/\.well-known\/gwei-card\/a1a1a1a1a1a1\.png\?v=[0-9a-f]{8}$/);
-  assert.match(html, /<meta property="og:title" content="Exploring the blobspace · alice\.gwei">/);
+  assert.match(image, /^https:\/\/alice\.ethic\.domains\/\.well-known\/gwei-card\/a1a1a1a1a1a1\.png\?v=[0-9a-f]{8}$/);
+  assert.match(html, /<meta property="og:title" content="Exploring the blobspace · alice\.avax">/);
   const res = await invoke(image, { cache, fetchMock: aliceProfile(), env });
   assert.equal(res.status, 200);
   assert.equal(res.headers.get('cache-control'), 'public, max-age=86400');
@@ -2304,15 +2304,15 @@ test('a post page that takes replies shows every reply under its sender’s name
   };
   let { html, csp } = await page('/posts/a1a1a1a1a1a1-exploring-the-blobspace');
   assert.match(html, /<div class="section">Replies \(6\)<\/div>/, 'every reply, as in ethchat');
-  assert.match(html, /<a href="https:\/\/gwei\.domains\/#%F0%9F%A6%84" rel="nofollow noopener">🦄\.gwei<\/a><a class="reply-date"[^>]*>just now<\/a>/, 'a label that isn’t plain ASCII links to ethic.domains, not a host built from it');
-  assert.match(html, /<a href="https:\/\/bob\.gwei\.domains\/" rel="nofollow noopener">bob\.gwei<\/a>/);
+  assert.match(html, /<a href="https:\/\/ethic\.domains\/#%F0%9F%A6%84" rel="nofollow noopener">🦄\.avax<\/a><a class="reply-date"[^>]*>just now<\/a>/, 'a label that isn’t plain ASCII links to ethic.domains, not a host built from it');
+  assert.match(html, /<a href="https:\/\/bob\.ethic\.domains\/" rel="nofollow noopener">bob\.avax<\/a>/);
   assert.match(html, /<div class="reply-text">Great &lt;post&gt;\nsecond line<\/div>/, 'text, never markup');
-  assert.match(html, /<a href="https:\/\/posts\.gwei\.domains\/sub\.team\.gwei\/" rel="nofollow noopener">sub\.team\.gwei<\/a>/, 'a subname has its page on the posts host');
-  assert.match(html, /<a href="https:\/\/etherscan\.io\/address\/0x(c0){20}" rel="nofollow noopener">0xc0c0…c0c0<\/a>[\s\S]*anon here/, 'no name: the address');
+  assert.match(html, /<a href="https:\/\/posts\.ethic\.domains\/sub\.team\.avax\/" rel="nofollow noopener">sub\.team\.avax<\/a>/, 'a subname has its page on the posts host');
+  assert.match(html, /<a href="https:\/\/snowtrace\.io\/address\/0x(c0){20}" rel="nofollow noopener">0xc0c0…c0c0<\/a>[\s\S]*anon here/, 'no name: the address');
   assert.match(html, /<a href="https:\/\/wei\.domains\/#carol" rel="nofollow noopener">carol\.wei<\/a>/);
   assert.match(html, /<a href="https:\/\/app\.ens\.domains\/dave\.eth" rel="nofollow noopener">dave\.eth<\/a>/);
-  assert.match(html, /<div class="reply-form" data-hash="0x(a1){32}" data-name="alice\.gwei"><textarea[^>]*><\/textarea>[\s\S]*?<\/div><script>/, 'the reply box, then its script');
-  assert.match(html, /<div class="actions reply-link"><a class="btn secondary" href="https:\/\/gwei\.domains\/#reply\/0x(a1){32}\/alice\.gwei">Reply<\/a><\/div>/, 'and a link without scripts');
+  assert.match(html, /<div class="reply-form" data-hash="0x(a1){32}" data-name="alice\.avax"><textarea[^>]*><\/textarea>[\s\S]*?<\/div><script>/, 'the reply box, then its script');
+  assert.match(html, /<div class="actions reply-link"><a class="btn secondary" href="https:\/\/ethic\.domains\/#reply\/0x(a1){32}\/alice\.avax">Reply<\/a><\/div>/, 'and a link without scripts');
   assert.equal(csp, POST_CSP);
   assert.equal(`'sha256-${createHash('sha256').update(REPLY_SCRIPT).digest('base64')}'`, REPLY_SCRIPT_HASH, 'the policy allows exactly the reply script');
   assert.doesNotMatch(REPLY_SCRIPT, /ethereum|eip6963|request\(|innerHTML/, 'the page script never touches a wallet, nor writes markup');

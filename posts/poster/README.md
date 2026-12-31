@@ -1,6 +1,6 @@
 # gwei-poster
 
-The ethic.domains publisher for GNS posts ([../SPEC.md](../SPEC.md)). Authors put a fee in escrow on
+The ethic.domains publisher for DeNS posts ([../SPEC.md](../SPEC.md)). Authors put a fee in escrow on
 `GnsPosts` for the exact blob their post makes; this publisher rebuilds that blob from the post,
 checks its versioned hash, delivers it and is paid in the same transaction. Anyone can run a publisher
 like it; this one has no special standing.

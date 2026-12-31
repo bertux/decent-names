@@ -28,7 +28,7 @@ import { renderCard } from './share-card.js';
 import { MAX_POST_BYTES, POST_PATH, parsePost, postPath } from './posts-format.js';
 import { renderMarkdown } from './markdown.js';
 
-const NAMENFT = '0x9D51D507BC7264d4fE8Ad1cf7Fe191933A0a81d6'; // GNS NameNFT (mainnet; same address on Sepolia)
+const NAMENFT = '0x9D51D507BC7264d4fE8Ad1cf7Fe191933A0a81d6'; // DeNS NameNFT (mainnet; same address on Fuji)
 // Chains a `contentcontract` record may point at, keyed by chain id, with their ERC-3770 short names.
 // Names themselves always resolve on mainnet (that's where the record lives); only the web3:// contract
 // call goes to the chain named in the record. Endpoint configuration lives in rpc-config.js.
@@ -90,7 +90,7 @@ const SEL_REVERSE = '9af8b7aa'; // reverseResolve(address): the address's primar
 const SEL_TOKENURI = 'c87b56dd'; // tokenURI(uint256), ERC-721
 const SEL_URI = '0e89341c'; // uri(uint256), ERC-1155
 const CONTENTCONTRACT = 'contentcontract'; // ERC-6821 text record key
-const GWEI_NODE = 'cca9c7f2dbe2808af0de2982fc84314bfa68a82a6a60ad5cd757f91a233d7d7f'; // NameNFT.GWEI_NODE
+const DENS_NODE = '2ba6dc9009f096e718259a7e6e8b474bb304f3ae4f690386b28475f07e63ca9b'; // NameNFT.DENS_NODE
 const B32 = 'abcdefghijklmnopqrstuvwxyz234567';
 const B36 = '0123456789abcdefghijklmnopqrstuvwxyz';
 
@@ -99,7 +99,7 @@ const toHex = (b) => [...b].map((x) => x.toString(16).padStart(2, '0')).join('')
 const escapeHtml = (s) =>
   String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
-// URL.hostname exposes internationalized DNS labels in their ASCII (Punycode) form. GNS names,
+// URL.hostname exposes internationalized DNS labels in their ASCII (Punycode) form. DeNS names,
 // however, are registered and hashed as UTF-8, so decode each A-label before calling computeId().
 // This is the RFC 3492 decoding algorithm kept inline so the Worker has no runtime dependencies.
 function decodePunycodeLabel(label) {
@@ -309,12 +309,12 @@ function encodeTextCall(tokenIdHex, key) {
   return '0x' + SEL_TEXT + tokenIdHex + pad32('40') + tail(utf8(key));
 }
 // NameNFT.computeId(name) without the eth_call, saving a round trip on every cold lookup: the namehash
-// of the labels under GWEI_NODE, with ASCII letters lowercased (computeNamehash). Returns 64 hex digits,
+// of the labels under DENS_NODE, with ASCII letters lowercased (computeNamehash). Returns 64 hex digits,
 // or null for a name with an empty label, which computeId rejects.
 export function nameTokenId(name) {
-  const labels = name.replace(/\.gwei$/i, '').split('.');
+  const labels = name.replace(/\.avax$/i, '').split('.');
   if (labels.some((label) => !label)) return null;
-  let node = hexToBytes(GWEI_NODE);
+  let node = hexToBytes(DENS_NODE);
   for (const label of labels.reverse()) {
     const packed = new Uint8Array(64);
     packed.set(node);
@@ -613,10 +613,10 @@ function namePicture({ avatar, token, ...row }) {
 // paying for anything. ?name= puts the name in the byline; its avatar and colour aren't looked up, so a
 // preview costs no RPC. The dapp shows this in a sandboxed frame, where no script runs.
 function draftPage(post, given) {
-  let name = 'yourname.gwei';
+  let name = 'yourname.avax';
   try {
     const normalized = ens_normalize(String(given || ''));
-    if (/^[^.]+(?:\.[^.]+)*\.gwei$/.test(normalized)) name = normalized;
+    if (/^[^.]+(?:\.[^.]+)*\.avax$/.test(normalized)) name = normalized;
   } catch (_) { }
   return renderPostPage({
     name, pageUrl: `https://${POSTS_LABEL}.gwei.limo/${encodeURIComponent(name)}/`, profile: { seed: nameTokenId(name), text: {}, page: {} },
@@ -658,7 +658,7 @@ async function answerApi(request, url, env) {
       // An NFT avatar's image, read as a profile page reads it. What the name's record says, never what
       // the request does, picks the NFT.
       const route = rpcRoute(request, env);
-      const record = await ethCall(1, NAMENFT, encodeTextCall(m.slice(2), 'avatar'), route);
+      const record = await ethCall(43114, NAMENFT, encodeTextCall(m.slice(2), 'avatar'), route);
       const ref = record ? nftAvatarRef(readText(record.slice(2), word(record.slice(2), 0))) : null;
       const image = ref ? avatarUrl(await nftImage(ref, route)) : null;
       return image ? apiJson({ image }, 200, 'public, max-age=86400') : apiJson({ error: 'No NFT avatar.' }, 404);
@@ -764,13 +764,13 @@ const busyPage = (title) => transientPage(title, 'The gateway is busy. Please re
 const rpcFailedPage = (title) => transientPage(title, 'Resolution failed (RPC).', 502);
 
 // Parse an ERC-6821 `contentcontract` record: either an ERC-3770 chain-specific address
-// ("eth:0x…", "sep:0x…") or a bare address, which ERC-6821 reads as mainnet. Anything else — an
+// ("avax:0x…", "fuji:0x…") or a bare address, which ERC-6821 reads as mainnet. Anything else — an
 // unknown chain, a malformed address, a stray path — is treated as "no website" rather than an error,
 // so a typo'd record can't take a name offline in a way a retry would never fix.
 function parseContentContract(record) {
   const m = /^(?:([a-z0-9-]+):)?(0x[0-9a-fA-F]{40})$/.exec((record || '').trim());
   if (!m) return null;
-  const chainId = m[1] ? SHORT_TO_CHAIN[m[1].toLowerCase()] : 1;
+  const chainId = m[1] ? SHORT_TO_CHAIN[m[1].toLowerCase()] : 43114;
   if (!chainId) return null;
   return { kind: 'web3', chainId, address: m[2].toLowerCase() };
 }
@@ -844,7 +844,7 @@ const ADDRESS_SITE_MODES = new Set(['manual', 'auto', '5219']);
 async function addressSite(address, route) {
   if (!/^0x[0-9a-fA-F]{40}$/.test(address || '') || BigInt(address) === 0n) return false;
   const calls = [SEL_RESOLVEMODE, SEL_HTML].map((sel) => ({ target: address, data: '0x' + sel }));
-  const results = decodeAggregate3(await ethCall(1, MULTICALL3, encodeAggregate3(calls), route, { long: true }));
+  const results = decodeAggregate3(await ethCall(43114, MULTICALL3, encodeAggregate3(calls), route, { long: true }));
   if (!results || results.length !== 2) return false;
   const [mode, html] = results;
   if (mode.success && mode.data.length === 64) {
@@ -862,7 +862,7 @@ async function lookupName(name, route) {
   let tokenIdHex = nameTokenId(name);
   if (!tokenIdHex) {
     // computeId reverts on an empty label; asking it keeps that answer exactly as it always was.
-    const idRes = await ethCall(1, NAMENFT, encodeString(SEL_COMPUTEID, name), route);
+    const idRes = await ethCall(43114, NAMENFT, encodeString(SEL_COMPUTEID, name), route);
     if (!idRes) return { error: 'rpc' };
     tokenIdHex = idRes.slice(2);
   }
@@ -874,9 +874,9 @@ async function lookupName(name, route) {
     { target: NAMENFT, data: encodeTextCall(tokenIdHex, CONTENTCONTRACT) },
     ...[SEL_RESOLVE, SEL_OWNEROF, SEL_EXPIRESAT].map((sel) => ({ target: NAMENFT, data: '0x' + sel + tokenIdHex })),
     ...PROFILE_TEXT_KEYS.map((key) => ({ target: NAMENFT, data: encodeTextCall(tokenIdHex, key) })),
-    ...priceCalls(NAMENFT, name.slice(0, -'.gwei'.length), tokenIdHex),
+    ...priceCalls(NAMENFT, name.slice(0, -'.avax'.length), tokenIdHex),
   ];
-  const res = await ethCall(1, MULTICALL3, encodeAggregate3(calls), route);
+  const res = await ethCall(43114, MULTICALL3, encodeAggregate3(calls), route);
   const results = res ? decodeAggregate3(res) : null;
   if (!results || results.length !== calls.length || !results[0].success || !results[0].data) return { error: 'rpc' };
 
@@ -890,7 +890,7 @@ async function lookupName(name, route) {
   if (len === 0) {
     // No contenthash — fall back to the ERC-6821 `contentcontract` text record. Note that ERC-6821
     // also specifies falling back to the name's *resolved address*; we deliberately don't, because
-    // GNS `resolve()` falls back to `ownerOf`, which would make every registered name claim to be
+    // DeNS `resolve()` falls back to `ownerOf`, which would make every registered name claim to be
     // a website. Only an explicit record counts.
     // An unset record still ABI-encodes to a non-empty result (offset + zero length), so a failed
     // read means the lookup itself failed. Surface that rather than caching a 404 the retry can't clear.
@@ -914,7 +914,7 @@ async function lookupName(name, route) {
       } catch (_) { }
       // Last, the name's address, if it is a contract that serves a site (addressSite).
       if (result.profile && await addressSite(result.profile.address, route)) {
-        result = { kind: 'web3', chainId: 1, address: result.profile.address.toLowerCase(), viaAddress: true, profile: result.profile };
+        result = { kind: 'web3', chainId: 43114, address: result.profile.address.toLowerCase(), viaAddress: true, profile: result.profile };
       }
     } else if (result.kind === 'web3') {
       // As for a contenthash site below: the profile, for its pages on the posts host.
@@ -955,7 +955,7 @@ async function completeProfile(profile, name, route) {
   const [image, banner, primary] = await Promise.all([
     ref ? nftImage(ref, route) : null,
     bannerRef ? nftImage(bannerRef, route) : null,
-    ethCall(1, NAMENFT, '0x' + SEL_REVERSE + pad32(profile.address.slice(2)), route).catch(() => null),
+    ethCall(43114, NAMENFT, '0x' + SEL_REVERSE + pad32(profile.address.slice(2)), route).catch(() => null),
   ]);
   if (image) profile.avatarImage = image;
   if (banner) profile.bannerImage = banner;
@@ -968,7 +968,7 @@ const NFT_METADATA_MAX_BYTES = 64 * 1024;
 async function nftImage(ref, route) {
   try {
     const idHex = pad32(ref.tokenId.toString(16));
-    const res = await ethCall(1, ref.contract, '0x' + (ref.standard === 'erc721' ? SEL_TOKENURI : SEL_URI) + idHex, route);
+    const res = await ethCall(43114, ref.contract, '0x' + (ref.standard === 'erc721' ? SEL_TOKENURI : SEL_URI) + idHex, route);
     if (!res) return null;
     let uri = readText(res.slice(2), word(res.slice(2), 0));
     if (!uri) return null;
@@ -1243,7 +1243,7 @@ async function serveNamePages({ name, r, url, path, pageUrl, dappHash, env, cach
   return page(name, `<p><b>${escapeHtml(name)}</b> has no website set.</p><p><a href="https://ethic.domains/#${dappHash}">set one →</a></p>`, 404);
 }
 
-// posts.gwei.limo (and posts.ethic.domains): every name's pages by path, /<name>.gwei/, subnames at any
+// posts.gwei.limo (and posts.ethic.domains): every name's pages by path, /<name>.avax/, subnames at any
 // depth included, as posts.wei.domains serves .wei (wei-names). A subname has no host of its own (the
 // certificates cover one level) and a name with a website gives its host to the website, so this is
 // where their posts are read; a top-level name without one is sent on to its own host. Recent posts are
@@ -1277,10 +1277,10 @@ async function postsHostResponse(url, env, ctx, route, base) {
   let given = null;
   try { given = m && decodeURIComponent(m[1]); } catch (_) { }
   const notFound = (message) => page('posts', `<p>${message}</p><p><a href="/">recent posts →</a></p>`, 404);
-  if (!given || !/\.gwei$/i.test(given)) return notFound('Not a .gwei name.');
+  if (!given || !/\.avax$/i.test(given)) return notFound('Not a .avax name.');
   let name = null;
   try { name = ens_normalize(given); } catch (_) { }
-  if (!name || !/^[^.]+(?:\.[^.]+)*\.gwei$/.test(name)) return notFound('Not a valid name.'); // never echoed: this origin is shared
+  if (!name || !/^[^.]+(?:\.[^.]+)*\.avax$/.test(name)) return notFound('Not a valid name.'); // never echoed: this origin is shared
   const rest = m[2] || '';
   // One address per name: as ENSIP-15 writes it, percent-encoded one way, its pages under a trailing slash.
   if (m[1] !== encodeURIComponent(name) || !rest) return Response.redirect(`https://${host}/${encodeURIComponent(name)}${rest || '/'}${url.search}`, 301);
@@ -1293,7 +1293,7 @@ async function postsHostResponse(url, env, ctx, route, base) {
     throw error;
   }
   if (r.error) return rpcFailedPage(name);
-  const label = name.slice(0, -'.gwei'.length);
+  const label = name.slice(0, -'.avax'.length);
   const dappHash = encodeURIComponent(label);
   if (!r.profile) {
     return notFound(r.registered === false
@@ -1301,7 +1301,7 @@ async function postsHostResponse(url, env, ctx, route, base) {
       : `<b>${escapeHtml(name)}</b> has no page here.`);
   }
   // A top-level name without a website keeps its pages on its own host, when a URL reads that host as
-  // exactly this name (and it is one: posts.gwei's is this host, diff.gwei's a service).
+  // exactly this name (and it is one: posts.avax's is this host, diff.avax's a service).
   if (!label.includes('.') && label !== POSTS_LABEL && !Object.hasOwn(RESERVED, label) && r.state === 'none') {
     try {
       const own = new URL(`https://${label}.${base}/`);
@@ -1360,7 +1360,7 @@ export default {
 
     const decodedSub = decodeDnsName(sub);
     if (decodedSub == null) return page('gwei gateway', '<p>Invalid internationalized name.</p>', 400);
-    const name = decodedSub + '.gwei'; // gwei name this host maps to
+    const name = decodedSub + '.avax'; // gwei name this host maps to
     const cache = caches.default;
 
     // 1. Resolve the name's records on-chain (cached).

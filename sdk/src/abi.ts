@@ -2,7 +2,7 @@
 export const gnsAbi = [
   {
     type: 'function',
-    name: 'GWEI_NODE',
+    name: 'DENS_NODE',
     inputs: [],
     outputs: [
       {

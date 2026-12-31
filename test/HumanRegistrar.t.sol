@@ -50,8 +50,8 @@ contract MockZKPassport {
     }
 }
 
-/// @title HumanRegistrar tests — the one-name-per-passport gate for `*.zkpassport.gwei`.
-/// @notice Self-contained: deploys a fresh NameNFT + SubdomainRegistrar, registers `zkpassport.gwei`,
+/// @title HumanRegistrar tests — the one-name-per-passport gate for `*.zkpassport.avax`.
+/// @notice Self-contained: deploys a fresh NameNFT + SubdomainRegistrar, registers `zkpassport.avax`,
 ///         points the registrar's gate at the HumanRegistrar, and mocks the zkPassport verifier.
 contract HumanRegistrarTest is Test {
     NameNFT nft;
@@ -60,11 +60,11 @@ contract HumanRegistrarTest is Test {
     MockZKPassport mock;
     HumanRegistrar hr;
 
-    address owner; // zkpassport.gwei owner + registrar controller
+    address owner; // zkpassport.avax owner + registrar controller
     address alice;
     address bob;
 
-    uint256 humanId; // computeId("zkpassport.gwei")
+    uint256 humanId; // computeId("zkpassport.avax")
 
     bytes32 constant UID_A = keccak256("passport-A");
     bytes32 constant UID_B = keccak256("passport-B");
@@ -79,7 +79,7 @@ contract HumanRegistrarTest is Test {
         registrar = new SubdomainRegistrar(INameNFT(address(nft)));
         mock = new MockZKPassport();
 
-        humanId = name.computeId("zkpassport.gwei");
+        humanId = name.computeId("zkpassport.avax");
         _registerName("zkpassport", owner);
 
         hr = new HumanRegistrar(
@@ -100,7 +100,7 @@ contract HumanRegistrarTest is Test {
         vm.prank(to);
         name.commit(name.makeCommitment(label, to, secret));
         vm.warp(block.timestamp + 61);
-        id = name.computeId(string.concat(label, ".gwei"));
+        id = name.computeId(string.concat(label, ".avax"));
         uint256 fee = name.getFee(bytes(label).length) + name.getPremium(id);
         vm.deal(to, fee);
         vm.prank(to);
@@ -117,7 +117,7 @@ contract HumanRegistrarTest is Test {
     }
 
     function _sub(string memory label) internal view returns (uint256) {
-        return name.computeId(string.concat(label, ".zkpassport.gwei"));
+        return name.computeId(string.concat(label, ".zkpassport.avax"));
     }
 
     /* ───────────────── the fix: one name per passport, forever ───────────────── */
@@ -128,7 +128,7 @@ contract HumanRegistrarTest is Test {
         uint256 subId = hr.claim(_params(), "alice");
 
         assertEq(subId, _sub("alice"), "returns the subId");
-        assertEq(name.ownerOf(_sub("alice")), alice, "alice owns alice.zkpassport.gwei");
+        assertEq(name.ownerOf(_sub("alice")), alice, "alice owns alice.zkpassport.avax");
         assertTrue(hr.claimed(UID_A), "passport recorded as claimed");
     }
 
@@ -199,7 +199,7 @@ contract HumanRegistrarTest is Test {
         hr.claim(_devParams(), "alice");
     }
 
-    // A dev deployment (allowDevMode=true) accepts dev-mode proofs, for Sepolia integration testing.
+    // A dev deployment (allowDevMode=true) accepts dev-mode proofs, for Fuji integration testing.
     function test_allowDevMode_accepts_mock_proof() public {
         HumanRegistrar hrDev = new HumanRegistrar(
             IZKPassportVerifier(address(mock)), ISubdomainRegistrar(address(registrar)), humanId, "localhost", true

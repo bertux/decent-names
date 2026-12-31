@@ -8,7 +8,7 @@ interface INameNFT {
 }
 
 /// @title GnsUniversalResolver
-/// @notice ENS "universal resolver" front-end for the Gwei Name Service (GNS).
+/// @notice ENS "universal resolver" front-end for the Decent Name Service (DeNS).
 ///
 ///         Modern ENS client libraries (viem's `getEnsAddress` / `getEnsName` / `getEnsAvatar`,
 ///         and everything built on them: wagmi, wallets like Ambire) no longer call resolver
@@ -19,14 +19,14 @@ interface INameNFT {
 ///         query it as-is.
 ///
 ///         This contract is the missing router: a stateless adapter that lets any viem-based app
-///         resolve `.gwei` names by passing one option:
+///         resolve `.avax` names by passing one option:
 ///
-///             client.getEnsAddress({ name: 'alice.gwei', universalResolverAddress: RESOLVER })
+///             client.getEnsAddress({ name: 'alice.avax', universalResolverAddress: RESOLVER })
 ///             client.getEnsName({ address: who, universalResolverAddress: RESOLVER })
-///             client.getEnsAvatar({ name: 'alice.gwei', universalResolverAddress: RESOLVER })
+///             client.getEnsAvatar({ name: 'alice.avax', universalResolverAddress: RESOLVER })
 ///
 ///         Unlike the ENS universal resolver there is no registry walk, no wildcard search, and
-///         no CCIP-read: GNS keys every record by namehash in a single contract. Forward calls
+///         no CCIP-read: DeNS keys every record by namehash in a single contract. Forward calls
 ///         are forwarded verbatim (the node is already inside `data`); reverse calls wrap
 ///         `reverseResolve`, which checks on-chain that the name still resolves back to the
 ///         queried address.
@@ -35,7 +35,7 @@ interface INameNFT {
 ///         (which viem maps to `null`), never with a revert. Integrators need no error handling
 ///         for missing names, expired names, or addresses without a primary name.
 ///
-///         Like the rest of GNS this contract is ownerless and immutable: no owner, no admin,
+///         Like the rest of DeNS this contract is ownerless and immutable: no owner, no admin,
 ///         no fees, no state.
 contract GnsUniversalResolver {
     /*//////////////////////////////////////////////////////////////
@@ -68,7 +68,7 @@ contract GnsUniversalResolver {
     ///         such as `addr(bytes32)`, `addr(bytes32,uint256)`, `text(bytes32,string)`, or
     ///         `contenthash(bytes32)`) to NameNFT and returns the raw answer.
     /// @dev    The DNS-encoded name (first parameter) is not consulted: the namehash inside
-    ///         `data` is authoritative, and NameNFT only holds nodes under `.gwei` anyway.
+    ///         `data` is authoritative, and NameNFT only holds nodes under `.avax` anyway.
     ///         Unregistered and expired names yield zero/empty values from NameNFT, not reverts.
     /// @return result The raw return data of the profile call.
     /// @return resolver The resolver that answered (always NameNFT).
@@ -83,7 +83,7 @@ contract GnsUniversalResolver {
         return (result, address(gns));
     }
 
-    /// @notice viem entry point (viem >= 2.23). Gateways are ignored: GNS is fully on-chain,
+    /// @notice viem entry point (viem >= 2.23). Gateways are ignored: DeNS is fully on-chain,
     ///         so there is never a CCIP-read round trip.
     function resolveWithGateways(bytes calldata name, bytes calldata data, string[] calldata)
         external
@@ -99,8 +99,8 @@ contract GnsUniversalResolver {
 
     /// @notice Reverse resolution: the primary name of an EVM address.
     /// @param lookupAddress The address as raw bytes (20 bytes).
-    /// @param coinType SLIP-44 coin type; GNS stores primary names for ETH (60) only.
-    /// @return name The primary name, e.g. "alice.gwei". Empty when the address has no primary
+    /// @param coinType SLIP-44 coin type; DeNS stores primary names for ETH (60) only.
+    /// @return name The primary name, e.g. "alice.avax". Empty when the address has no primary
     ///              name, the name expired, the name no longer resolves back to the address
     ///              (checked by NameNFT), the coin type is not 60, or `lookupAddress` is not
     ///              20 bytes.
@@ -131,7 +131,7 @@ contract GnsUniversalResolver {
     //////////////////////////////////////////////////////////////*/
 
     /// @notice Returns the resolver responsible for a DNS-encoded name; used by viem's
-    ///         `getEnsResolver`. Always NameNFT (GNS has a single resolver for every node).
+    ///         `getEnsResolver`. Always NameNFT (DeNS has a single resolver for every node).
     /// @return resolver NameNFT.
     /// @return node The EIP-137 namehash of the name.
     /// @return offset Byte offset in `name` where the resolver was found (always 0: exact
@@ -145,7 +145,7 @@ contract GnsUniversalResolver {
     }
 
     /// @dev Computes the EIP-137 namehash from a DNS-encoded (length-prefixed, zero-terminated)
-    ///      name, e.g. 0x05 "alice" 0x04 "gwei" 0x00 for "alice.gwei".
+    ///      name, e.g. 0x05 "alice" 0x04 "avax" 0x00 for "alice.avax".
     function _namehash(bytes calldata name, uint256 pos) internal pure returns (bytes32) {
         if (pos >= name.length) revert DNSDecodingFailed(name);
         uint256 len = uint8(name[pos]);

@@ -5,11 +5,11 @@ import {Script, console} from "forge-std/Script.sol";
 import {NameNFT} from "../src/NameNFT.sol";
 import {SubdomainRegistrar, INameNFT} from "../src/SubdomainRegistrar.sol";
 
-/// @notice Deploys the Gwei Name Service.
+/// @notice Deploys the Decent Name Service.
 /// @dev NameNFT takes no constructor args (it's ownerless); the registrar takes the NameNFT address.
 ///
-/// Usage (Sepolia):
-///   forge script script/Deploy.s.sol --rpc-url sepolia --broadcast --private-key $DEPLOYER_PK [--verify]
+/// Usage (Fuji):
+///   forge script script/Deploy.s.sol --rpc-url fuji --broadcast --private-key $DEPLOYER_PK [--verify]
 contract Deploy is Script {
     function run() external returns (NameNFT nft, SubdomainRegistrar registrar) {
         vm.startBroadcast();

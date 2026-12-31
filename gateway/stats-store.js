@@ -157,7 +157,7 @@ export class StatsStore {
         'LEFT JOIN stat_avatars a ON a.node = n.node LEFT JOIN stat_sites s ON s.node = n.node ' +
         'WHERE n.top = 1 ORDER BY n.block DESC, n.idx DESC',
       ).toArray().map((r) => ({
-        name: r.label + '.gwei', mark: r.node.slice(2, 16), time: Math.round(DEPLOY_TIME + (r.block - DEPLOY_BLOCK) * perBlock),
+        name: r.label + '.avax', mark: r.node.slice(2, 16), time: Math.round(DEPLOY_TIME + (r.block - DEPLOY_BLOCK) * perBlock),
         ...(r.avatar ? { avatar: r.avatar, token: r.node } : {}),
         ...(r.ch_len > 0 || r.cc_len > 0 ? { site: true } : {}),
       })),

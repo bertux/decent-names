@@ -23,7 +23,7 @@ import {
 } from './encoding.js'
 import type { Web3Pointer } from './encoding.js'
 import { type RpcConfig, ethCall } from './rpc.js'
-import { isAddress, isGwei, normalizeName } from './utils.js'
+import { isAddress, isAvax, normalizeName } from './utils.js'
 
 // Function selectors — read
 const COMPUTE_ID = '0xfb021939'
@@ -67,19 +67,19 @@ export interface GnsClient {
   // --- Existing methods ---
 
   /**
-   * Resolve a .gwei name to an Avalanche address.
-   * Accepts "name" or "name.gwei".
+   * Resolve a .avax name to an Avalanche address.
+   * Accepts "name" or "name.avax".
    */
   resolve(name: string): Promise<`0x${string}` | null>
 
   /**
-   * Reverse resolve an Avalanche address to its primary .gwei name.
+   * Reverse resolve an Avalanche address to its primary .avax name.
    */
   reverseResolve(address: string): Promise<string | null>
 
   /**
    * Smart resolve: if input is an address, return it directly.
-   * If it's a .gwei name (or bare label), resolve it.
+   * If it's a .avax name (or bare label), resolve it.
    */
   resolveAny(input: string): Promise<`0x${string}` | null>
 
@@ -176,14 +176,14 @@ export interface GnsClient {
 }
 
 /**
- * Create a GNS client.
+ * Create a DeNS client.
  *
  * @example
  * ```ts
  * import { createGnsClient } from 'gns-utils'
  *
  * const gns = createGnsClient()
- * const addr = await gns.resolve('name.gwei')
+ * const addr = await gns.resolve('name.avax')
  * const name = await gns.reverseResolve('0x...')
  * ```
  *
@@ -234,7 +234,7 @@ export function createGnsClient(config?: RpcConfig): GnsClient {
     async resolveAny(input) {
       if (!input) return null
       if (isAddress(input)) return input as `0x${string}`
-      if (isGwei(input) || !input.includes('.')) {
+      if (isAvax(input) || !input.includes('.')) {
         return this.resolve(input)
       }
       return null

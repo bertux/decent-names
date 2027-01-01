@@ -79,7 +79,7 @@ Unregistered and expired names give `null`, with no revert. ethers v6 can't be p
 ### With dens-utils
 
 ```ts
-import { createDeNSClient } from '@donnoh/dens-utils'
+import { createDeNSClient } from '@babadev/dens-utils'
 
 const dens = createDeNSClient()
 await dens.resolve('alice.avax')       // '0x...' or null
@@ -191,7 +191,7 @@ setPrimaryName(uint256 tokenId)                               // reverse record 
 
 ## Libraries and links
 
-- **`@donnoh/dens-utils`** (npm): resolve, reverse-resolve, tokenIds, zero runtime dependencies.
+- **`@babadev/dens-utils`** (npm): resolve, reverse-resolve, tokenIds, zero runtime dependencies.
 - **`@1001-digital/ethereum-names`** (npm): one resolver for DeNS, ENS and WNS.
 - **App and registration:** https://ethic.domains
 - **Source:** https://github.com/bertux/decent-names

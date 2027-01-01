@@ -9,13 +9,13 @@ Zero runtime dependencies. Works in Node.js, browsers, and edge runtimes.
 ## Install
 
 ```bash
-npm install @donnoh/dens-utils
+npm install @babadev/dens-utils
 ```
 
 ## Usage
 
 ```ts
-import { createDeNSClient } from '@donnoh/dens-utils'
+import { createDeNSClient } from '@babadev/dens-utils'
 
 const dens = createDeNSClient()
 
@@ -48,7 +48,7 @@ const dens = createDeNSClient({
 })
 
 // Target Fuji instead of mainnet (same contract address)
-import { FUJI_RPCS } from '@donnoh/dens-utils'
+import { FUJI_RPCS } from '@babadev/dens-utils'
 const fujiDeNS = createDeNSClient({ rpc: FUJI_RPCS })
 ```
 
@@ -57,7 +57,7 @@ const fujiDeNS = createDeNSClient({ rpc: FUJI_RPCS })
 Standalone utility functions that don't make any RPC calls:
 
 ```ts
-import { isAvax, isAddress, normalizeName, parseLabel } from '@donnoh/dens-utils'
+import { isAvax, isAddress, normalizeName, parseLabel } from '@babadev/dens-utils'
 
 isAvax('alice.avax')       // true
 isAvax('alice.eth')        // false
@@ -77,7 +77,7 @@ contenthash — there's no multicodec for EVM contracts — so [ERC-6821][6821] 
 `contentcontract` text record as an [ERC-3770][3770] chain-specific address.
 
 ```ts
-import { createDeNSClient, parseWeb3Url, formatWeb3Url } from '@donnoh/dens-utils'
+import { createDeNSClient, parseWeb3Url, formatWeb3Url } from '@babadev/dens-utils'
 
 const dens = createDeNSClient()
 
@@ -104,7 +104,7 @@ one must clear it before its contract-hosted site is served.
 ## Constants
 
 ```ts
-import { DENS_CONTRACT, DENS_NODE, MAX_SUBDOMAIN_DEPTH } from '@donnoh/dens-utils'
+import { DENS_CONTRACT, DENS_NODE, MAX_SUBDOMAIN_DEPTH } from '@babadev/dens-utils'
 
 DENS_CONTRACT // '0x9D51D507BC7264d4fE8Ad1cf7Fe191933A0a81d6' (same on mainnet + Fuji)
 DENS_NODE // '0x2ba6dc9009f096e718259a7e6e8b474bb304f3ae4f690386b28475f07e63ca9b'
@@ -114,7 +114,7 @@ MAX_SUBDOMAIN_DEPTH // 10
 The full contract ABI is exported as `densAbi` for use with viem, ethers, wagmi, or any other web3 library. It is generated from [`src/NameNFT.sol`](../src/NameNFT.sol); contributors can refresh it with `pnpm abi:generate`, and `pnpm check` rejects drift.
 
 ```ts
-import { densAbi, DENS_CONTRACT } from '@donnoh/dens-utils'
+import { densAbi, DENS_CONTRACT } from '@babadev/dens-utils'
 import { createPublicClient, http } from 'viem'
 import { avalanche } from 'viem/chains'
 

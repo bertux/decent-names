@@ -1,5 +1,5 @@
 {
-  "name": "@donnoh/dens-utils",
+  "name": "@babadev/dens-utils",
   "version": "0.3.0",
   "description": "Utilities for the Decent Name Service (DeNS) — resolve .avax names, reverse resolve addresses, and more.",
   "publishConfig": {
@@ -69,7 +69,7 @@
     "web3"
   ],
   "license": "MIT",
-  "author": "lucadonnoh",
+  "author": "babadev",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/bertux/decent-names.git",

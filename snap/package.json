@@ -1,5 +1,5 @@
 {
-  "name": "@babadev/gwei-name-service-snap",
+  "name": "@babadev/decent-name-service-snap",
   "version": "0.1.0",
   "description": "Resolve Decent Name Service names and addresses in MetaMask.",
   "keywords": [

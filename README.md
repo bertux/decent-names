@@ -28,7 +28,7 @@ The result is a neutral public good: fixed rules nobody can change, and money no
 
 **JS SDK:** [`dens-utils`](sdk/) — resolve `.avax` names, reverse-resolve, compute IDs and fees. `createDeNSClient()` defaults to the mainnet deployment.
 
-**MetaMask Snap:** [`@babadev/gwei-name-service-snap`](https://www.npmjs.com/package/@babadev/gwei-name-service-snap) — forward and reverse `.avax` resolution in MetaMask. It reads DeNS through MetaMask's Avalanche provider.
+**MetaMask Snap:** [`@babadev/decent-name-service-snap`](https://www.npmjs.com/package/@babadev/decent-name-service-snap) — forward and reverse `.avax` resolution in MetaMask. It reads DeNS through MetaMask's Avalanche provider.
 
 **Gateway:** `name.ethic.domains` resolves a name to its IPFS, IPNS, or Swarm content.
 

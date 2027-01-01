@@ -13,7 +13,7 @@
       "npm": {
         "filePath": "dist/bundle.js",
         "iconPath": "images/icon.svg",
-        "packageName": "@babadev/gwei-name-service-snap",
+        "packageName": "@babadev/decent-name-service-snap",
         "registry": "https://registry.npmjs.org/"
       }
     }

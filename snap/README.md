@@ -46,13 +46,13 @@ mock only the underlying JSON-RPC responses.
 ## Publishing
 
 The production Snap identifier is
-`npm:@babadev/gwei-name-service-snap`. Install it from a compatible dapp with:
+`npm:@babadev/decent-name-service-snap`. Install it from a compatible dapp with:
 
 ```js
 await ethereum.request({
   method: 'wallet_requestSnaps',
   params: {
-    'npm:@babadev/gwei-name-service-snap': {},
+    'npm:@babadev/decent-name-service-snap': {},
   },
 });
 ```

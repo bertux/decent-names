@@ -217,7 +217,7 @@ function profileRows(profile) {
 // since X and others don't render SVG.
 // The pattern alone tells names apart (owners can set the background with their accent colour): 45
 // random bits, so two names share one with even odds only at about 7 million names.
-const AVATAR_COLORS = ['#161616', '#244577', '#175640', '#402370', '#732430']; // SHARE_BGS in dapp/gweiNS.html
+const AVATAR_COLORS = ['#161616', '#244577', '#175640', '#402370', '#732430']; // SHARE_BGS in dapp/deNS.html
 const AVATAR_GRID = 9, AVATAR_HALF = 5, AVATAR_CELL = 16, AVATAR_SIZE = 180, AVATAR_OFFSET = (AVATAR_SIZE - AVATAR_GRID * AVATAR_CELL) / 2;
 const AVATAR_MIN_CELLS = 16; // fewer (or more than 81 - 16) lit cells and the pattern is inverted
 export function avatarModel(seedHex, accent) {

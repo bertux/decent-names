@@ -15,7 +15,7 @@ import { avatarModel, encodePng, rgb, textOn } from './profile-page.js';
 export const CARD_WIDTH = 1200, CARD_HEIGHT = 630;
 const W = CARD_WIDTH, H = CARD_HEIGHT, STRIDE = W + 1; // each scanline starts with its filter byte
 const PAD = 72;
-const INK_BG = '#161616'; // SHARE_BGS[0] in dapp/gweiNS.html
+const INK_BG = '#161616'; // SHARE_BGS[0] in dapp/deNS.html
 // Palette slots: 0 is the background, then the text colour (black or white) mixed over it at these strengths.
 const DOT = 1, INK = 2, MARK = 3, SOFT = 4, MUTED = 5, PILL = 6;
 const MIXES = [0, 0.045, 1, 0.92, 0.78, 0.6, 0.14];

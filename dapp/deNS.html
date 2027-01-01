@@ -6594,7 +6594,7 @@
           walletProvider = eip6963Providers.get(uuid)?.provider;
           // UUID changes per session - fall back to matching by saved name
           if (!walletProvider) {
-            const savedName = localStorage.getItem('gweins_wallet_name')?.toLowerCase();
+            const savedName = localStorage.getItem('dens_wallet_name')?.toLowerCase();
             if (savedName) {
               for (const [, { info, provider }] of eip6963Providers) {
                 if (info?.name?.toLowerCase() === savedName) {
@@ -6680,12 +6680,12 @@
         walletProvider.on('chainChanged', walletEventHandlers.chainChanged);
 
         try {
-          localStorage.setItem('gweins_wallet', walletKey);
+          localStorage.setItem('dens_wallet', walletKey);
           // Save wallet name for EIP-6963 reconnect (UUIDs change per session)
           if (walletKey.startsWith('eip6963_')) {
             const uuid = walletKey.replace('eip6963_', '');
             const name = eip6963Providers.get(uuid)?.info?.name;
-            if (name) localStorage.setItem('gweins_wallet_name', name);
+            if (name) localStorage.setItem('dens_wallet_name', name);
           }
         } catch (e) { }
 
@@ -6774,7 +6774,7 @@
       $('walletBtn').textContent = 'connect';
       updateWcBanner();
       closeWalletModal();
-      try { localStorage.removeItem('gweins_wallet'); localStorage.removeItem('gweins_wallet_name'); } catch (e) { }
+      try { localStorage.removeItem('dens_wallet'); localStorage.removeItem('dens_wallet_name'); } catch (e) { }
       $('commitBtn').disabled = true;
       hideManage();
       doCheckName();
@@ -11424,7 +11424,7 @@
 
     // Auto-reconnect
     try {
-      const savedWallet = localStorage.getItem('gweins_wallet');
+      const savedWallet = localStorage.getItem('dens_wallet');
       if (savedWallet) {
         setTimeout(() => connectWithWallet(savedWallet), 100);
       }

@@ -24,7 +24,7 @@ The result is a neutral public good: fixed rules nobody can change, and money no
 
 `NameNFT` takes no constructor args; `SubdomainRegistrar`'s constructor takes the deployed `NameNFT` address.
 
-**Dapp:** [`ethic.domains`](https://ethic.domains) — source at `dapp/gweiNS.html` (a single self-contained, network-aware HTML file).
+**Dapp:** [`ethic.domains`](https://ethic.domains) — source at `dapp/deNS.html` (a single self-contained, network-aware HTML file).
 
 **JS SDK:** [`dens-utils`](sdk/) — resolve `.avax` names, reverse-resolve, compute IDs and fees. `createDeNSClient()` defaults to the mainnet deployment.
 
@@ -795,7 +795,7 @@ AI-assisted audits performed on the upstream codebase:
 
 ## Links
 
-- **Dapp:** [ethic.domains](https://ethic.domains) (source: `dapp/gweiNS.html`)
+- **Dapp:** [ethic.domains](https://ethic.domains) (source: `dapp/deNS.html`)
 - **JS SDK:** [`dens-utils`](sdk/)
 - **Agent skill:** [`skills/dens`](skills/dens/SKILL.md), how to resolve, register and integrate `.avax` names
 - **Deployment (mainnet):** [NameNFT](https://snowtrace.io/address/0x9D51D507BC7264d4fE8Ad1cf7Fe191933A0a81d6) · [SubdomainRegistrar](https://snowtrace.io/address/0xc1D5245bfd98dDB7E73B33209B346b4FC0E03f3c) · [Universal Resolver](https://snowtrace.io/address/0xD658131FFB6D732335d37f199374289F1b31564F) · [HumanRegistrar](https://snowtrace.io/address/0xA4283D56f523d05bBd46e483f7861d6D10Cb330A) · [Integration Voting](https://snowtrace.io/address/0xaA2c0f39F0b1a62A8aEB359bCd67874D2D145005)

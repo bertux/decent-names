@@ -14,7 +14,7 @@ test('a change runs the suites built from it, and deploys the parts that ship it
   assert.deepEqual(runs('gateway/markdown.js'), ['dapp', 'deploy-gateway', 'gateway']);
   assert.deepEqual(runs('gateway/worker.js'), ['deploy-gateway', 'gateway']);
   assert.deepEqual(runs('gateway/worker.test.js'), ['deploy-gateway', 'gateway']);
-  assert.deepEqual(runs('dapp/gweiNS.html'), ['dapp', 'deploy-dapp', 'image']);
+  assert.deepEqual(runs('dapp/deNS.html'), ['dapp', 'deploy-dapp', 'image']);
   assert.deepEqual(runs('yearbook/index.html'), ['dapp'], 'tested here, published to IPFS by hand');
   assert.deepEqual(runs('Dockerfile'), ['deploy-dapp', 'image']);
   assert.deepEqual(runs('scripts/check-dapp-image.sh'), ['image']);
@@ -30,7 +30,7 @@ test('a change runs the suites built from it, and deploys the parts that ship it
 });
 
 test('files another directory imports count for it', () => {
-  // gweiNS.test.js imports posts-format.js, which imports web3-auto.js; the poster runs the post index.
+  // deNS.test.js imports posts-format.js, which imports web3-auto.js; the poster runs the post index.
   // The mirror imports the post format and the RPC list, and its tests compare it with the post index.
   assert.deepEqual(runs('gateway/posts-format.js'), ['dapp', 'deploy-gateway', 'gateway', 'mirror', 'poster']);
   assert.deepEqual(runs('gateway/web3-auto.js'), ['dapp', 'deploy-gateway', 'gateway', 'mirror', 'poster']);

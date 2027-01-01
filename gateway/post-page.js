@@ -196,7 +196,7 @@ export function renderPostPage({ name, pageUrl, profile, post, replies = null, r
     `<a class="btn secondary" href="${escapeHtml(share)}" rel="noopener">Share</a></div>` +
     repliesHtml({ name, post, pageUrl, replies, repliesOff }) +
     '<p class="note">Posts on .avax names are stored in Avalanche blobs and can be published by anyone. ' +
-    '<a href="https://github.com/lucadonnoh/gwei-names/blob/main/posts/SPEC.md">How it works →</a></p>';
+    '<a href="https://github.com/bertux/decent-names/blob/main/posts/SPEC.md">How it works →</a></p>';
   return renderLayout({
     title: `${post.title} · ${name}`,
     subtitle: '.avax post',
@@ -245,6 +245,6 @@ export function renderRecentPosts({ pageUrl, posts }) {
     }),
     body: '<div class="section">Recent posts</div>' + (items ? `<div class="posts">${items}</div>` : '<p class="note">No posts yet.</p>') +
       '<p class="note">Posts on .avax names are stored in Avalanche blobs and can be published by anyone. ' +
-      '<a href="https://github.com/lucadonnoh/gwei-names/blob/main/posts/SPEC.md">How it works →</a></p>',
+      '<a href="https://github.com/bertux/decent-names/blob/main/posts/SPEC.md">How it works →</a></p>',
   });
 }

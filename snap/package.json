@@ -12,11 +12,11 @@
   ],
   "homepage": "https://ethic.domains",
   "bugs": {
-    "url": "https://github.com/lucadonnoh/gwei-names/issues"
+    "url": "https://github.com/bertux/decent-names/issues"
   },
   "repository": {
     "type": "git",
-    "url": "https://github.com/lucadonnoh/gwei-names.git",
+    "url": "https://github.com/bertux/decent-names.git",
     "directory": "snap"
   },
   "license": "MIT",

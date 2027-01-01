@@ -9,7 +9,7 @@ and the dapp from that commit and checks that the live sites serve it.
 | Dapp (`dapp/`, `Dockerfile`) | Railway service `gwei-dapp` (nginx, `dapp/nginx.conf.template`), `ethic.domains` | `deploy.yml` after CI on main | `https://ethic.domains/version.txt` |
 | Publisher (`posts/poster/`) | Docker on eth-node | `posts/poster/deploy.sh`, by hand | `gwei_poster.py status` on eth-node |
 | Mirror (`mirror/`) on our node | Docker on eth-node, against its Kubo | `mirror/deploy-eth-node.sh`, by hand | `docker logs gwei-mirror` on eth-node |
-| Mirror image | `ghcr.io/lucadonnoh/gwei-mirror` | the `mirror` job in `ci.yml`, on main | GHCR |
+| Mirror image | `ghcr.io/bertux/dens-mirror` | the `mirror` job in `ci.yml`, on main | GHCR |
 | Contracts (`src/`) | Avalanche | `forge script`, by hand; immutable | Snowtrace, Sourcify |
 | SDK, snap, mirror | npm | `pnpm pub`, `npm publish` (`mirror/`: `npm ci && npm publish`, which bundles it first), by hand | npm |
 

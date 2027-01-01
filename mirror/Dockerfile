@@ -1,7 +1,7 @@
 # gwei-mirror with its own IPFS node (Kubo), in one container. Build from the repository root:
 #   docker build -f mirror/Dockerfile -t gwei-mirror .
 #   docker run -d --name gwei-mirror --restart unless-stopped -p 4001:4001 -p 4001:4001/udp -v gwei-mirror:/data gwei-mirror
-# CI publishes it as ghcr.io/lucadonnoh/gwei-mirror (amd64 and arm64).
+# CI publishes it as ghcr.io/bertux/dens-mirror (amd64 and arm64).
 FROM ipfs/kubo:v0.43.2@sha256:31b965f24ee47e3cb3832a5e3973f5102dd643932a9621a8c2fd7dbe5a0a799b AS kubo
 
 FROM node:24-slim@sha256:55fb5f5a527ea2c5c4a95f963e48ef90aa38c7b346054fdc8ee9957a2b55d205
@@ -17,6 +17,6 @@ VOLUME /data
 # IPFS peers (TCP and QUIC): open it so other nodes can fetch the posts from this one.
 EXPOSE 4001 4001/udp
 ENTRYPOINT ["/app/mirror/entrypoint.sh"]
-LABEL org.opencontainers.image.source=https://github.com/lucadonnoh/gwei-names \
+LABEL org.opencontainers.image.source=https://github.com/bertux/decent-names \
       org.opencontainers.image.description="Keep a copy of every .avax post on IPFS" \
       org.opencontainers.image.licenses=MIT

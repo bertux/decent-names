@@ -194,4 +194,4 @@ setPrimaryName(uint256 tokenId)                               // reverse record 
 - **`@donnoh/dens-utils`** (npm): resolve, reverse-resolve, tokenIds, zero runtime dependencies.
 - **`@1001-digital/ethereum-names`** (npm): one resolver for DeNS, ENS and WNS.
 - **App and registration:** https://ethic.domains
-- **Source:** https://github.com/lucadonnoh/gwei-names
+- **Source:** https://github.com/bertux/decent-names

@@ -14,7 +14,7 @@ ethic.domains, and nobody has to coordinate.
 
 ```sh
 docker run -d --name gwei-mirror --restart unless-stopped \
-  -p 4001:4001 -p 4001:4001/udp -v gwei-mirror:/data ghcr.io/lucadonnoh/gwei-mirror
+  -p 4001:4001 -p 4001:4001/udp -v gwei-mirror:/data ghcr.io/bertux/dens-mirror
 ```
 
 **With IPFS Desktop or Kubo** already running:
@@ -47,7 +47,7 @@ your router if you're at home. Without that your node still keeps a copy, it jus
 --once           check once and exit
 ```
 
-With Docker, put options after the image name (`… ghcr.io/lucadonnoh/gwei-mirror --rpc https://…`).
+With Docker, put options after the image name (`… ghcr.io/bertux/dens-mirror --rpc https://…`).
 By default it reads the chain from public RPCs. If you run an Avalanche node, pass `--rpc` to read
 from your own: then nothing at all is taken on trust.
 
@@ -72,7 +72,7 @@ event, as a CIDv1 with the raw codec and the keccak-256 multihash. See "Mirrorin
 ## From the repository
 
 ```sh
-git clone https://github.com/lucadonnoh/gwei-names && node gwei-names/mirror/gwei-mirror.mjs
+git clone https://github.com/bertux/decent-names && node decent-names/mirror/gwei-mirror.mjs
 ```
 
 Node 20 or newer; no dependencies. `node --test *.test.mjs` runs the tests.

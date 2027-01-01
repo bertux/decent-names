@@ -148,7 +148,7 @@ jobs:
 
   # gwei-mirror (mirror/): its tests, then its image, started offline: the container's own IPFS node must
   # come up and the mirror reach it, before the dead RPC fails the check. A push to main publishes the
-  # image as ghcr.io/<owner>/gwei-mirror for amd64 and arm64 (Raspberry Pis, Macs).
+  # image as ghcr.io/<owner>/dens-mirror for amd64 and arm64 (Raspberry Pis, Macs).
   mirror:
     needs: changes
     if: needs.changes.outputs.mirror == 'true'
@@ -183,7 +183,7 @@ jobs:
           echo "$GH_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
           docker run --privileged --rm tonistiigi/binfmt@sha256:400a4873b838d1b89194d982c45e5fb3cda4593fbfd7e08a02e76b03b21166f0 --install arm64
           docker buildx create --use --driver docker-container
-          image=ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/gwei-mirror
+          image=ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/dens-mirror
           docker buildx build -f mirror/Dockerfile --platform linux/amd64,linux/arm64 \
             --label "org.opencontainers.image.revision=$GITHUB_SHA" -t "$image:latest" -t "$image:${GITHUB_SHA::12}" --push .
 

@@ -63,7 +63,7 @@ Start IPFS Desktop (https://docs.ipfs.tech/install/ipfs-desktop/) or a Kubo daem
 the Docker image, which brings its own node:
 
   docker run -d --name gwei-mirror --restart unless-stopped -p 4001:4001 -p 4001:4001/udp \\
-    -v gwei-mirror:/data ghcr.io/lucadonnoh/gwei-mirror`);
+    -v gwei-mirror:/data ghcr.io/bertux/dens-mirror`);
   process.exit(1);
 }
 

@@ -28,10 +28,10 @@
   ],
   "license": "MIT",
   "author": "lucadonnoh",
-  "homepage": "https://github.com/lucadonnoh/gwei-names/tree/main/mirror",
+  "homepage": "https://github.com/bertux/decent-names/tree/main/mirror",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/lucadonnoh/gwei-names.git",
+    "url": "git+https://github.com/bertux/decent-names.git",
     "directory": "mirror"
   },
   "devDependencies": {

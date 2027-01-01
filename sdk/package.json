@@ -72,11 +72,11 @@
   "author": "lucadonnoh",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/lucadonnoh/gwei-names.git",
+    "url": "git+https://github.com/bertux/decent-names.git",
     "directory": "sdk"
   },
   "bugs": {
-    "url": "https://github.com/lucadonnoh/gwei-names/issues"
+    "url": "https://github.com/bertux/decent-names/issues"
   },
   "homepage": "https://ethic.domains"
 }

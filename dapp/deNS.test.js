@@ -2576,7 +2576,7 @@ test('posts: the dapp builds the bytes, paths and fees the gateway and publisher
     const hash = '0x' + 'ab12'.repeat(16);
     assert.equal(api.postPathFor(hash, title), gateway.postPath(hash, title));
   }
-  // gwei_poster.quote(base=0.1 gwei, tip=0.05 gwei (raised to the minimum), blob=0.006 gwei), rounded up to a gwei.
+  // dens_poster.quote(base=0.1 gwei, tip=0.05 gwei (raised to the minimum), blob=0.006 gwei), rounded up to a gwei.
   assert.equal(api.postFeeFrom(100000000n, 100000n, 6000000n), (3n * (54500n * 150000000n + 131072n * 6000000n) + 999999999n) / 10n ** 9n * 10n ** 9n);
   const capped = 3n * (54500n * (100000000n + 2000000000n) + 131072n * 6000000n);
   assert.equal(api.postFeeFrom(100000000n, 10n ** 12n, 6000000n), (capped + 999999999n) / 10n ** 9n * 10n ** 9n, 'tip capped at 2 gwei');

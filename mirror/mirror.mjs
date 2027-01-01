@@ -1,4 +1,4 @@
-// gwei-mirror's logic (the command is gwei-mirror.mjs): keep every DeNS post that is on Avalanche, and
+// dens-mirror's logic (the command is dens-mirror.mjs): keep every DeNS post that is on Avalanche, and
 // the blob that carries it, pinned on an IPFS node. posts/SPEC.md, "Mirroring".
 //
 // Avalanche says which posts exist: DeNSPosts' events, read from any RPC. Nothing else is trusted. A
@@ -246,7 +246,7 @@ export class Mirror {
   // A response body, or null on any failure or once it passes `max` bytes.
   async fetchBytes(url, max) {
     try {
-      const response = await this.fetchImpl(url, { headers: { 'user-agent': 'gwei-mirror' }, signal: AbortSignal.timeout(FETCH_TIMEOUT_MS) });
+      const response = await this.fetchImpl(url, { headers: { 'user-agent': 'dens-mirror' }, signal: AbortSignal.timeout(FETCH_TIMEOUT_MS) });
       if (!response.ok || !response.body || Number(response.headers.get('content-length')) > max) {
         await response.body?.cancel().catch(() => { });
         return null;

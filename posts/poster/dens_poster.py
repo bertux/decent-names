@@ -16,10 +16,10 @@ become refundable doesn't count, so an author taking it back can't leave a sent 
 It holds a hot key with a small balance and talks only to the local node, the gateway API and the
 local IPFS API. State lives in one SQLite file.
 
-  gwei_poster.py keygen PATH   create a key file (mode 0400) and print its address
-  gwei_poster.py address       print the configured key's address
-  gwei_poster.py status        print balance, cursor and job counts
-  gwei_poster.py run           publish forever
+  dens_poster.py keygen PATH   create a key file (mode 0400) and print its address
+  dens_poster.py address       print the configured key's address
+  dens_poster.py status        print balance, cursor and job counts
+  dens_poster.py run           publish forever
 """
 
 import hashlib
@@ -38,7 +38,7 @@ import ckzg
 from coincurve import PrivateKey
 from Crypto.Hash import keccak as _keccak
 
-log = logging.getLogger("gwei-poster")
+log = logging.getLogger("dens-poster")
 
 T_AUTHORIZED = "0x521590a9cca024d1ff93e37c9ee8f521cee9c2da79903939763c3c34bdb7eb28"  # PostAuthorized(uint256,bytes32,address,bytes32,address,uint256)
 T_BLOB_PUBLISHED = "0xb51cc50f0049ae8836824f5ee55fbae269ff6cf4ff8fc6390b721310d5ade99b"  # BlobPublished(bytes32,address,uint256)
@@ -237,7 +237,7 @@ class RpcError(Exception):
 
 
 def http(url, data=None, headers=None, timeout=20, method=None):
-    request = urllib.request.Request(url, data=data, method=method, headers={"user-agent": "gwei-poster", **(headers or {})})
+    request = urllib.request.Request(url, data=data, method=method, headers={"user-agent": "dens-poster", **(headers or {})})
     with urllib.request.urlopen(request, timeout=timeout) as response:
         return response.status, response.read()
 
@@ -736,7 +736,7 @@ def ntfy_from_env():
 def build_from_env():
     env = os.environ
     db = sqlite3.connect(env.get("POSTER_DB", "/data/poster.db"))
-    setup = ckzg.load_trusted_setup(env.get("POSTER_TRUSTED_SETUP", "/opt/gwei-poster/trusted_setup.txt"), 0)
+    setup = ckzg.load_trusted_setup(env.get("POSTER_TRUSTED_SETUP", "/opt/dens-poster/trusted_setup.txt"), 0)
     rpc = Rpc(env.get("POSTER_RPC", "http://127.0.0.1:8545"))
     chain_id = int(env.get("POSTER_CHAIN_ID", "1"))
     if int(rpc("eth_chainId"), 16) != chain_id:

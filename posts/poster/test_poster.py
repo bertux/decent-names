@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Tests for gwei_poster.py.
+"""Tests for dens_poster.py.
 
 Formats: RLP, the blob container (against vectors from gateway/posts-format.js), keys, escrow keys
 and transaction shape. Griefing: every way to make the publisher spend more than it is paid, on a
@@ -25,7 +25,7 @@ import unittest
 
 import ckzg
 
-import gwei_poster as gp
+import dens_poster as gp
 
 # Foundry's anvil (1.5) only decodes the original EIP-4844 wrapper, even on Osaka, so the end-to-end
 # tests use wrapper 0; live mainnet and Fuji nodes decode wrapper 1 (checked separately).

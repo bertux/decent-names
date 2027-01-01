@@ -1,4 +1,4 @@
-# gwei-poster
+# dens-poster
 
 The ethic.domains publisher for DeNS posts ([../SPEC.md](../SPEC.md)). Authors put a fee in escrow on
 `DeNSPosts` for the exact blob their post makes; this publisher rebuilds that blob from the post,
@@ -23,17 +23,17 @@ each one (least recently tried first); the one whose bytes make the blob is the 
 gives a job that gave up (no bytes for three days, or no claim that makes the blob) another go. The
 database is bound to the contract it was started for.
 
-**Run it** (eth-node): `/opt/gwei-poster` holds this directory, with an `.env` setting
+**Run it** (eth-node): `/opt/dens-poster` holds this directory, with an `.env` setting
 `POSTER_CONTRACT`, `POSTER_FROM_BLOCK` and optionally `POSTER_NTFY_URL` and
 `POSTER_NTFY_TOKEN_FILE=/run/secrets/ntfy-token`.
 
 ```sh
-sudo install -d -m 0750 -o 10088 /etc/gwei-poster /var/lib/gwei-poster
+sudo install -d -m 0750 -o 10088 /etc/dens-poster /var/lib/dens-poster
 docker compose build
-docker compose run --rm --no-deps -v /etc/gwei-poster:/keys --entrypoint python gwei-poster \
-  /opt/gwei-poster/gwei_poster.py keygen /keys/key        # prints the address; the key never leaves the file
+docker compose run --rm --no-deps -v /etc/dens-poster:/keys --entrypoint python dens-poster \
+  /opt/dens-poster/dens_poster.py keygen /keys/key        # prints the address; the key never leaves the file
 docker compose up -d
-docker compose run --rm gwei-poster status
+docker compose run --rm dens-poster status
 ```
 
 Fund the printed address with a little ETH: a batch needs its worst-case cost up front before the

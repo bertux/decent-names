@@ -1,4 +1,4 @@
-# gwei-mirror
+# dens-mirror
 
 Keep a copy of every .avax post on your IPFS node, so the posts stay online even if ethic.domains
 doesn't.
@@ -13,21 +13,21 @@ ethic.domains, and nobody has to coordinate.
 **With Docker** (it brings its own IPFS node):
 
 ```sh
-docker run -d --name gwei-mirror --restart unless-stopped \
-  -p 4001:4001 -p 4001:4001/udp -v gwei-mirror:/data ghcr.io/bertux/dens-mirror
+docker run -d --name dens-mirror --restart unless-stopped \
+  -p 4001:4001 -p 4001:4001/udp -v dens-mirror:/data ghcr.io/bertux/dens-mirror
 ```
 
 **With IPFS Desktop or Kubo** already running:
 
 ```sh
-npx gwei-mirror
+npx dens-mirror
 ```
 
 That's it. It pins every post (and the blob that carried it to Avalanche), then checks for new ones
-every 10 minutes. Follow it with `docker logs -f gwei-mirror`:
+every 10 minutes. Follow it with `docker logs -f dens-mirror`:
 
 ```
-2026-10-25 16:07:11  gwei-mirror: pinning .avax posts on IPFS node 12D3KooW… (kubo/0.43.1)
+2026-10-25 16:07:11  dens-mirror: pinning .avax posts on IPFS node 12D3KooW… (kubo/0.43.1)
 2026-10-25 16:07:13    pinned "Exploring the blobspace" (bafkrwih6ookadoq2v4ik7io7xysj2z7fwy7ptyguoy3nkjn6ikwd2g2spe)
 2026-10-25 16:07:13  7 of 7 posts pinned (7 new) · Avalanche block 26270702
 ```
@@ -42,7 +42,7 @@ your router if you're at home. Without that your node still keeps a copy, it jus
 --ipfs <url>     your IPFS node's API (default: $IPFS_API or http://127.0.0.1:5001)
 --rpc <url>      an Avalanche RPC to read posts from, e.g. your own node; repeat for more
 --source <url>   a ethic.domains-style API to fetch posts from; repeat for more
---state <file>   where to keep progress (default: ~/.gwei-mirror/state.json)
+--state <file>   where to keep progress (default: ~/.dens-mirror/state.json)
 --every <min>    minutes between checks (default: 10)
 --once           check once and exit
 ```
@@ -72,7 +72,7 @@ event, as a CIDv1 with the raw codec and the keccak-256 multihash. See "Mirrorin
 ## From the repository
 
 ```sh
-git clone https://github.com/bertux/decent-names && node decent-names/mirror/gwei-mirror.mjs
+git clone https://github.com/bertux/decent-names && node decent-names/mirror/dens-mirror.mjs
 ```
 
 Node 20 or newer; no dependencies. `node --test *.test.mjs` runs the tests.

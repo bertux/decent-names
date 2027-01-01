@@ -1,6 +1,6 @@
-# gwei-mirror with its own IPFS node (Kubo), in one container. Build from the repository root:
-#   docker build -f mirror/Dockerfile -t gwei-mirror .
-#   docker run -d --name gwei-mirror --restart unless-stopped -p 4001:4001 -p 4001:4001/udp -v gwei-mirror:/data gwei-mirror
+# dens-mirror with its own IPFS node (Kubo), in one container. Build from the repository root:
+#   docker build -f mirror/Dockerfile -t dens-mirror .
+#   docker run -d --name dens-mirror --restart unless-stopped -p 4001:4001 -p 4001:4001/udp -v dens-mirror:/data dens-mirror
 # CI publishes it as ghcr.io/bertux/dens-mirror (amd64 and arm64).
 FROM ipfs/kubo:v0.43.2@sha256:31b965f24ee47e3cb3832a5e3973f5102dd643932a9621a8c2fd7dbe5a0a799b AS kubo
 
@@ -9,10 +9,10 @@ COPY --from=kubo /usr/local/bin/ipfs /usr/local/bin/ipfs
 # The mirror and the repository files it imports, at the same relative paths.
 COPY gateway/posts-format.js gateway/web3-auto.js gateway/rpc-config.js /app/gateway/
 COPY dapp/vendor/kzg.bundle.mjs /app/dapp/vendor/
-COPY mirror/mirror.mjs mirror/gwei-mirror.mjs mirror/entrypoint.sh /app/mirror/
+COPY mirror/mirror.mjs mirror/dens-mirror.mjs mirror/entrypoint.sh /app/mirror/
 RUN mkdir /data && chown node:node /data
 USER node
-ENV IPFS_PATH=/data/ipfs GWEI_MIRROR_STATE=/data/state.json
+ENV IPFS_PATH=/data/ipfs DENS_MIRROR_STATE=/data/state.json
 VOLUME /data
 # IPFS peers (TCP and QUIC): open it so other nodes can fetch the posts from this one.
 EXPOSE 4001 4001/udp

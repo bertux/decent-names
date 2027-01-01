@@ -32,7 +32,7 @@ The result is a neutral public good: fixed rules nobody can change, and money no
 
 **Gateway:** `name.ethic.domains` resolves a name to its IPFS, IPNS, or Swarm content.
 
-**Posts:** blog posts on `.avax` names, carried by EIP-4844 blobs ([posts/SPEC.md](posts/SPEC.md)). To keep a copy of every post on your IPFS node, run [`gwei-mirror`](mirror/).
+**Posts:** blog posts on `.avax` names, carried by EIP-4844 blobs ([posts/SPEC.md](posts/SPEC.md)). To keep a copy of every post on your IPFS node, run [`dens-mirror`](mirror/).
 
 ---
 

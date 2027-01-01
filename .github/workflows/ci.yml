@@ -146,7 +146,7 @@ jobs:
       - if: failure()
         run: docker logs dapp
 
-  # gwei-mirror (mirror/): its tests, then its image, started offline: the container's own IPFS node must
+  # dens-mirror (mirror/): its tests, then its image, started offline: the container's own IPFS node must
   # come up and the mirror reach it, before the dead RPC fails the check. A push to main publishes the
   # image as ghcr.io/<owner>/dens-mirror for amd64 and arm64 (Raspberry Pis, Macs).
   mirror:
@@ -167,12 +167,12 @@ jobs:
       - run: node --test *.test.mjs
         working-directory: mirror
       # The npm package is one bundled file: it must build and start on its own.
-      - run: npm ci --no-audit --no-fund && npm run build && cp dist/gwei-mirror.mjs "$RUNNER_TEMP/" && node "$RUNNER_TEMP/gwei-mirror.mjs" --help > /dev/null
+      - run: npm ci --no-audit --no-fund && npm run build && cp dist/dens-mirror.mjs "$RUNNER_TEMP/" && node "$RUNNER_TEMP/dens-mirror.mjs" --help > /dev/null
         working-directory: mirror
-      - run: docker build -f mirror/Dockerfile -t gwei-mirror .
+      - run: docker build -f mirror/Dockerfile -t dens-mirror .
       - run: |
           status=0
-          timeout 180 docker run --name mirror gwei-mirror --once --rpc http://127.0.0.1:9 > mirror.log 2>&1 || status=$?
+          timeout 180 docker run --name mirror dens-mirror --once --rpc http://127.0.0.1:9 > mirror.log 2>&1 || status=$?
           cat mirror.log
           [ "$status" = 1 ] && grep -q 'pinning .avax posts on IPFS node' mirror.log && grep -q 'the check failed' mirror.log
       - name: Publish the image

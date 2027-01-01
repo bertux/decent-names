@@ -140,7 +140,7 @@ anyone against Avalanche. On IPFS:
 A mirror reads the contract's events, and for each post that a published blob was named for: gets
 bytes that hash to the post from anywhere, shows that a published blob carries them (rebuilding the
 post's own blob and checking its versioned hash with KZG, or fetching the blob and checking it), and
-pins the post and the blob under the CIDs above. [`gwei-mirror`](../mirror/) does exactly this
+pins the post and the blob under the CIDs above. [`dens-mirror`](../mirror/) does exactly this
 against any IPFS node. An index that loses its copies gets them back the same way, from IPFS.
 
 ## Replies
@@ -255,5 +255,5 @@ blobs' safe deposits, replacements included. The dapp pays three times the curre
 transaction. The publisher waits three blocks before acting on a payment and pins every published blob
 that carries an authorized post to IPFS after checking it against its versioned hash with KZG.
 
-**Mirror.** The same IPFS node runs `gwei-mirror`, so every post is also pinned under its own CID, and
+**Mirror.** The same IPFS node runs `dens-mirror`, so every post is also pinned under its own CID, and
 serves both at `https://ipfs.slopo.net/ipfs/<cid>`.

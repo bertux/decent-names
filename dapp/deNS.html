@@ -8477,7 +8477,7 @@
     // authorizes the post against it, putting the fee in escrow; DeNSPosts pays the ethic.domains publisher
     // only when it delivers exactly that blob, and the owner can take the fee back if nobody does. ──
     const POST_MAX_BYTES = 126968;
-    const POST_FEE_GAS = 54500n; // the publisher's expected gas for a one-blob publish() (gwei_poster.expected_gas(1))
+    const POST_FEE_GAS = 54500n; // the publisher's expected gas for a one-blob publish() (dens_poster.expected_gas(1))
     const BLOB_GAS = 131072n;
     // A post's own blob, byte for byte as the gateway and publisher build it (gateway/posts-format.js):
     // "gwei", version 1, a 3-byte length and the post, zero-padded, 31 bytes per 32-byte field element.
@@ -8502,7 +8502,7 @@
       return `/posts/${hash.slice(2, 14)}${slug ? '-' + slug : ''}`;
     }
     // What the dapp pays the publisher per post: three times a one-post blob transaction at current
-    // prices, rounded up to a gwei (gwei_poster.quote).
+    // prices, rounded up to a gwei (dens_poster.quote).
     function postFeeFrom(baseFee, tip, blobBaseFee) {
       const MIN_TIP = 50000000n, MAX_TIP = 2000000000n;
       const t = tip < MIN_TIP ? MIN_TIP : tip > MAX_TIP ? MAX_TIP : tip;

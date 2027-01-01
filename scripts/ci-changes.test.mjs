@@ -24,7 +24,7 @@ test('a change runs the suites built from it, and deploys the parts that ship it
   assert.deepEqual(runs('foundry.toml'), ['contracts', 'poster', 'sdk']);
   assert.deepEqual(runs('sdk/src/index.ts'), ['sdk']);
   assert.deepEqual(runs('snap/src/index.ts'), ['snap']);
-  assert.deepEqual(runs('posts/poster/gwei_poster.py'), ['poster']);
+  assert.deepEqual(runs('posts/poster/dens_poster.py'), ['poster']);
   assert.deepEqual(runs('mirror/mirror.mjs'), ['mirror']);
   assert.deepEqual(runs('mirror/Dockerfile'), ['mirror']);
 });

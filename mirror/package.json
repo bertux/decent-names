@@ -1,10 +1,10 @@
 {
-  "name": "gwei-mirror",
+  "name": "dens-mirror",
   "version": "1.0.0",
   "description": "Keep a copy of every .avax post on your IPFS node",
   "type": "module",
   "bin": {
-    "gwei-mirror": "dist/gwei-mirror.mjs"
+    "dens-mirror": "dist/dens-mirror.mjs"
   },
   "files": [
     "dist",
@@ -15,8 +15,8 @@
   },
   "scripts": {
     "test": "node --test *.test.mjs",
-    "build": "esbuild gwei-mirror.mjs --bundle --platform=node --format=esm --target=node20 --outfile=dist/gwei-mirror.mjs",
-    "prepack": "npm run build && node dist/gwei-mirror.mjs --help > /dev/null"
+    "build": "esbuild dens-mirror.mjs --bundle --platform=node --format=esm --target=node20 --outfile=dist/dens-mirror.mjs",
+    "prepack": "npm run build && node dist/dens-mirror.mjs --help > /dev/null"
   },
   "keywords": [
     "gwei",

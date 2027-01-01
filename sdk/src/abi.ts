@@ -51,6 +51,19 @@ export const densAbi = [
   },
   {
     type: 'function',
+    name: 'FEE_VAULT',
+    inputs: [],
+    outputs: [
+      {
+        name: '',
+        type: 'address',
+        internalType: 'address',
+      },
+    ],
+    stateMutability: 'view',
+  },
+  {
+    type: 'function',
     name: 'addr',
     inputs: [
       {

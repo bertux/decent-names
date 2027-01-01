@@ -63,6 +63,9 @@ contract NameNFT is ERC721, ReentrancyGuard {
     /// @dev Namehash of the configured TLD - kept public for off-chain tooling
     bytes32 public immutable DENS_NODE;
 
+    /// @notice Safe vault receiving all domain registration, premium, and renewal fees
+    address public constant FEE_VAULT = 0x88715A25CB8B2f4A6b6B0a4Bf1E2f4B700dd6484;
+
     /// @notice The normalized TLD managed by this contract (e.g. "avax")
     string public tld;
 
@@ -281,6 +284,9 @@ contract NameNFT is ERC721, ReentrancyGuard {
         delete commitments[commitment];
         _register(string(normalized), 0, msg.sender);
 
+        if (total > 0) {
+            SafeTransferLib.safeTransferETH(FEE_VAULT, total);
+        }
         if (msg.value > total) {
             SafeTransferLib.safeTransferETH(msg.sender, msg.value - total);
         }
@@ -329,6 +335,9 @@ contract NameNFT is ERC721, ReentrancyGuard {
 
         emit NameRenewed(tokenId, record.expiresAt);
 
+        if (fee > 0) {
+            SafeTransferLib.safeTransferETH(FEE_VAULT, fee);
+        }
         if (msg.value > fee) {
             SafeTransferLib.safeTransferETH(msg.sender, msg.value - fee);
         }

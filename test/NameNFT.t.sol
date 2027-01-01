@@ -88,11 +88,13 @@ contract NameNFTTest is Test {
         vm.expectRevert(NameNFT.InsufficientFee.selector);
         nft.reveal{value: DEFAULT_FEE}("a", secret);
 
-        // ...paying the 1-byte tier succeeds.
+        // ...paying the 1-byte tier succeeds and forwards the fee to the Safe vault.
+        uint256 vaultBefore = nft.FEE_VAULT().balance;
         vm.prank(alice);
         uint256 tokenId = nft.reveal{value: FEE_LEN1}("a", secret);
         assertEq(nft.ownerOf(tokenId), alice);
-        assertEq(address(nft).balance, FEE_LEN1, "short-name fee burned into contract");
+        assertEq(address(nft).balance, 0, "contract holds no fees");
+        assertEq(nft.FEE_VAULT().balance, vaultBefore + FEE_LEN1, "short-name fee sent to vault");
     }
 
     function test_NoOwnerInterface() public {
@@ -103,8 +105,9 @@ contract NameNFTTest is Test {
     }
 
     function test_Constants() public view {
-        // Only DENS_NODE and tld remain public for tooling compatibility
+        // Only DENS_NODE, FEE_VAULT, and tld remain public for tooling compatibility
         assertEq(nft.DENS_NODE(), DENS_NODE);
+        assertEq(nft.FEE_VAULT(), 0x88715A25CB8B2f4A6b6B0a4Bf1E2f4B700dd6484);
         assertEq(nft.tld(), "avax");
     }
 
@@ -193,20 +196,23 @@ contract NameNFTTest is Test {
         vm.expectRevert(NameNFT.InsufficientFee.selector);
         customFeeNft.reveal{value: 2 ether - 1}("abc", secret);
 
-        // Exact 3-byte custom fee succeeds
+        // Exact 3-byte custom fee succeeds and goes to FEE_VAULT
+        uint256 vaultBefore = customFeeNft.FEE_VAULT().balance;
         vm.prank(alice);
         uint256 tokenId = customFeeNft.reveal{value: 2 ether}("abc", secret);
         assertEq(customFeeNft.ownerOf(tokenId), alice);
-        assertEq(address(customFeeNft).balance, 2 ether);
+        assertEq(address(customFeeNft).balance, 0);
+        assertEq(customFeeNft.FEE_VAULT().balance, vaultBefore + 2 ether);
 
-        // Renewal also uses the custom fee
+        // Renewal also uses the custom fee and forwards to FEE_VAULT
         vm.prank(alice);
         vm.expectRevert(NameNFT.InsufficientFee.selector);
         customFeeNft.renew{value: 2 ether - 1}(tokenId);
 
         vm.prank(alice);
         customFeeNft.renew{value: 2 ether}(tokenId);
-        assertEq(address(customFeeNft).balance, 4 ether);
+        assertEq(address(customFeeNft).balance, 0);
+        assertEq(customFeeNft.FEE_VAULT().balance, vaultBefore + 4 ether);
     }
 
     function test_Constructor_RevertInvalidTLD() public {
@@ -989,24 +995,31 @@ contract NameNFTTest is Test {
     }
 
     /*//////////////////////////////////////////////////////////////
-                         FEES: FIXED & BURNED
+                         FEES: FORWARDED TO VAULT
     //////////////////////////////////////////////////////////////*/
 
     function test_GetFee_UsesDefaultFee() public view {
         assertEq(nft.getFee(5), DEFAULT_FEE);
     }
 
-    function test_Fees_AccumulateAndAreLocked() public {
-        // The fee paid on registration stays in the contract...
-        _registerName("alice", alice);
-        assertEq(address(nft).balance, DEFAULT_FEE, "fee retained by contract");
+    function test_Fees_ForwardedToVault() public {
+        address vault = nft.FEE_VAULT();
+        uint256 vaultBefore = vault.balance;
 
-        // ...and there is no way to get it out: no owner, no withdraw function.
+        // Registration fee is forwarded immediately to the Safe vault.
+        uint256 tokenId = _registerName("alice", alice);
+        assertEq(address(nft).balance, 0, "contract holds no fees after registration");
+        assertEq(vault.balance, vaultBefore + DEFAULT_FEE, "registration fee sent to vault");
+
+        // Renewal fee is forwarded immediately to the Safe vault as well.
+        vm.prank(alice);
+        nft.renew{value: DEFAULT_FEE + 0.01 ether}(tokenId);
+        assertEq(address(nft).balance, 0, "contract holds no fees after renewal");
+        assertEq(vault.balance, vaultBefore + 2 * DEFAULT_FEE, "renewal fee sent to vault");
+
+        // Contract remains ownerless with no withdraw function.
         (bool ok,) = address(nft).call(abi.encodeWithSignature("withdraw()"));
         assertFalse(ok, "withdraw() must not exist");
-
-        // Balance is untouched — effectively burned.
-        assertEq(address(nft).balance, DEFAULT_FEE, "fee still locked after withdraw attempt");
     }
 
     function test_Fees_NoAdminSettersExist() public {

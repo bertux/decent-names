@@ -20,7 +20,7 @@ const toHex = (b) => [...b].map((x) => x.toString(16).padStart(2, '0')).join('')
 const pad32 = (h) => h.padStart(64, '0');
 
 // --- formats -----------------------------------------------------------------------------------
-test('event topics are the keccak of the GnsPosts event signatures', () => {
+test('event topics are the keccak of the DeNSPosts event signatures', () => {
   const topic = (sig) => '0x' + toHex(keccak256(utf8(sig)));
   assert.equal(T_AUTHORIZED, topic('PostAuthorized(uint256,bytes32,address,bytes32,address,uint256)'));
   assert.equal(T_BLOB_PUBLISHED, topic('BlobPublished(bytes32,address,uint256)'));
@@ -1239,7 +1239,7 @@ test('a reply’s sender shows by the name ethchat shows: DeNS, else WNS, else a
   world.wns = { ...world.wns, [senders[5]]: '16843009#.wei' };
   await store.sync();
   assert.deepEqual((await store.replies(a.hash)).replies.map((r) => [r.text, r.name, r.system]), [
-    ['reply 0', 'one.avax', 'gns'],
+    ['reply 0', 'one.avax', 'dens'],
     ['reply 1', 'two.wei', 'wns'],
     ['reply 2', 'three.eth', 'ens'],
     ['reply 3', null, null], // not normalized (ENSIP-15 lowercases it)

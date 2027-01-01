@@ -117,7 +117,7 @@ function senderLink(r, site) {
   let href;
   // A name's own host only for a plain label: anything a URL could read differently stays on ethic.domains,
   // but a subname (labels of the same kind) has its page on the posts host.
-  if (r.system === 'gns') {
+  if (r.system === 'dens') {
     href = /^[a-z0-9-]+$/.test(label('.avax')) && !['posts', 'diff'].includes(label('.avax')) ? `https://${label('.avax')}.${site}/`
       : /^[a-z0-9-]+(?:\.[a-z0-9-]+)*$/.test(label('.avax')) ? `https://posts.${site}/${r.name}/`
         : `https://ethic.domains/#${encodeURIComponent(label('.avax'))}`;

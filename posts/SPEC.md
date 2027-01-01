@@ -9,7 +9,7 @@ ethic.domains runs one publisher and one index, described at the end. Neither is
 
 ## Contract
 
-`GnsPosts` ([src/GnsPosts.sol](../src/GnsPosts.sol)) has no owner, admin or upgrades; its only balance
+`DeNSPosts` ([src/DeNSPosts.sol](../src/DeNSPosts.sol)) has no owner, admin or upgrades; its only balance
 is fees in escrow. It checks name ownership against NameNFT
 (`0x9D51D507BC7264d4fE8Ad1cf7Fe191933A0a81d6`) and emits events, from which clients rebuild
 everything with no archive state needed.
@@ -215,7 +215,7 @@ replies.
 | `GET /api/posts/<hash>` | the post, its CID, its authorizations, and where it is on Avalanche (with the blob's CID) |
 | `GET /api/posts/<hash>/raw` | the exact post bytes |
 | `GET /api/replies?after=<seq>&limit=<n>` | every reply, in the order the index found them: `{ "replies", "next" }`, each with its sender's name, its post (`hash`, `title`, `name`, `url`) and `shown`, whether that post takes replies now (`null` when unknown). Pass `next` back as `after`; a reply found later always comes after it |
-| `GET /api/posts/<hash>/replies` | `{ "room", "replies" }`: every reply sent to the post's room, oldest first, each with its sender's `name` and its `system` (`gns`, `wns`, `ens`, or both `null`), whether or not the post shows them |
+| `GET /api/posts/<hash>/replies` | `{ "room", "replies" }`: every reply sent to the post's room, oldest first, each with its sender's `name` and its `system` (`dens`, `wns`, `ens`, or both `null`), whether or not the post shows them |
 | `GET /api/names/<tokenId>/posts` | posts shown for a name, newest first |
 | `GET /api/authors/<address>/paid` | fees an address put in escrow, latest per blob and publisher (to find refunds; the contract says what is left) |
 | `GET /api/posts/recent` | newest posts across all names |

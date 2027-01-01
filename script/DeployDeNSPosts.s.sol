@@ -2,15 +2,15 @@
 pragma solidity ^0.8.30;
 
 import {Script, console} from "forge-std/Script.sol";
-import {GnsPosts, IGnsPostsNameNFT} from "../src/GnsPosts.sol";
+import {DeNSPosts, IDeNSPostsNameNFT} from "../src/DeNSPosts.sol";
 
 /// @notice Deploys the ownerless, storage-free DeNS posts event log.
 /// @dev NameNFT lives at the same address on Avalanche mainnet and Fuji.
 ///
 /// Usage:
-///   forge script script/DeployGnsPosts.s.sol --rpc-url fuji --account <account> --broadcast --verify
-///   forge script script/DeployGnsPosts.s.sol --rpc-url main --account <account> --broadcast --verify
-contract DeployGnsPosts is Script {
+///   forge script script/DeployDeNSPosts.s.sol --rpc-url fuji --account <account> --broadcast --verify
+///   forge script script/DeployDeNSPosts.s.sol --rpc-url main --account <account> --broadcast --verify
+contract DeployDeNSPosts is Script {
     error UnsupportedChain(uint256 chainId);
     error UnexpectedNameNftCodehash(bytes32 actual, bytes32 expected);
 
@@ -39,14 +39,14 @@ contract DeployGnsPosts is Script {
         }
     }
 
-    function run() external returns (GnsPosts posts) {
+    function run() external returns (DeNSPosts posts) {
         validateDeploymentTarget();
 
         vm.startBroadcast();
-        posts = new GnsPosts(IGnsPostsNameNFT(NAME_NFT));
+        posts = new DeNSPosts(IDeNSPostsNameNFT(NAME_NFT));
         vm.stopBroadcast();
 
-        console.log("GnsPosts:", address(posts));
-        console.log("posts authorized against NameNFT:", address(posts.gns()));
+        console.log("DeNSPosts:", address(posts));
+        console.log("posts authorized against NameNFT:", address(posts.dens()));
     }
 }

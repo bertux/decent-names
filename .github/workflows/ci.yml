@@ -267,7 +267,7 @@ jobs:
           node-version: ${{ env.NODE_VERSION }}
       # The end-to-end test deploys these two on anvil. Built on their own they take seconds, so this
       # job doesn't wait for (or need) the contracts job.
-      - run: forge build src/NameNFT.sol src/GnsPosts.sol
+      - run: forge build src/NameNFT.sol src/DeNSPosts.sol
         working-directory: ${{ github.workspace }}
       - run: pip install -r requirements.txt
       # The mainnet KZG trusted setup, pinned by hash as in the Dockerfile.

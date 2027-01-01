@@ -10,7 +10,7 @@ const next =
   `${major}.${minor}.${patch + 1}`
 
 const id = Date.now().toString(36)
-const md = `---\n"gns-utils": ${type}\n---\n\n${next}\n`
+const md = `---\n"dens-utils": ${type}\n---\n\n${next}\n`
 
 writeFileSync(`.changeset/${id}.md`, md)
 console.log(`changeset: ${type} → ${next}`)

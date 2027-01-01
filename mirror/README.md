@@ -53,7 +53,7 @@ from your own: then nothing at all is taken on trust.
 
 ## What it checks
 
-For each post the GnsPosts contract
+For each post the DeNSPosts contract
 ([`0x7384…7981`](https://snowtrace.io/address/0x73849f6f2785BA7fd2f41b5B4573B75554417981)) knows
 about:
 

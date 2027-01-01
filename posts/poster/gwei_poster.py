@@ -2,9 +2,9 @@
 """The ethic.domains publisher for DeNS posts (posts/SPEC.md).
 
 An author builds the blob for their post, computes its versioned hash and authorizes the post on
-GnsPosts against that hash, putting a fee in escrow for this publisher. The publisher fetches the
+DeNSPosts against that hash, putting a fee in escrow for this publisher. The publisher fetches the
 post's bytes from the gateway API, rebuilds the same blob, checks that its versioned hash is the one
-the author named, and sends a blob transaction (up to six blobs) calling GnsPosts.publish(), which
+the author named, and sends a blob transaction (up to six blobs) calling DeNSPosts.publish(), which
 pays out the escrow for exactly those blobs in the same transaction. It also keeps a copy of every
 blob that carries an authorized post, from any publisher, pinned on the local IPFS node after
 checking it against its versioned hash.
@@ -149,7 +149,7 @@ def blob_hash(blob: bytes, setup) -> str:
 
 
 def escrow_key(blob_hash_hex: str, publisher: str) -> bytes:
-    """GnsPosts.escrowKey: keccak256(abi.encode(blobHash, publisher))."""
+    """DeNSPosts.escrowKey: keccak256(abi.encode(blobHash, publisher))."""
     return keccak(bytes.fromhex(blob_hash_hex[2:]) + bytes(12) + bytes.fromhex(publisher[2:]))
 
 

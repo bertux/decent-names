@@ -10,11 +10,11 @@
 #   --verifier-url "https://api.routescan.io/v2/network/testnet/evm/43113/etherscan" \
 #   --etherscan-api-key "verifyContract"
 
-# forge script script/DeployGnsUniversalResolver.s.sol:DeployGnsUniversalResolver \
+# forge script script/DeployDeNSUniversalResolver.s.sol:DeployDeNSUniversalResolver \
 #   --rpc-url fuji \
 #   --sender $OWNER \
 #   -vvvv
-forge script script/DeployGnsUniversalResolver.s.sol:DeployGnsUniversalResolver \
+forge script script/DeployDeNSUniversalResolver.s.sol:DeployDeNSUniversalResolver \
   --rpc-url fuji \
   --private-key "$PRIVATE_KEY" \
   --broadcast \
@@ -34,11 +34,11 @@ forge script script/DeployGnsUniversalResolver.s.sol:DeployGnsUniversalResolver 
 #   --verifier-url "https://api.routescan.io/v2/network/testnet/evm/43113/etherscan" \
 #   --etherscan-api-key "verifyContract"
 
-# forge script script/DeployGnsIntegrationVoting.s.sol:DeployGnsIntegrationVoting \
+# forge script script/DeployDeNSIntegrationVoting.s.sol:DeployDeNSIntegrationVoting \
 #   --rpc-url fuji \
 #   --sender $OWNER \
 #   -vvvv
-# forge script script/DeployGnsIntegrationVoting.s.sol:DeployGnsIntegrationVoting \
+# forge script script/DeployDeNSIntegrationVoting.s.sol:DeployDeNSIntegrationVoting \
 #   --rpc-url fuji \
 #   --private-key "$PRIVATE_KEY" \
 #   --broadcast \
@@ -46,11 +46,11 @@ forge script script/DeployGnsUniversalResolver.s.sol:DeployGnsUniversalResolver 
 #   --verifier-url "https://api.routescan.io/v2/network/testnet/evm/43113/etherscan" \
 #   --etherscan-api-key "verifyContract"
 
-# forge script script/DeployGnsPosts.s.sol:DeployGnsPosts \
+# forge script script/DeployDeNSPosts.s.sol:DeployDeNSPosts \
 #   --rpc-url fuji \
 #   --sender $OWNER \
 #   -vvvv
-# forge script script/DeployGnsPosts.s.sol:DeployGnsPosts \
+# forge script script/DeployDeNSPosts.s.sol:DeployDeNSPosts \
 #   --rpc-url fuji \
 #   --private-key "$PRIVATE_KEY" \
 #   --broadcast \

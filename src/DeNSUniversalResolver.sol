@@ -7,7 +7,7 @@ interface INameNFT {
     function reverseResolve(address addr) external view returns (string memory);
 }
 
-/// @title GnsUniversalResolver
+/// @title DeNSUniversalResolver
 /// @notice ENS "universal resolver" front-end for the Decent Name Service (DeNS).
 ///
 ///         Modern ENS client libraries (viem's `getEnsAddress` / `getEnsName` / `getEnsAvatar`,
@@ -37,7 +37,7 @@ interface INameNFT {
 ///
 ///         Like the rest of DeNS this contract is ownerless and immutable: no owner, no admin,
 ///         no fees, no state.
-contract GnsUniversalResolver {
+contract DeNSUniversalResolver {
     /*//////////////////////////////////////////////////////////////
                                    ERRORS
     //////////////////////////////////////////////////////////////*/
@@ -54,10 +54,10 @@ contract GnsUniversalResolver {
     //////////////////////////////////////////////////////////////*/
 
     /// @notice The NameNFT contract every query is answered from.
-    INameNFT public immutable gns;
+    INameNFT public immutable dens;
 
-    constructor(INameNFT gns_) {
-        gns = gns_;
+    constructor(INameNFT dens_) {
+        dens = dens_;
     }
 
     /*//////////////////////////////////////////////////////////////
@@ -78,9 +78,9 @@ contract GnsUniversalResolver {
         returns (bytes memory result, address resolver)
     {
         bool ok;
-        (ok, result) = address(gns).staticcall(data);
+        (ok, result) = address(dens).staticcall(data);
         if (!ok) revert ResolverError(result);
-        return (result, address(gns));
+        return (result, address(dens));
     }
 
     /// @notice viem entry point (viem >= 2.23). Gateways are ignored: DeNS is fully on-chain,
@@ -112,9 +112,9 @@ contract GnsUniversalResolver {
         returns (string memory name, address resolver, address reverseResolver)
     {
         if (coinType != 60 || lookupAddress.length != 20) return ("", address(0), address(0));
-        name = gns.reverseResolve(address(bytes20(lookupAddress[:20])));
+        name = dens.reverseResolve(address(bytes20(lookupAddress[:20])));
         if (bytes(name).length == 0) return ("", address(0), address(0));
-        return (name, address(gns), address(gns));
+        return (name, address(dens), address(dens));
     }
 
     /// @notice viem entry point (viem >= 2.23). Gateways are ignored (no CCIP-read).
@@ -141,7 +141,7 @@ contract GnsUniversalResolver {
         view
         returns (address resolver, bytes32 node, uint256 offset)
     {
-        return (address(gns), _namehash(name, 0), 0);
+        return (address(dens), _namehash(name, 0), 0);
     }
 
     /// @dev Computes the EIP-137 namehash from a DNS-encoded (length-prefixed, zero-terminated)

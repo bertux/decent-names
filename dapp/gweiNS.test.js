@@ -2707,7 +2707,7 @@ test('replies: #reply/<post> opens the reply box, sending 1 wei from the connect
   assert.match(html, /typeof written === 'string' \? written : readContract\.text\(tokenId, REPLIES_RECORD\)/, 'not a public RPC’s answer, which may be a block behind');
 });
 
-test('posts: mainnet points at the deployed GnsPosts and the ethic.domains publisher', () => {
+test('posts: mainnet points at the deployed DeNSPosts and the ethic.domains publisher', () => {
   const start = html.indexOf('const NETWORKS = {');
   const end = html.indexOf('const NET_STORAGE_KEY', start);
   const context = vm.createContext({});
@@ -2717,7 +2717,7 @@ test('posts: mainnet points at the deployed GnsPosts and the ethic.domains publi
   assert.equal(context.networks.fuji.posts, undefined, 'no posts on Fuji');
 });
 
-test('posts: the Posts button and recent posts stay hidden until GnsPosts and the publisher are configured', () => {
+test('posts: the Posts button and recent posts stay hidden until DeNSPosts and the publisher are configured', () => {
   assert.match(html, /\$\{postsEnabled\(\) \? `<button onclick="showManageForm\('posts'\)">Posts<\/button>` : ''\}/);
   assert.match(html, /if \(!sec \|\| !list \|\| !postsEnabled\(\)\) return;/);
   assert.match(html, /<iframe id="ppPreview" class="post-preview" sandbox title="Post preview"><\/iframe>/, 'previews render in a script-less sandbox');

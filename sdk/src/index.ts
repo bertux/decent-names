@@ -1,10 +1,10 @@
-export { createGnsClient } from './client.js'
-export type { GnsClient, GnsTx } from './client.js'
+export { createDeNSClient } from './client.js'
+export type { DeNSClient, DeNSTx } from './client.js'
 export type { RpcConfig } from './rpc.js'
 export { MAINNET_RPCS, FUJI_RPCS } from './rpc.js'
-export { gnsAbi } from './abi.js'
+export { densAbi } from './abi.js'
 export {
-  GNS_CONTRACT,
+  DENS_CONTRACT,
   DENS_NODE,
   BASE_PORTAL,
   ZERO_ADDRESS,

@@ -24,7 +24,7 @@ if (!Array.isArray(abi)) {
   throw new Error('forge inspect returned an invalid NameNFT ABI')
 }
 
-const unformatted = `// Generated from src/NameNFT.sol by scripts/generate-abi.mjs. Do not edit by hand.\nexport const gnsAbi = ${JSON.stringify(abi, null, 2)} as const\n`
+const unformatted = `// Generated from src/NameNFT.sol by scripts/generate-abi.mjs. Do not edit by hand.\nexport const densAbi = ${JSON.stringify(abi, null, 2)} as const\n`
 const formatted = execFileSync(
   'pnpm',
   ['exec', 'biome', 'format', '--stdin-file-path', 'src/abi.ts'],

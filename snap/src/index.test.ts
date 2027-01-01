@@ -6,7 +6,7 @@ const MAINNET = 'eip155:43114' as ChainId;
 const FUJI = 'eip155:43113' as ChainId;
 const RESOLVED_ADDRESS = '0x30710e0cff3530bb6d34c5baaaf9c11267b56fc6';
 const TOKEN_ID = 123n;
-const GNS_CONTRACT = '0x9D51D507BC7264d4fE8Ad1cf7Fe191933A0a81d6';
+const DENS_CONTRACT = '0x9D51D507BC7264d4fE8Ad1cf7Fe191933A0a81d6';
 
 function word(value: bigint): string {
   return value.toString(16).padStart(64, '0');
@@ -52,7 +52,7 @@ describe('onNameLookup', () => {
           params: [
             {
               data: `0xfb021939${encodeStringArgument('test.avax')}`,
-              to: GNS_CONTRACT,
+              to: DENS_CONTRACT,
             },
             'latest',
           ],
@@ -70,7 +70,7 @@ describe('onNameLookup', () => {
           params: [
             {
               data: `0x4f896d4f${word(TOKEN_ID)}`,
-              to: GNS_CONTRACT,
+              to: DENS_CONTRACT,
             },
             'latest',
           ],
@@ -141,7 +141,7 @@ describe('onNameLookup', () => {
           params: [
             {
               data: `0x9af8b7aa${RESOLVED_ADDRESS.slice(2).padStart(64, '0')}`,
-              to: GNS_CONTRACT,
+              to: DENS_CONTRACT,
             },
             'latest',
           ],

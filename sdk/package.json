@@ -1,5 +1,5 @@
 {
-  "name": "@donnoh/gns-utils",
+  "name": "@donnoh/dens-utils",
   "version": "0.3.0",
   "description": "Utilities for the Decent Name Service (DeNS) — resolve .avax names, reverse resolve addresses, and more.",
   "publishConfig": {
@@ -61,7 +61,7 @@
   },
   "keywords": [
     "gwei",
-    "gns",
+    "dens",
     "gwei-name-service",
     "avalanche",
     "ens",

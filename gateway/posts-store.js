@@ -1,4 +1,4 @@
-// The gateway's index of DeNS posts (posts/SPEC.md), rebuilt from public data only: the GnsPosts
+// The gateway's index of DeNS posts (posts/SPEC.md), rebuilt from public data only: the DeNSPosts
 // contract's events and the blobs they name. Every publisher's blobs count the same, ours included.
 // Post bytes arrive either in a blob or through the upload API (anyone may upload; bytes are kept
 // because their keccak-256 hash is what the name's owner authorized, so the source doesn't matter).
@@ -466,10 +466,10 @@ export class PostStore {
       chunk.forEach((a, j) => {
         // DeNS and WNS take any Unicode in a label, so their names are held to ENSIP-15 too: no look-alikes,
         // no bidi or zero-width tricks, no "/" or "#" to turn a link into another site's.
-        const gns = normalizedName(readAbiString(decoded[3 * j]));
+        const dens = normalizedName(readAbiString(decoded[3 * j]));
         const wns = normalizedName(readAbiString(decoded[3 * j + 1]));
         const ens = normalizedName(readAbiString(decoded[3 * j + 2]));
-        const found = (/\.avax$/.test(gns || '') && { name: gns, system: 'gns' }) || (/\.wei$/.test(wns || '') && { name: wns, system: 'wns' }) ||
+        const found = (/\.avax$/.test(dens || '') && { name: dens, system: 'dens' }) || (/\.wei$/.test(wns || '') && { name: wns, system: 'wns' }) ||
           (ens && { name: ens, system: 'ens' }) || null;
         this.primaries.set(a, { found, at: now });
         if (found) result.set(a, found);

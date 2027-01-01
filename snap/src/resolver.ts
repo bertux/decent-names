@@ -1,20 +1,20 @@
 import {
   COMPUTE_ID_SELECTOR,
-  GNS_CONTRACT,
-  GNS_PROTOCOL,
+  DENS_CONTRACT,
+  DENS_PROTOCOL,
   RESOLVE_SELECTOR,
   REVERSE_RESOLVE_SELECTOR,
 } from './constants';
 
 type Hex = `0x${string}`;
 
-export type GnsAddressResolution = {
+export type DeNSAddressResolution = {
   domainName: string;
   protocol: string;
   resolvedAddress: string;
 };
 
-export type GnsDomainResolution = {
+export type DeNSDomainResolution = {
   protocol: string;
   resolvedDomain: string;
 };
@@ -107,7 +107,7 @@ function decodeString(result: Hex): string {
 async function ethCall(data: Hex): Promise<Hex> {
   const result = await ethereum.request<string>({
     method: 'eth_call',
-    params: [{ data, to: GNS_CONTRACT }, 'latest'],
+    params: [{ data, to: DENS_CONTRACT }, 'latest'],
   });
 
   if (typeof result !== 'string' || !/^0x[0-9a-fA-F]*$/u.test(result)) {
@@ -136,7 +136,7 @@ export async function configureProvider(chainId: Hex): Promise<void> {
  */
 export async function resolveDomain(
   domain: string,
-): Promise<GnsAddressResolution | null> {
+): Promise<DeNSAddressResolution | null> {
   if (!isAvaxDomain(domain)) {
     return null;
   }
@@ -155,7 +155,7 @@ export async function resolveDomain(
 
   return {
     domainName,
-    protocol: GNS_PROTOCOL,
+    protocol: DENS_PROTOCOL,
     resolvedAddress,
   };
 }
@@ -168,7 +168,7 @@ export async function resolveDomain(
  */
 export async function resolveAddress(
   address: string,
-): Promise<GnsDomainResolution | null> {
+): Promise<DeNSDomainResolution | null> {
   if (!isEvmAddress(address)) {
     return null;
   }
@@ -184,7 +184,7 @@ export async function resolveAddress(
   }
 
   return {
-    protocol: GNS_PROTOCOL,
+    protocol: DENS_PROTOCOL,
     resolvedDomain,
   };
 }

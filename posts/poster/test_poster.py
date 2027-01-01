@@ -3,8 +3,8 @@
 
 Formats: RLP, the blob container (against vectors from gateway/posts-format.js), keys, escrow keys
 and transaction shape. Griefing: every way to make the publisher spend more than it is paid, on a
-fake chain that models GnsPosts' escrow. EndToEnd: a local anvil chain on Osaka with the real
-NameNFT and GnsPosts; each scenario checks the publisher's balance never ends lower than it started.
+fake chain that models DeNSPosts' escrow. EndToEnd: a local anvil chain on Osaka with the real
+NameNFT and DeNSPosts; each scenario checks the publisher's balance never ends lower than it started.
 The end-to-end tests need anvil, cast and `forge build`, and are skipped without them.
 
   POSTER_TRUSTED_SETUP=trusted_setup.txt python -m unittest test_poster.py
@@ -151,7 +151,7 @@ word = lambda v: hex(v)[2:].rjust(64, "0")
 
 
 class FakeChain:
-    """Just enough of a node and of GnsPosts' escrow for the poster's spending decisions."""
+    """Just enough of a node and of DeNSPosts' escrow for the poster's spending decisions."""
 
     def __init__(self, publisher):
         self.publisher = publisher
@@ -183,7 +183,7 @@ class FakeChain:
         return vh
 
     def mine(self, raw):
-        """Include a sent transaction: deliver its blobs and pay the escrow, like GnsPosts.publish()."""
+        """Include a sent transaction: deliver its blobs and pay the escrow, like DeNSPosts.publish()."""
         fields = tx_fields(raw)
         paid = 0
         for vh in fields["hashes"]:
@@ -630,7 +630,7 @@ class Griefing(unittest.TestCase):
         self.assertTrue(any("needs ETH" in a[0] for a in self.alerts))
 
 
-@unittest.skipUnless(shutil.which("anvil") and shutil.which("cast") and os.path.exists(os.path.join(ROOT, "out", "GnsPosts.sol", "GnsPosts.json")),
+@unittest.skipUnless(shutil.which("anvil") and shutil.which("cast") and os.path.exists(os.path.join(ROOT, "out", "DeNSPosts.sol", "DeNSPosts.json")),
                      "needs anvil, cast and `forge build`")
 class EndToEnd(unittest.TestCase):
     """The real contracts on anvil. Every test ends by checking the publisher didn't lose money."""
@@ -659,7 +659,7 @@ class EndToEnd(unittest.TestCase):
         accounts = cls.rpc("eth_accounts")
         cls.alice, cls.bob, cls.rival = accounts[0], accounts[1], accounts[2]
         cls.nft = cls.deploy("NameNFT.sol/NameNFT.json", "")
-        cls.posts = cls.deploy("GnsPosts.sol/GnsPosts.json", cls.nft[2:].rjust(64, "0"))
+        cls.posts = cls.deploy("DeNSPosts.sol/DeNSPosts.json", cls.nft[2:].rjust(64, "0"))
         cls.tokens = {who: cls.register(label, who) for label, who in (("alice", cls.alice), ("bobby", cls.bob))}
         cls.api_server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), FakeApi)
         threading.Thread(target=cls.api_server.serve_forever, daemon=True).start()

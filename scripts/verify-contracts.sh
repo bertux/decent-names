@@ -38,7 +38,7 @@ cast call $NAMENFT \
   "addr(bytes32)(address)" "$NODE" \
   --rpc-url "$FUJI_RPC_URL"
 cast call $UNIVERSAL_RESOLVER \
-  "gns()(address)" \
+  "dens()(address)" \
   --rpc-url "$FUJI_RPC_URL"
 cast call $NAMENFT \
   "ownerOf(uint256)(address)" "$TOKEN_ID" \

@@ -1,7 +1,7 @@
 // gwei-mirror's logic (the command is gwei-mirror.mjs): keep every DeNS post that is on Avalanche, and
 // the blob that carries it, pinned on an IPFS node. posts/SPEC.md, "Mirroring".
 //
-// Avalanche says which posts exist: GnsPosts' events, read from any RPC. Nothing else is trusted. A
+// Avalanche says which posts exist: DeNSPosts' events, read from any RPC. Nothing else is trusted. A
 // post's bytes may come from anywhere (ethic.domains, IPFS, another mirror) because they must hash to
 // the postHash on-chain, and a post counts as on Avalanche only once a published blob is shown to carry
 // it: its own blob, rebuilt from the post and checked against the versioned hash with KZG, or a
@@ -14,7 +14,7 @@ import { BLOB_BYTES, MAX_POST_BYTES, blobCid, decodeBlob, encodeBlob, parsePost,
 import { RPCS } from '../gateway/rpc-config.js';
 import { hexToBytes } from '../gateway/web3-auto.js';
 
-export const CONTRACT = '0x73849f6f2785ba7fd2f41b5b4573b75554417981'; // GnsPosts on mainnet
+export const CONTRACT = '0x73849f6f2785ba7fd2f41b5b4573b75554417981'; // DeNSPosts on mainnet
 export const FROM_BLOCK = 26268082; // its deployment block
 export const T_AUTHORIZED = '0x521590a9cca024d1ff93e37c9ee8f521cee9c2da79903939763c3c34bdb7eb28';
 export const T_BLOB_PUBLISHED = '0xb51cc50f0049ae8836824f5ee55fbae269ff6cf4ff8fc6390b721310d5ade99b';

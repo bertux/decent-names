@@ -1,6 +1,6 @@
 ---
-name: gns
-description: Use when resolving, registering, or integrating .avax names, the Decent Name Service, an ENS-compatible ERC-721 naming system on Avalanche mainnet. Covers namehash to tokenId, address/contenthash/text resolution, reverse resolution, commit-reveal registration, subnames, websites through the ethic.domains gateway, and blogs stored in blobs. Applies to both onchain integration (Solidity, cast) and offchain (viem, gns-utils, plain HTTPS).
+name: dens
+description: Use when resolving, registering, or integrating .avax names, the Decent Name Service, an ENS-compatible ERC-721 naming system on Avalanche mainnet. Covers namehash to tokenId, address/contenthash/text resolution, reverse resolution, commit-reveal registration, subnames, websites through the ethic.domains gateway, and blogs stored in blobs. Applies to both onchain integration (Solidity, cast) and offchain (viem, dens-utils, plain HTTPS).
 ---
 
 # DeNS: Decent Name Service (.avax)
@@ -22,10 +22,10 @@ description: Use when resolving, registering, or integrating .avax names, the De
 | | |
 |---|---|
 | `NameNFT` | `0x9D51D507BC7264d4fE8Ad1cf7Fe191933A0a81d6` |
-| `GnsUniversalResolver` | `0xD658131FFB6D732335d37f199374289F1b31564F` |
+| `DeNSUniversalResolver` | `0xD658131FFB6D732335d37f199374289F1b31564F` |
 | `SubdomainRegistrar` (subname sales) | `0xc1D5245bfd98dDB7E73B33209B346b4FC0E03f3c` |
 | `HumanRegistrar` (free names, zkPassport) | `0xA4283D56f523d05bBd46e483f7861d6D10Cb330A` |
-| `GnsPosts` (blogs in blobs) | `0x73849f6f2785BA7fd2f41b5B4573B75554417981` |
+| `DeNSPosts` (blogs in blobs) | `0x73849f6f2785BA7fd2f41b5B4573B75554417981` |
 | `DENS_NODE` = `namehash("avax")` | `0x2ba6dc9009f096e718259a7e6e8b474bb304f3ae4f690386b28475f07e63ca9b` |
 
 `namehash("alice.avax") = keccak256(DENS_NODE ++ keccak256("alice"))`, and `tokenId = uint256(namehash)`. The contract computes it for you with `computeId`, so you never have to implement namehash yourself.
@@ -76,14 +76,14 @@ const avatar = await client.getEnsAvatar({ name: normalize('alice.avax'), univer
 
 Unregistered and expired names give `null`, with no revert. ethers v6 can't be pointed at a custom name service: with ethers, call `NameNFT.resolve` and `reverseResolve` directly.
 
-### With gns-utils
+### With dens-utils
 
 ```ts
-import { createGnsClient } from '@donnoh/gns-utils'
+import { createDeNSClient } from '@donnoh/dens-utils'
 
-const gns = createGnsClient()
-await gns.resolve('alice.avax')       // '0x...' or null
-await gns.reverseResolve('0xUser')    // 'alice.avax' or null
+const dens = createDeNSClient()
+await dens.resolve('alice.avax')       // '0x...' or null
+await dens.reverseResolve('0xUser')    // 'alice.avax' or null
 ```
 
 ### Reverse resolution (address to name)
@@ -191,7 +191,7 @@ setPrimaryName(uint256 tokenId)                               // reverse record 
 
 ## Libraries and links
 
-- **`@donnoh/gns-utils`** (npm): resolve, reverse-resolve, tokenIds, zero runtime dependencies.
+- **`@donnoh/dens-utils`** (npm): resolve, reverse-resolve, tokenIds, zero runtime dependencies.
 - **`@1001-digital/ethereum-names`** (npm): one resolver for DeNS, ENS and WNS.
 - **App and registration:** https://ethic.domains
 - **Source:** https://github.com/lucadonnoh/gwei-names

@@ -3,7 +3,7 @@ pragma solidity ^0.8.30;
 
 import {ReentrancyGuard} from "soledge/utils/ReentrancyGuard.sol";
 
-interface IGnsPostsNameNFT {
+interface IDeNSPostsNameNFT {
     function ownerOf(uint256 tokenId) external view returns (address);
 
     function resolve(uint256 tokenId) external view returns (address);
@@ -23,12 +23,12 @@ interface IGnsPostsNameNFT {
 ///
 ///         The contract has no owner, admin, allowlist, treasury or upgrades. Its only balance is
 ///         fees in escrow.
-contract GnsPosts is ReentrancyGuard {
+contract DeNSPosts is ReentrancyGuard {
     /*//////////////////////////////////////////////////////////////
                                  ERRORS
     //////////////////////////////////////////////////////////////*/
 
-    error InvalidGns();
+    error InvalidDeNS();
     error NotNameOwner(uint256 tokenId);
     error InactiveName(uint256 tokenId);
     error InvalidBlobHash(bytes32 blobHash);
@@ -71,7 +71,7 @@ contract GnsPosts is ReentrancyGuard {
     /// @notice How long a fee stays locked for its publisher before the payer can take it back.
     uint256 public constant REFUND_DELAY = 1 days;
 
-    IGnsPostsNameNFT public immutable gns;
+    IDeNSPostsNameNFT public immutable dens;
 
     struct Deposit {
         uint128 amount;
@@ -86,9 +86,9 @@ contract GnsPosts is ReentrancyGuard {
     /// @notice Whether the publisher has delivered the blob (and been paid what was in escrow).
     mapping(bytes32 key => bool) public delivered;
 
-    constructor(IGnsPostsNameNFT gns_) {
-        if (address(gns_) == address(0)) revert InvalidGns();
-        gns = gns_;
+    constructor(IDeNSPostsNameNFT dens_) {
+        if (address(dens_) == address(0)) revert InvalidDeNS();
+        dens = dens_;
     }
 
     function escrowKey(bytes32 blobHash, address publisher) public pure returns (bytes32) {
@@ -157,7 +157,7 @@ contract GnsPosts is ReentrancyGuard {
 
     /// @notice Withdraw a post you authorized for a name you own.
     function remove(uint256 tokenId, bytes32 postHash) external {
-        if (gns.ownerOf(tokenId) != msg.sender) revert NotNameOwner(tokenId);
+        if (dens.ownerOf(tokenId) != msg.sender) revert NotNameOwner(tokenId);
         emit PostRemoved(tokenId, postHash, msg.sender);
     }
 
@@ -185,7 +185,7 @@ contract GnsPosts is ReentrancyGuard {
 
     /// @dev NameNFT's resolve() is zero exactly when a name (or a parent) is unregistered or expired.
     function _requireActiveOwner(uint256 tokenId) internal view {
-        if (gns.resolve(tokenId) == address(0)) revert InactiveName(tokenId);
-        if (gns.ownerOf(tokenId) != msg.sender) revert NotNameOwner(tokenId);
+        if (dens.resolve(tokenId) == address(0)) revert InactiveName(tokenId);
+        if (dens.ownerOf(tokenId) != msg.sender) revert NotNameOwner(tokenId);
     }
 }

@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="./gns-icon.svg" alt="DeNS" width="64" height="64">
+  <img src="./dens-icon.svg" alt="DeNS" width="64" height="64">
 </p>
 
 # Decent Name Service (DeNS)
@@ -19,14 +19,14 @@ The result is a neutral public good: fixed rules nobody can change, and money no
 |---|---|---|
 | `NameNFT.sol` | [`0x9D51…81d6`](https://snowtrace.io/address/0x9D51D507BC7264d4fE8Ad1cf7Fe191933A0a81d6) | [`0x9D51…81d6`](https://testnet.snowtrace.io/address/0x9D51D507BC7264d4fE8Ad1cf7Fe191933A0a81d6) |
 | `SubdomainRegistrar.sol` | [`0xc1D5…3f3c`](https://snowtrace.io/address/0xc1D5245bfd98dDB7E73B33209B346b4FC0E03f3c) | [`0xc1D5…3f3c`](https://testnet.snowtrace.io/address/0xc1D5245bfd98dDB7E73B33209B346b4FC0E03f3c) |
-| `GnsUniversalResolver.sol` | [`0xD658…1564`](https://snowtrace.io/address/0xD658131FFB6D732335d37f199374289F1b31564F) | [`0xD658…1564`](https://testnet.snowtrace.io/address/0xD658131FFB6D732335d37f199374289F1b31564F) |
+| `DeNSUniversalResolver.sol` | [`0xD658…1564`](https://snowtrace.io/address/0xD658131FFB6D732335d37f199374289F1b31564F) | [`0xD658…1564`](https://testnet.snowtrace.io/address/0xD658131FFB6D732335d37f199374289F1b31564F) |
 | `HumanRegistrar.sol` | [`0xA428…330A`](https://snowtrace.io/address/0xA4283D56f523d05bBd46e483f7861d6D10Cb330A) | [`0xAA6C…E870`](https://testnet.snowtrace.io/address/0xAA6C81c54ecA32e1949b9Ff80eAC21D03261E870) |
 
 `NameNFT` takes no constructor args; `SubdomainRegistrar`'s constructor takes the deployed `NameNFT` address.
 
 **Dapp:** [`ethic.domains`](https://ethic.domains) — source at `dapp/gweiNS.html` (a single self-contained, network-aware HTML file).
 
-**JS SDK:** [`gns-utils`](sdk/) — resolve `.avax` names, reverse-resolve, compute IDs and fees. `createGnsClient()` defaults to the mainnet deployment.
+**JS SDK:** [`dens-utils`](sdk/) — resolve `.avax` names, reverse-resolve, compute IDs and fees. `createDeNSClient()` defaults to the mainnet deployment.
 
 **MetaMask Snap:** [`@donnoh/gwei-name-service-snap`](https://www.npmjs.com/package/@donnoh/gwei-name-service-snap) — forward and reverse `.avax` resolution in MetaMask. It reads DeNS through MetaMask's Avalanche provider.
 
@@ -243,7 +243,7 @@ Only currently active, top-level names are eligible. Expired names and subdomain
 
 The website combines every eligible name owned by the connected address into one pool. The user allocates that pool directly on the integration cards, sees the remaining amount in a small fixed dock, and signs once. The dapp deterministically packs the pooled allocation into complete per-name ballots and calls `cast(...)` once. The practical name limit depends on the allocation shape, so the complete batch is gas-estimated before the wallet opens.
 
-[`GnsIntegrationVoting.sol`](src/GnsIntegrationVoting.sol) is an ownerless, non-upgradeable, stateless event emitter:
+[`DeNSIntegrationVoting.sol`](src/DeNSIntegrationVoting.sol) is an ownerless, non-upgradeable, stateless event emitter:
 
 - It reads ownership, activity, epoch, top-level status, and the immutable fee schedule directly from `NameNFT`.
 - It has no admin, allowlist, treasury, fees, or mutable storage.
@@ -254,7 +254,7 @@ The website combines every eligible name owned by the connected address into one
 
 For fast wallet loading, the browser asks Blockscout's open API for candidate token IDs, then proves the result complete with `balanceOf` and `ownerOf` in same-block onchain multicalls. An unavailable, stalled, stale, truncated, or incorrect index response is rejected automatically and falls back to the complete direct-RPC event scanner. Blockscout is therefore an optional accelerator, not a voting authority or availability dependency. The query exposes the connected address and visitor IP to Blockscout; the fallback instead exposes the address filter to the configured public RPC providers. After a vote is mined, the UI validates and applies the canonical `BallotCast` receipt logs immediately, while a complete public-index reconciliation runs in the background.
 
-The contract is deployed and verified at the same address, [`0xaA2c…5005`](https://snowtrace.io/address/0xaA2c0f39F0b1a62A8aEB359bCd67874D2D145005), on Avalanche mainnet from block `25,838,194` and on [Fuji](https://testnet.snowtrace.io/address/0xaA2c0f39F0b1a62A8aEB359bCd67874D2D145005) from block `11,562,708`. The deployment script is [`DeployGnsIntegrationVoting.s.sol`](script/DeployGnsIntegrationVoting.s.sol).
+The contract is deployed and verified at the same address, [`0xaA2c…5005`](https://snowtrace.io/address/0xaA2c0f39F0b1a62A8aEB359bCd67874D2D145005), on Avalanche mainnet from block `25,838,194` and on [Fuji](https://testnet.snowtrace.io/address/0xaA2c0f39F0b1a62A8aEB359bCd67874D2D145005) from block `11,562,708`. The deployment script is [`DeployDeNSIntegrationVoting.s.sol`](script/DeployDeNSIntegrationVoting.s.sol).
 
 ---
 
@@ -694,7 +694,7 @@ is dropped, and the standard security headers are applied on top. Chunked respon
 (`web3-next-chunk`) are refused with a 501 rather than served truncated. `resolveMode` is cached for
 24h, resolutions for 5 minutes, and content per URL, so a warm page costs no RPC calls at all.
 
-**Root domain** (`ethic.domains`) resolves to `gns.avax` (the official dapp).
+**Root domain** (`ethic.domains`) resolves to `dens.avax` (the official dapp).
 
 > `ethic.domains` is the project's own gateway domain (the analogue of gwei-names' `gwei.domains`); it's the one piece of off-chain infrastructure DeNS relies on. Until it's registered and the worker is deployed, name websites remain viewable through any public IPFS gateway (e.g. `https://ipfs.io/ipfs/<cid>`).
 
@@ -702,23 +702,23 @@ is dropped, and the standard security headers are applied on top. Chunked respon
 
 ## Universal Resolver (wallets & dapps)
 
-`NameNFT` implements the ENS resolver profile (`addr(bytes32)`, `text`, `contenthash`), but modern ENS tooling never calls resolver contracts directly: viem's `getEnsAddress` / `getEnsName` / `getEnsAvatar` (and everything built on them, including wagmi and wallets like Ambire) talk to a router contract, the "universal resolver", through `resolveWithGateways` / `reverseWithGateways`. `GnsUniversalResolver.sol` is that router for DeNS: a stateless, ownerless adapter that forwards resolver-profile calls to `NameNFT` and wraps `reverseResolve` for reverse lookups.
+`NameNFT` implements the ENS resolver profile (`addr(bytes32)`, `text`, `contenthash`), but modern ENS tooling never calls resolver contracts directly: viem's `getEnsAddress` / `getEnsName` / `getEnsAvatar` (and everything built on them, including wagmi and wallets like Ambire) talk to a router contract, the "universal resolver", through `resolveWithGateways` / `reverseWithGateways`. `DeNSUniversalResolver.sol` is that router for DeNS: a stateless, ownerless adapter that forwards resolver-profile calls to `NameNFT` and wraps `reverseResolve` for reverse lookups.
 
 With it, any viem-based app resolves `.avax` names by passing one option:
 
 ```javascript
 import { normalize } from 'viem/ens';
 
-const GNS_UNIVERSAL_RESOLVER = '0xD658131FFB6D732335d37f199374289F1b31564F'; // mainnet + Fuji
+const DENS_UNIVERSAL_RESOLVER = '0xD658131FFB6D732335d37f199374289F1b31564F'; // mainnet + Fuji
 
 const address = await client.getEnsAddress({
   name: normalize('alice.avax'),
-  universalResolverAddress: GNS_UNIVERSAL_RESOLVER
+  universalResolverAddress: DENS_UNIVERSAL_RESOLVER
 });
-const name = await client.getEnsName({ address, universalResolverAddress: GNS_UNIVERSAL_RESOLVER });
+const name = await client.getEnsName({ address, universalResolverAddress: DENS_UNIVERSAL_RESOLVER });
 const avatar = await client.getEnsAvatar({
   name: normalize('alice.avax'),
-  universalResolverAddress: GNS_UNIVERSAL_RESOLVER
+  universalResolverAddress: DENS_UNIVERSAL_RESOLVER
 });
 ```
 
@@ -730,7 +730,7 @@ Behavior notes:
 - Gateway parameters are ignored: DeNS is fully on-chain, so there is never a CCIP-read round trip.
 - Requires the post-2025 universal resolver call shape (viem >= 2.23). ethers v6 walks the ENS registry directly and cannot be pointed at a custom name service; ethers-based integrators should call `NameNFT.resolve` / `reverseResolve` directly instead.
 
-Deployed and verified at [`0xD658131FFB6D732335d37f199374289F1b31564F`](https://snowtrace.io/address/0xD658131FFB6D732335d37f199374289F1b31564F) on **Avalanche mainnet and Fuji** (same address on both, same fresh-deployer/nonce trick as NameNFT; script: `script/DeployGnsUniversalResolver.s.sol`).
+Deployed and verified at [`0xD658131FFB6D732335d37f199374289F1b31564F`](https://snowtrace.io/address/0xD658131FFB6D732335d37f199374289F1b31564F) on **Avalanche mainnet and Fuji** (same address on both, same fresh-deployer/nonce trick as NameNFT; script: `script/DeployDeNSUniversalResolver.s.sol`).
 
 ---
 
@@ -796,8 +796,8 @@ AI-assisted audits performed on the upstream codebase:
 ## Links
 
 - **Dapp:** [ethic.domains](https://ethic.domains) (source: `dapp/gweiNS.html`)
-- **JS SDK:** [`gns-utils`](sdk/)
-- **Agent skill:** [`skills/gns`](skills/gns/SKILL.md), how to resolve, register and integrate `.avax` names
+- **JS SDK:** [`dens-utils`](sdk/)
+- **Agent skill:** [`skills/dens`](skills/dens/SKILL.md), how to resolve, register and integrate `.avax` names
 - **Deployment (mainnet):** [NameNFT](https://snowtrace.io/address/0x9D51D507BC7264d4fE8Ad1cf7Fe191933A0a81d6) · [SubdomainRegistrar](https://snowtrace.io/address/0xc1D5245bfd98dDB7E73B33209B346b4FC0E03f3c) · [Universal Resolver](https://snowtrace.io/address/0xD658131FFB6D732335d37f199374289F1b31564F) · [HumanRegistrar](https://snowtrace.io/address/0xA4283D56f523d05bBd46e483f7861d6D10Cb330A) · [Integration Voting](https://snowtrace.io/address/0xaA2c0f39F0b1a62A8aEB359bCd67874D2D145005)
 - **Upstream (wei-names):** https://github.com/z0r0z/wei-names
 - **ENSIP-15:** https://docs.ens.domains/ensip/15/

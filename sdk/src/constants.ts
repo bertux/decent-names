@@ -1,6 +1,6 @@
 // Decent Name Service is live at this same address on Avalanche mainnet and Fuji. The default RPC
 // targets mainnet (canonical); pass a custom contract+rpc via config to target another network.
-export const GNS_CONTRACT = '0x9D51D507BC7264d4fE8Ad1cf7Fe191933A0a81d6' as const
+export const DENS_CONTRACT = '0x9D51D507BC7264d4fE8Ad1cf7Fe191933A0a81d6' as const
 
 /** Namehash of the `.avax` TLD node. */
 export const DENS_NODE =

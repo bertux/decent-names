@@ -3,10 +3,10 @@ pragma solidity ^0.8.30;
 
 import {Test} from "forge-std/Test.sol";
 import {NameNFT} from "../src/NameNFT.sol";
-import {GnsIntegrationVoting, IGnsVotingNameNFT} from "../src/GnsIntegrationVoting.sol";
-import {DeployGnsIntegrationVoting} from "../script/DeployGnsIntegrationVoting.s.sol";
+import {DeNSIntegrationVoting, IDeNSVotingNameNFT} from "../src/DeNSIntegrationVoting.sol";
+import {DeployDeNSIntegrationVoting} from "../script/DeployDeNSIntegrationVoting.s.sol";
 
-contract VotingFeeScheduleMock is IGnsVotingNameNFT {
+contract VotingFeeScheduleMock is IDeNSVotingNameNFT {
     mapping(uint256 labelLength => uint256 fee) internal fees;
 
     function setFee(uint256 labelLength, uint256 fee) external {
@@ -30,9 +30,9 @@ contract VotingFeeScheduleMock is IGnsVotingNameNFT {
     }
 }
 
-contract GnsIntegrationVotingTest is Test {
+contract DeNSIntegrationVotingTest is Test {
     NameNFT internal nft;
-    GnsIntegrationVoting internal voting;
+    DeNSIntegrationVoting internal voting;
 
     address internal alice = address(0xA11CE);
     address internal bob = address(0xB0B);
@@ -57,20 +57,20 @@ contract GnsIntegrationVotingTest is Test {
 
     function setUp() public {
         nft = new NameNFT();
-        voting = new GnsIntegrationVoting(IGnsVotingNameNFT(address(nft)));
+        voting = new DeNSIntegrationVoting(IDeNSVotingNameNFT(address(nft)));
         vm.deal(alice, 10_000 ether);
         vm.deal(bob, 10_000 ether);
     }
 
     function test_DeploymentIsBoundAndOwnerless() public view {
-        assertEq(address(voting.gns()), address(nft));
+        assertEq(address(voting.dens()), address(nft));
         assertEq(voting.baseFee(), 0.0005 ether);
         assertEq(address(voting).balance, 0);
     }
 
-    function test_RevertZeroGns() public {
-        vm.expectRevert(GnsIntegrationVoting.InvalidGns.selector);
-        new GnsIntegrationVoting(IGnsVotingNameNFT(address(0)));
+    function test_RevertZeroDeNS() public {
+        vm.expectRevert(DeNSIntegrationVoting.InvalidDeNS.selector);
+        new DeNSIntegrationVoting(IDeNSVotingNameNFT(address(0)));
     }
 
     function test_PriceWeightedSchedule() public view {
@@ -95,24 +95,24 @@ contract GnsIntegrationVotingTest is Test {
 
     function test_RevertZeroBaseFee() public {
         VotingFeeScheduleMock fees = new VotingFeeScheduleMock();
-        vm.expectRevert(GnsIntegrationVoting.InvalidFeeSchedule.selector);
-        new GnsIntegrationVoting(IGnsVotingNameNFT(address(fees)));
+        vm.expectRevert(DeNSIntegrationVoting.InvalidFeeSchedule.selector);
+        new DeNSIntegrationVoting(IDeNSVotingNameNFT(address(fees)));
     }
 
     function test_RevertInvalidFeeScheduleAfterDeployment() public {
         VotingFeeScheduleMock fees = new VotingFeeScheduleMock();
         fees.setFee(5, 2);
-        GnsIntegrationVoting candidate = new GnsIntegrationVoting(IGnsVotingNameNFT(address(fees)));
+        DeNSIntegrationVoting candidate = new DeNSIntegrationVoting(IDeNSVotingNameNFT(address(fees)));
 
-        vm.expectRevert(GnsIntegrationVoting.InvalidFeeSchedule.selector);
+        vm.expectRevert(DeNSIntegrationVoting.InvalidFeeSchedule.selector);
         candidate.votingPowerForLength(1);
 
         fees.setFee(1, 3);
-        vm.expectRevert(GnsIntegrationVoting.InvalidFeeSchedule.selector);
+        vm.expectRevert(DeNSIntegrationVoting.InvalidFeeSchedule.selector);
         candidate.votingPowerForLength(1);
 
         fees.setFee(1, 131_072);
-        vm.expectRevert(GnsIntegrationVoting.InvalidFeeSchedule.selector);
+        vm.expectRevert(DeNSIntegrationVoting.InvalidFeeSchedule.selector);
         candidate.votingPowerForLength(1);
     }
 
@@ -128,7 +128,7 @@ contract GnsIntegrationVotingTest is Test {
         uint16[] memory amounts = new uint16[](2);
         amounts[0] = 400;
         amounts[1] = 600;
-        GnsIntegrationVoting.Ballot[] memory ballots = _oneBallot(tokenId, ids, amounts);
+        DeNSIntegrationVoting.Ballot[] memory ballots = _oneBallot(tokenId, ids, amounts);
 
         vm.expectEmit(true, true, true, true);
         emit BallotCast(alice, tokenId, 1, ids, amounts);
@@ -140,7 +140,7 @@ contract GnsIntegrationVotingTest is Test {
         uint256 oneByte = _registerName("a", alice);
         uint256 longName = _registerName("alice", alice);
 
-        GnsIntegrationVoting.Ballot[] memory ballots = new GnsIntegrationVoting.Ballot[](2);
+        DeNSIntegrationVoting.Ballot[] memory ballots = new DeNSIntegrationVoting.Ballot[](2);
         bytes32[] memory ids = new bytes32[](1);
         ids[0] = AMBIRE;
         uint16[] memory premiumVotes = new uint16[](1);
@@ -149,11 +149,11 @@ contract GnsIntegrationVotingTest is Test {
         regularVotes[0] = 1;
 
         if (oneByte < longName) {
-            ballots[0] = GnsIntegrationVoting.Ballot(oneByte, ids, premiumVotes);
-            ballots[1] = GnsIntegrationVoting.Ballot(longName, ids, regularVotes);
+            ballots[0] = DeNSIntegrationVoting.Ballot(oneByte, ids, premiumVotes);
+            ballots[1] = DeNSIntegrationVoting.Ballot(longName, ids, regularVotes);
         } else {
-            ballots[0] = GnsIntegrationVoting.Ballot(longName, ids, regularVotes);
-            ballots[1] = GnsIntegrationVoting.Ballot(oneByte, ids, premiumVotes);
+            ballots[0] = DeNSIntegrationVoting.Ballot(longName, ids, regularVotes);
+            ballots[1] = DeNSIntegrationVoting.Ballot(oneByte, ids, premiumVotes);
         }
 
         vm.prank(alice);
@@ -192,7 +192,7 @@ contract GnsIntegrationVotingTest is Test {
 
         vm.warp(expiry + 1);
         vm.prank(alice);
-        vm.expectRevert(abi.encodeWithSelector(GnsIntegrationVoting.InactiveName.selector, tokenId));
+        vm.expectRevert(abi.encodeWithSelector(DeNSIntegrationVoting.InactiveName.selector, tokenId));
         voting.cast(_singleChoice(tokenId, AMBIRE, 1));
     }
 
@@ -217,40 +217,40 @@ contract GnsIntegrationVotingTest is Test {
     }
 
     function test_RevertEmptyBallots() public {
-        vm.expectRevert(GnsIntegrationVoting.EmptyBallots.selector);
-        voting.cast(new GnsIntegrationVoting.Ballot[](0));
+        vm.expectRevert(DeNSIntegrationVoting.EmptyBallots.selector);
+        voting.cast(new DeNSIntegrationVoting.Ballot[](0));
     }
 
     function test_RevertBallotsNotSortedOrDuplicated() public {
         uint256 first = _registerName("alice", alice);
         uint256 second = _registerName("bobbb", alice);
-        GnsIntegrationVoting.Ballot[] memory ballots = new GnsIntegrationVoting.Ballot[](2);
-        GnsIntegrationVoting.Ballot[] memory firstBallot = _singleChoice(first, AMBIRE, 1);
-        GnsIntegrationVoting.Ballot[] memory secondBallot = _singleChoice(second, AMBIRE, 1);
+        DeNSIntegrationVoting.Ballot[] memory ballots = new DeNSIntegrationVoting.Ballot[](2);
+        DeNSIntegrationVoting.Ballot[] memory firstBallot = _singleChoice(first, AMBIRE, 1);
+        DeNSIntegrationVoting.Ballot[] memory secondBallot = _singleChoice(second, AMBIRE, 1);
 
         ballots[0] = first > second ? firstBallot[0] : secondBallot[0];
         ballots[1] = first > second ? secondBallot[0] : firstBallot[0];
         vm.prank(alice);
-        vm.expectRevert(GnsIntegrationVoting.BallotsNotSorted.selector);
+        vm.expectRevert(DeNSIntegrationVoting.BallotsNotSorted.selector);
         voting.cast(ballots);
 
         ballots[0] = firstBallot[0];
         ballots[1] = firstBallot[0];
         vm.prank(alice);
-        vm.expectRevert(GnsIntegrationVoting.BallotsNotSorted.selector);
+        vm.expectRevert(DeNSIntegrationVoting.BallotsNotSorted.selector);
         voting.cast(ballots);
     }
 
     function test_RevertNameDoesNotExist() public {
         vm.prank(alice);
-        vm.expectRevert(abi.encodeWithSelector(GnsIntegrationVoting.NameDoesNotExist.selector, 123));
+        vm.expectRevert(abi.encodeWithSelector(DeNSIntegrationVoting.NameDoesNotExist.selector, 123));
         voting.cast(_singleChoice(123, AMBIRE, 1));
     }
 
     function test_RevertNotOwner() public {
         uint256 tokenId = _registerName("alice", alice);
         vm.prank(bob);
-        vm.expectRevert(abi.encodeWithSelector(GnsIntegrationVoting.NotNameOwner.selector, tokenId));
+        vm.expectRevert(abi.encodeWithSelector(DeNSIntegrationVoting.NotNameOwner.selector, tokenId));
         voting.cast(_singleChoice(tokenId, AMBIRE, 1));
     }
 
@@ -261,7 +261,7 @@ contract GnsIntegrationVotingTest is Test {
 
         vm.prank(alice);
         vm.expectRevert(
-            abi.encodeWithSelector(GnsIntegrationVoting.SubdomainNotEligible.selector, subdomain)
+            abi.encodeWithSelector(DeNSIntegrationVoting.SubdomainNotEligible.selector, subdomain)
         );
         voting.cast(_singleChoice(subdomain, AMBIRE, 1));
     }
@@ -274,7 +274,7 @@ contract GnsIntegrationVotingTest is Test {
 
         vm.prank(alice);
         vm.expectRevert(
-            abi.encodeWithSelector(GnsIntegrationVoting.AllocationLengthMismatch.selector, tokenId)
+            abi.encodeWithSelector(DeNSIntegrationVoting.AllocationLengthMismatch.selector, tokenId)
         );
         voting.cast(_oneBallot(tokenId, ids, amounts));
     }
@@ -284,13 +284,13 @@ contract GnsIntegrationVotingTest is Test {
 
         vm.prank(alice);
         vm.expectRevert(
-            abi.encodeWithSelector(GnsIntegrationVoting.InvalidIntegrationId.selector, tokenId)
+            abi.encodeWithSelector(DeNSIntegrationVoting.InvalidIntegrationId.selector, tokenId)
         );
         voting.cast(_singleChoice(tokenId, bytes32(0), 1));
 
         vm.prank(alice);
         vm.expectRevert(
-            abi.encodeWithSelector(GnsIntegrationVoting.ZeroVotes.selector, tokenId, AMBIRE)
+            abi.encodeWithSelector(DeNSIntegrationVoting.ZeroVotes.selector, tokenId, AMBIRE)
         );
         voting.cast(_singleChoice(tokenId, AMBIRE, 0));
     }
@@ -307,7 +307,7 @@ contract GnsIntegrationVotingTest is Test {
 
         vm.prank(alice);
         vm.expectRevert(
-            abi.encodeWithSelector(GnsIntegrationVoting.AllocationsNotSorted.selector, tokenId)
+            abi.encodeWithSelector(DeNSIntegrationVoting.AllocationsNotSorted.selector, tokenId)
         );
         voting.cast(_oneBallot(tokenId, reversed, amounts));
 
@@ -315,7 +315,7 @@ contract GnsIntegrationVotingTest is Test {
         reversed[1] = AMBIRE;
         vm.prank(alice);
         vm.expectRevert(
-            abi.encodeWithSelector(GnsIntegrationVoting.AllocationsNotSorted.selector, tokenId)
+            abi.encodeWithSelector(DeNSIntegrationVoting.AllocationsNotSorted.selector, tokenId)
         );
         voting.cast(_oneBallot(tokenId, reversed, amounts));
     }
@@ -325,13 +325,13 @@ contract GnsIntegrationVotingTest is Test {
         uint256 second = _registerName("bobbb", alice);
         uint256 lower = first < second ? first : second;
         uint256 higher = first < second ? second : first;
-        GnsIntegrationVoting.Ballot[] memory ballots = new GnsIntegrationVoting.Ballot[](2);
+        DeNSIntegrationVoting.Ballot[] memory ballots = new DeNSIntegrationVoting.Ballot[](2);
         ballots[0] = _singleChoice(lower, AMBIRE, 1)[0];
         ballots[1] = _singleChoice(higher, AMBIRE, 2)[0];
 
         vm.prank(alice);
         vm.expectRevert(
-            abi.encodeWithSelector(GnsIntegrationVoting.TooManyVotes.selector, higher, 2, 1)
+            abi.encodeWithSelector(DeNSIntegrationVoting.TooManyVotes.selector, higher, 2, 1)
         );
         voting.cast(ballots);
     }
@@ -345,7 +345,7 @@ contract GnsIntegrationVotingTest is Test {
 
         vm.prank(alice);
         vm.expectRevert(
-            abi.encodeWithSelector(GnsIntegrationVoting.TooManyAllocations.selector, tokenId, 2, 1)
+            abi.encodeWithSelector(DeNSIntegrationVoting.TooManyAllocations.selector, tokenId, 2, 1)
         );
         voting.cast(_oneBallot(tokenId, ids, amounts));
     }
@@ -364,7 +364,7 @@ contract GnsIntegrationVotingTest is Test {
         if (allocated > 1000) {
             vm.expectRevert(
                 abi.encodeWithSelector(
-                    GnsIntegrationVoting.TooManyVotes.selector, tokenId, allocated, 1000
+                    DeNSIntegrationVoting.TooManyVotes.selector, tokenId, allocated, 1000
                 )
             );
         }
@@ -383,9 +383,9 @@ contract GnsIntegrationVotingTest is Test {
         ids[0] = AMBIRE;
         uint16[] memory amounts = new uint16[](1);
         amounts[0] = 1;
-        GnsIntegrationVoting.Ballot[] memory ballots = new GnsIntegrationVoting.Ballot[](count);
+        DeNSIntegrationVoting.Ballot[] memory ballots = new DeNSIntegrationVoting.Ballot[](count);
         for (uint256 i; i < count; ++i) {
-            ballots[i] = GnsIntegrationVoting.Ballot(tokenIds[i], ids, amounts);
+            ballots[i] = DeNSIntegrationVoting.Ballot(tokenIds[i], ids, amounts);
         }
 
         _assertTransactionFitsGasLimit(ballots, "100 names / one allocation execution gas");
@@ -406,9 +406,9 @@ contract GnsIntegrationVotingTest is Test {
             ids[i] = bytes32(i + 1);
             amounts[i] = 1;
         }
-        GnsIntegrationVoting.Ballot[] memory ballots = new GnsIntegrationVoting.Ballot[](count);
+        DeNSIntegrationVoting.Ballot[] memory ballots = new DeNSIntegrationVoting.Ballot[](count);
         for (uint256 i; i < count; ++i) {
-            ballots[i] = GnsIntegrationVoting.Ballot(tokenIds[i], ids, amounts);
+            ballots[i] = DeNSIntegrationVoting.Ballot(tokenIds[i], ids, amounts);
         }
 
         _assertTransactionFitsGasLimit(ballots, "100 names / 24 allocations execution gas");
@@ -420,7 +420,7 @@ contract GnsIntegrationVotingTest is Test {
         nft.transferFrom(alice, bob, tokenId);
 
         vm.prank(alice);
-        vm.expectRevert(abi.encodeWithSelector(GnsIntegrationVoting.NotNameOwner.selector, tokenId));
+        vm.expectRevert(abi.encodeWithSelector(DeNSIntegrationVoting.NotNameOwner.selector, tokenId));
         voting.cast(_singleChoice(tokenId, AMBIRE, 1));
 
         vm.prank(bob);
@@ -458,7 +458,7 @@ contract GnsIntegrationVotingTest is Test {
     function _singleChoice(uint256 tokenId, bytes32 integrationId, uint16 amount)
         internal
         pure
-        returns (GnsIntegrationVoting.Ballot[] memory ballots)
+        returns (DeNSIntegrationVoting.Ballot[] memory ballots)
     {
         bytes32[] memory ids = new bytes32[](1);
         ids[0] = integrationId;
@@ -470,10 +470,10 @@ contract GnsIntegrationVotingTest is Test {
     function _oneBallot(uint256 tokenId, bytes32[] memory ids, uint16[] memory amounts)
         internal
         pure
-        returns (GnsIntegrationVoting.Ballot[] memory ballots)
+        returns (DeNSIntegrationVoting.Ballot[] memory ballots)
     {
-        ballots = new GnsIntegrationVoting.Ballot[](1);
-        ballots[0] = GnsIntegrationVoting.Ballot(tokenId, ids, amounts);
+        ballots = new DeNSIntegrationVoting.Ballot[](1);
+        ballots[0] = DeNSIntegrationVoting.Ballot(tokenId, ids, amounts);
     }
 
     function _sortedIds(bytes32 a, bytes32 b) internal pure returns (bytes32[] memory ids) {
@@ -488,10 +488,10 @@ contract GnsIntegrationVotingTest is Test {
     }
 
     function _assertTransactionFitsGasLimit(
-        GnsIntegrationVoting.Ballot[] memory ballots,
+        DeNSIntegrationVoting.Ballot[] memory ballots,
         string memory gasLabel
     ) internal {
-        bytes memory callData = abi.encodeCall(GnsIntegrationVoting.cast, (ballots));
+        bytes memory callData = abi.encodeCall(DeNSIntegrationVoting.cast, (ballots));
         vm.prank(alice);
         uint256 gasBefore = gasleft();
         voting.cast(ballots);
@@ -526,7 +526,7 @@ contract GnsIntegrationVotingTest is Test {
     }
 }
 
-contract GnsIntegrationVotingMainnetForkTest is Test {
+contract DeNSIntegrationVotingMainnetForkTest is Test {
     address internal constant NAME_NFT = 0x9D51D507BC7264d4fE8Ad1cf7Fe191933A0a81d6;
     uint256 internal constant FORK_BLOCK = 25_826_228;
     bytes32 internal constant NAME_NFT_CODEHASH =
@@ -544,11 +544,11 @@ contract GnsIntegrationVotingMainnetForkTest is Test {
         vm.createSelectFork(vm.rpcUrl("main3"), FORK_BLOCK);
         assertEq(NAME_NFT.codehash, NAME_NFT_CODEHASH);
 
-        DeployGnsIntegrationVoting deployment = new DeployGnsIntegrationVoting();
+        DeployDeNSIntegrationVoting deployment = new DeployDeNSIntegrationVoting();
         deployment.validateDeploymentTarget();
 
         NameNFT live = NameNFT(NAME_NFT);
-        GnsIntegrationVoting voting = new GnsIntegrationVoting(IGnsVotingNameNFT(NAME_NFT));
+        DeNSIntegrationVoting voting = new DeNSIntegrationVoting(IDeNSVotingNameNFT(NAME_NFT));
         assertEq(voting.baseFee(), 0.0005 ether);
         assertEq(voting.votingPowerForLength(1), 1000);
         assertEq(voting.votingPowerForLength(5), 1);
@@ -565,8 +565,8 @@ contract GnsIntegrationVotingMainnetForkTest is Test {
         ids[0] = keccak256("ambire");
         uint16[] memory amounts = new uint16[](1);
         amounts[0] = 1;
-        GnsIntegrationVoting.Ballot[] memory ballots = new GnsIntegrationVoting.Ballot[](1);
-        ballots[0] = GnsIntegrationVoting.Ballot(tokenId, ids, amounts);
+        DeNSIntegrationVoting.Ballot[] memory ballots = new DeNSIntegrationVoting.Ballot[](1);
+        ballots[0] = DeNSIntegrationVoting.Ballot(tokenId, ids, amounts);
 
         vm.expectEmit(true, true, true, true);
         emit BallotCast(owner, tokenId, epoch, ids, amounts);

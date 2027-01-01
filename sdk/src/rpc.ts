@@ -1,4 +1,4 @@
-import { GNS_CONTRACT } from './constants.js'
+import { DENS_CONTRACT } from './constants.js'
 
 // DeNS is live at the same address on Avalanche mainnet and Fuji. The default targets mainnet
 // (canonical); pass `rpc: FUJI_RPCS` — or any endpoint — via config to target Fuji instead.
@@ -22,7 +22,7 @@ export interface RpcConfig {
 }
 
 export async function ethCall(data: string, config?: RpcConfig): Promise<string> {
-  const contract = config?.contract ?? GNS_CONTRACT
+  const contract = config?.contract ?? DENS_CONTRACT
   const endpoints = config?.rpc
     ? Array.isArray(config.rpc)
       ? config.rpc

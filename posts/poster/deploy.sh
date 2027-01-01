@@ -4,7 +4,7 @@
 # first (homelab-unlock ... --hosts eth-node).
 #
 #   posts/poster/deploy.sh                                   new code, same contract and database
-#   posts/poster/deploy.sh --contract 0x... --from-block N   switch to another GnsPosts deployment
+#   posts/poster/deploy.sh --contract 0x... --from-block N   switch to another DeNSPosts deployment
 #   posts/poster/deploy.sh --dry-run [...]                   print the remote script, change nothing
 #
 # A contract switch also starts a fresh database: the cursor, jobs and blobs belong to one deployment

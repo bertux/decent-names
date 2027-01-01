@@ -20,7 +20,7 @@ class_name = "RpcBroker"
 type = "durable-object"
 storage = "sqlite"
 
-# The index of .avax posts, rebuilt from GnsPosts events and the blobs they name (posts-store.js).
+# The index of .avax posts, rebuilt from DeNSPosts events and the blobs they name (posts-store.js).
 [[durable_objects.bindings]]
 name = "POST_INDEX"
 class_name = "PostIndex"
@@ -38,7 +38,7 @@ storage = "sqlite"
 # Our own Kubo node first, Filebase as the fallback. While the eth-node is offline, list only Filebase.
 IPFS_GATEWAYS = '["https://ipfs.slopo.net","https://ipfs.filebase.io"]'
 
-# GnsPosts (src/GnsPosts.sol) and the block it was deployed in; indexing is off while unset.
+# DeNSPosts (src/DeNSPosts.sol) and the block it was deployed in; indexing is off while unset.
 POSTS_CONTRACT = '0x73849f6f2785BA7fd2f41b5B4573B75554417981'
 POSTS_FROM_BLOCK = '26268082'
 # Where the post indexer fetches blobs: Blobscan, which keeps them past the 18 days beacon nodes do, then beacon APIs.

@@ -1,4 +1,4 @@
-# gns-utils
+# dens-utils
 
 ## 0.3.0
 

@@ -1670,12 +1670,12 @@ const POST_B = { hash: '0x' + 'a2'.repeat(32), title: 'Pending <one>', time: 170
 const BODIES = { [POST_A.hash]: '## Hello\n\nSome **math**: $y_0$.', [POST_B.hash]: 'pending body' };
 const REPLIES_A = {
   room: '0x' + 'ee'.repeat(20), replies: [
-    { tx: '0x' + 'd1'.repeat(32), block: 26290000, time: 1792890000, from: '0x' + 'b0'.repeat(20), name: 'bob.avax', system: 'gns', text: 'Great <post>\nsecond line' },
+    { tx: '0x' + 'd1'.repeat(32), block: 26290000, time: 1792890000, from: '0x' + 'b0'.repeat(20), name: 'bob.avax', system: 'dens', text: 'Great <post>\nsecond line' },
     { tx: '0x' + 'd2'.repeat(32), block: 26290001, time: 1792890012, from: '0x' + 'c0'.repeat(20), name: null, system: null, text: 'anon here' },
-    { tx: '0x' + 'd3'.repeat(32), block: 26290002, time: 1792890024, from: '0x' + 'c1'.repeat(20), name: 'sub.team.avax', system: 'gns', text: 'from a subname' },
+    { tx: '0x' + 'd3'.repeat(32), block: 26290002, time: 1792890024, from: '0x' + 'c1'.repeat(20), name: 'sub.team.avax', system: 'dens', text: 'from a subname' },
     { tx: '0x' + 'd4'.repeat(32), block: 26290003, time: 1792890036, from: '0x' + 'c2'.repeat(20), name: 'carol.wei', system: 'wns', text: 'from wns' },
     { tx: '0x' + 'd5'.repeat(32), block: 26290004, time: 1792890048, from: '0x' + 'c3'.repeat(20), name: 'dave.eth', system: 'ens', text: 'from ens' },
-    { tx: '0x' + 'd6'.repeat(32), block: 26290005, time: null, from: '0x' + 'c4'.repeat(20), name: '🦄.avax', system: 'gns', text: 'time not looked up yet' },
+    { tx: '0x' + 'd6'.repeat(32), block: 26290005, time: null, from: '0x' + 'c4'.repeat(20), name: '🦄.avax', system: 'dens', text: 'time not looked up yet' },
   ]
 };
 function fakePostIndex({ posts = [POST_A, POST_B], fail = false, postReplies } = {}) {

@@ -1,4 +1,4 @@
-import { GNS_CONTRACT } from './constants.js'
+import { DENS_CONTRACT } from './constants.js'
 import {
   decodeAddress,
   decodeBool,
@@ -57,13 +57,13 @@ const REGISTER_SUBDOMAIN = '0x8f449b85'
 /** ERC-6821 text record key: the contract a name's website is served from over web3://. */
 const CONTENTCONTRACT = 'contentcontract'
 
-export interface GnsTx {
+export interface DeNSTx {
   to: string
   data: string
   value?: bigint
 }
 
-export interface GnsClient {
+export interface DeNSClient {
   // --- Existing methods ---
 
   /**
@@ -139,25 +139,25 @@ export interface GnsClient {
   makeCommitment(label: string, owner: string, secret: string): Promise<string>
 
   /** Encode a commit transaction. */
-  encodeCommit(commitment: string): GnsTx
+  encodeCommit(commitment: string): DeNSTx
 
   /** Encode a reveal (register) transaction. */
-  encodeReveal(label: string, secret: string, value: bigint): GnsTx
+  encodeReveal(label: string, secret: string, value: bigint): DeNSTx
 
   /** Encode a renew transaction. */
-  encodeRenew(name: string, value: bigint): Promise<GnsTx>
+  encodeRenew(name: string, value: bigint): Promise<DeNSTx>
 
   /** Encode a setPrimaryName transaction. */
-  encodeSetPrimaryName(name: string): Promise<GnsTx>
+  encodeSetPrimaryName(name: string): Promise<DeNSTx>
 
   /** Encode a setAddr transaction. */
-  encodeSetAddr(name: string, addr: string): Promise<GnsTx>
+  encodeSetAddr(name: string, addr: string): Promise<DeNSTx>
 
   /** Encode a setText transaction. */
-  encodeSetText(name: string, key: string, value: string): Promise<GnsTx>
+  encodeSetText(name: string, key: string, value: string): Promise<DeNSTx>
 
   /** Encode a setContenthash transaction. */
-  encodeSetContenthash(name: string, hash: string): Promise<GnsTx>
+  encodeSetContenthash(name: string, hash: string): Promise<DeNSTx>
 
   /**
    * Encode the transaction that points a name's website at a contract over web3://, writing the
@@ -166,13 +166,13 @@ export interface GnsClient {
    * Note that a non-empty contenthash takes precedence at the gateway, so a name that already has
    * one must clear it for this to take effect.
    */
-  encodeSetContentContract(name: string, target: string | Web3Pointer): Promise<GnsTx>
+  encodeSetContentContract(name: string, target: string | Web3Pointer): Promise<DeNSTx>
 
   /** Encode the transaction that clears a name's `contentcontract` record. */
-  encodeClearContentContract(name: string): Promise<GnsTx>
+  encodeClearContentContract(name: string): Promise<DeNSTx>
 
   /** Encode a registerSubdomain transaction. */
-  encodeRegisterSubdomain(label: string, parentName: string): Promise<GnsTx>
+  encodeRegisterSubdomain(label: string, parentName: string): Promise<DeNSTx>
 }
 
 /**
@@ -180,21 +180,21 @@ export interface GnsClient {
  *
  * @example
  * ```ts
- * import { createGnsClient } from 'gns-utils'
+ * import { createDeNSClient } from 'dens-utils'
  *
- * const gns = createGnsClient()
- * const addr = await gns.resolve('name.avax')
- * const name = await gns.reverseResolve('0x...')
+ * const dens = createDeNSClient()
+ * const addr = await dens.resolve('name.avax')
+ * const name = await dens.reverseResolve('0x...')
  * ```
  *
  * @example
  * ```ts
  * // With custom RPC
- * const gns = createGnsClient({ rpc: 'https://my-rpc.com' })
+ * const dens = createDeNSClient({ rpc: 'https://my-rpc.com' })
  * ```
  */
-export function createGnsClient(config?: RpcConfig): GnsClient {
-  const contract = config?.contract ?? GNS_CONTRACT
+export function createDeNSClient(config?: RpcConfig): DeNSClient {
+  const contract = config?.contract ?? DENS_CONTRACT
 
   async function getTokenId(name: string): Promise<bigint> {
     const fullName = normalizeName(name)

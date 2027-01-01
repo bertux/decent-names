@@ -2,15 +2,15 @@
 pragma solidity ^0.8.30;
 
 import {Script, console} from "forge-std/Script.sol";
-import {GnsIntegrationVoting, IGnsVotingNameNFT} from "../src/GnsIntegrationVoting.sol";
+import {DeNSIntegrationVoting, IDeNSVotingNameNFT} from "../src/DeNSIntegrationVoting.sol";
 
 /// @notice Deploys the ownerless, stateless DeNS integration ballot emitter.
 /// @dev NameNFT lives at the same address on Avalanche mainnet and Fuji.
 ///
 /// Usage:
-///   forge script script/DeployGnsIntegrationVoting.s.sol --rpc-url fuji --account <account> --broadcast --verify
-///   forge script script/DeployGnsIntegrationVoting.s.sol --rpc-url main --account <account> --broadcast --verify
-contract DeployGnsIntegrationVoting is Script {
+///   forge script script/DeployDeNSIntegrationVoting.s.sol --rpc-url fuji --account <account> --broadcast --verify
+///   forge script script/DeployDeNSIntegrationVoting.s.sol --rpc-url main --account <account> --broadcast --verify
+contract DeployDeNSIntegrationVoting is Script {
     error UnsupportedChain(uint256 chainId);
     error UnexpectedNameNftCodehash(bytes32 actual, bytes32 expected);
     error UnexpectedFeeSchedule(uint256 labelLength, uint256 actual, uint256 expected);
@@ -39,7 +39,7 @@ contract DeployGnsIntegrationVoting is Script {
             revert UnexpectedNameNftCodehash(actualCodehash, expectedCodehash);
         }
 
-        IGnsVotingNameNFT nameNft = IGnsVotingNameNFT(NAME_NFT);
+        IDeNSVotingNameNFT nameNft = IDeNSVotingNameNFT(NAME_NFT);
         _requireFee(nameNft, 1, 0.5 ether);
         _requireFee(nameNft, 2, 0.1 ether);
         _requireFee(nameNft, 3, 0.05 ether);
@@ -48,19 +48,19 @@ contract DeployGnsIntegrationVoting is Script {
         _requireFee(nameNft, 255, 0.0005 ether);
     }
 
-    function run() external returns (GnsIntegrationVoting voting) {
+    function run() external returns (DeNSIntegrationVoting voting) {
         validateDeploymentTarget();
 
         vm.startBroadcast();
-        voting = new GnsIntegrationVoting(IGnsVotingNameNFT(NAME_NFT));
+        voting = new DeNSIntegrationVoting(IDeNSVotingNameNFT(NAME_NFT));
         vm.stopBroadcast();
 
-        console.log("GnsIntegrationVoting:", address(voting));
-        console.log("ballots verified against NameNFT:", address(voting.gns()));
+        console.log("DeNSIntegrationVoting:", address(voting));
+        console.log("ballots verified against NameNFT:", address(voting.dens()));
         console.log("annual fee represented by one vote:", voting.baseFee());
     }
 
-    function _requireFee(IGnsVotingNameNFT nameNft, uint256 labelLength, uint256 expected)
+    function _requireFee(IDeNSVotingNameNFT nameNft, uint256 labelLength, uint256 expected)
         internal
         view
     {

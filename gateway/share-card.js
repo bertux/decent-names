@@ -202,7 +202,7 @@ function drawLine(raw, f, line, x, y, scale, color, bold = 0) {
 }
 const boldFor = (scale) => (scale >= 4 ? Math.round(scale / 2) : scale >= 2 ? 1 : 0);
 
-// The generated avatar's 9x9 mark, or the G of the DeNS logo (gns-icon.svg), at `cell` pixels per cell.
+// The generated avatar's 9x9 mark, or the G of the DeNS logo (dens-icon.svg), at `cell` pixels per cell.
 function drawMark(raw, cells, x, y, cell) {
   for (const [cx, cy] of cells) fill(raw, x + cx * cell, y + cy * cell, cell, cell, MARK);
 }

@@ -3,7 +3,7 @@ pragma solidity ^0.8.30;
 
 import "forge-std/Test.sol";
 import {NameNFT} from "../src/NameNFT.sol";
-import {GnsUniversalResolver, INameNFT} from "../src/GnsUniversalResolver.sol";
+import {DeNSUniversalResolver, INameNFT} from "../src/DeNSUniversalResolver.sol";
 
 /// @dev Read surface of the live mainnet NameNFT used by the fork tests.
 interface INameNFTView {
@@ -12,14 +12,14 @@ interface INameNFTView {
     function reverseResolve(address addr) external view returns (string memory);
 }
 
-/// @title GnsUniversalResolver Unit Tests
+/// @title DeNSUniversalResolver Unit Tests
 /// @notice Exercises the universal resolver adapter against a fresh NameNFT with the exact
 ///         call shapes viem's `getEnsAddress` / `getEnsName` / `getEnsAvatar` /
 ///         `getEnsResolver` produce: `resolveWithGateways(dnsName, profileCall, gateways)`,
 ///         `reverseWithGateways(addressBytes, coinType, gateways)`, and `findResolver(dnsName)`.
-contract GnsUniversalResolverTest is Test {
+contract DeNSUniversalResolverTest is Test {
     NameNFT nft;
-    GnsUniversalResolver ur;
+    DeNSUniversalResolver ur;
 
     address alice;
     address bob;
@@ -32,7 +32,7 @@ contract GnsUniversalResolverTest is Test {
 
     function setUp() public {
         nft = new NameNFT();
-        ur = new GnsUniversalResolver(INameNFT(address(nft)));
+        ur = new DeNSUniversalResolver(INameNFT(address(nft)));
 
         alice = makeAddr("alice");
         bob = makeAddr("bob");
@@ -163,7 +163,7 @@ contract GnsUniversalResolverTest is Test {
         // A profile NameNFT doesn't implement, e.g. name(bytes32)
         bytes memory data = abi.encodeWithSignature("name(bytes32)", aliceNode);
 
-        vm.expectRevert(abi.encodeWithSelector(GnsUniversalResolver.ResolverError.selector, bytes("")));
+        vm.expectRevert(abi.encodeWithSelector(DeNSUniversalResolver.ResolverError.selector, bytes("")));
         ur.resolveWithGateways(_dns("alice"), data, gateways);
     }
 
@@ -175,7 +175,7 @@ contract GnsUniversalResolverTest is Test {
 
         vm.expectRevert(
             abi.encodeWithSelector(
-                GnsUniversalResolver.ResolverError.selector,
+                DeNSUniversalResolver.ResolverError.selector,
                 abi.encodeWithSelector(NameNFT.Unauthorized.selector)
             )
         );
@@ -295,58 +295,58 @@ contract GnsUniversalResolverTest is Test {
 
     function test_FindResolver_MalformedDns_Reverts() public {
         // Empty
-        vm.expectRevert(abi.encodeWithSelector(GnsUniversalResolver.DNSDecodingFailed.selector, bytes("")));
+        vm.expectRevert(abi.encodeWithSelector(DeNSUniversalResolver.DNSDecodingFailed.selector, bytes("")));
         ur.findResolver("");
 
         // Missing terminator
         bytes memory noTerminator = abi.encodePacked(bytes1(0x04), "avax");
-        vm.expectRevert(abi.encodeWithSelector(GnsUniversalResolver.DNSDecodingFailed.selector, noTerminator));
+        vm.expectRevert(abi.encodeWithSelector(DeNSUniversalResolver.DNSDecodingFailed.selector, noTerminator));
         ur.findResolver(noTerminator);
 
         // Label length pointing past the end
         bytes memory truncated = abi.encodePacked(bytes1(0xFF), "alice", bytes1(0));
-        vm.expectRevert(abi.encodeWithSelector(GnsUniversalResolver.DNSDecodingFailed.selector, truncated));
+        vm.expectRevert(abi.encodeWithSelector(DeNSUniversalResolver.DNSDecodingFailed.selector, truncated));
         ur.findResolver(truncated);
 
         // Garbage after the terminator
         bytes memory trailing = abi.encodePacked(bytes1(0x04), "avax", bytes1(0), bytes1(0x01));
-        vm.expectRevert(abi.encodeWithSelector(GnsUniversalResolver.DNSDecodingFailed.selector, trailing));
+        vm.expectRevert(abi.encodeWithSelector(DeNSUniversalResolver.DNSDecodingFailed.selector, trailing));
         ur.findResolver(trailing);
     }
 }
 
-/// @title GnsUniversalResolver Mainnet Fork Tests
+/// @title DeNSUniversalResolver Mainnet Fork Tests
 /// @notice Points a freshly deployed adapter at the live NameNFT on Avalanche mainnet and
 ///         checks that answers through the adapter match direct NameNFT reads.
-contract GnsUniversalResolverMainnetForkTest is Test {
+contract DeNSUniversalResolverMainnetForkTest is Test {
     address constant NAME_NFT = 0x9D51D507BC7264d4fE8Ad1cf7Fe191933A0a81d6;
 
     INameNFTView nft = INameNFTView(NAME_NFT);
-    GnsUniversalResolver ur;
+    DeNSUniversalResolver ur;
 
     string[] gateways;
 
     function setUp() public {
         vm.createSelectFork(vm.rpcUrl("main3"));
-        ur = new GnsUniversalResolver(INameNFT(NAME_NFT));
+        ur = new DeNSUniversalResolver(INameNFT(NAME_NFT));
         gateways.push("x-batch-gateway:true");
     }
 
     function test_Fork_ForwardMatchesDirectRead() public view {
-        bytes32 node = bytes32(nft.computeId("gns.avax"));
+        bytes32 node = bytes32(nft.computeId("dens.avax"));
         bytes memory data = abi.encodeWithSignature("addr(bytes32)", node);
 
-        bytes memory dnsName = abi.encodePacked(bytes1(0x03), "gns", bytes1(0x04), "avax", bytes1(0));
+        bytes memory dnsName = abi.encodePacked(bytes1(0x04), "dens", bytes1(0x04), "avax", bytes1(0));
         (bytes memory result, address resolver) = ur.resolveWithGateways(dnsName, data, gateways);
 
         address viaResolver = abi.decode(result, (address));
         assertEq(viaResolver, nft.addr(node), "adapter answer matches direct read");
-        assertTrue(viaResolver != address(0), "gns.avax is registered and active");
+        assertTrue(viaResolver != address(0), "dens.avax is registered and active");
         assertEq(resolver, NAME_NFT);
     }
 
     function test_Fork_ReverseMatchesDirectRead() public view {
-        address holder = nft.addr(bytes32(nft.computeId("gns.avax")));
+        address holder = nft.addr(bytes32(nft.computeId("dens.avax")));
 
         (string memory name,,) = ur.reverseWithGateways(abi.encodePacked(holder), 60, gateways);
 

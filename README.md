@@ -6,12 +6,12 @@
 
 A simple, ownerless namespace on Avalanche for `.avax` names (**Decent Name Service**).
 
-DeNS is an ownerless, neutral fork of [wei-names](https://github.com/z0r0z/wei-names). It keeps everything that made wei-names good and removes the two things that made it un-neutral:
+DeNS is an ownerless, non-upgradeable fork of [wei-names](https://github.com/z0r0z/wei-names) designed for sustainable public infrastructure:
 
-- **No owner.** wei-names has an `Ownable` admin who can change fees and withdraw the contract's ETH. DeNS has **no owner, no admin, and no upgrade path** — there is nothing to rug.
-- **Fees are burned, not collected.** Registration/renewal still cost a *fixed*, length-based fee (the same anti-squat schedule wei-names uses — shorter names cost more), but that ETH is **locked in the contract forever** — there is no `withdraw()`, so nobody profits. Like the EIP-1559 base fee, every `.avax` registration simply burns ETH.
+- **No owner.** wei-names has an `Ownable` admin who can change fees and withdraw funds arbitrarily. DeNS has **no owner, no admin, and no upgrade path** — the rules and fee schedule are fixed at deployment.
+- **Fees fund maintenance via a Safe vault.** Registration, expiry premium, and renewal fees use a fixed, immutable length-based schedule (shorter names cost more to deter squatting) and are transferred immediately on payment to the Safe vault (`0x88715A25CB8B2f4A6b6B0a4Bf1E2f4B700dd6484`) to cover ongoing maintenance costs (gateway, RPC, and infrastructure). The contract itself holds no balance and has no `withdraw()` function.
 
-The result is a neutral public good: fixed rules nobody can change, and money nobody can extract.
+The result is transparent, immutable naming infrastructure with fixed rules nobody can change and predictable maintenance funding.
 
 **Status:** live + verified on **Avalanche mainnet and Fuji**. The core contracts share addresses across both networks; `HumanRegistrar` has a network-specific address.
 
@@ -22,7 +22,7 @@ The result is a neutral public good: fixed rules nobody can change, and money no
 | `DeNSUniversalResolver.sol` | [`0xD658…1564`](https://snowtrace.io/address/0xD658131FFB6D732335d37f199374289F1b31564F) | [`0xD658…1564`](https://testnet.snowtrace.io/address/0xD658131FFB6D732335d37f199374289F1b31564F) |
 | `HumanRegistrar.sol` | [`0xA428…330A`](https://snowtrace.io/address/0xA4283D56f523d05bBd46e483f7861d6D10Cb330A) | [`0xAA6C…E870`](https://testnet.snowtrace.io/address/0xAA6C81c54ecA32e1949b9Ff80eAC21D03261E870) |
 
-`NameNFT` takes no constructor args; `SubdomainRegistrar`'s constructor takes the deployed `NameNFT` address.
+`NameNFT`'s constructor takes `(tld_, feeLen1_, feeLen2_, feeLen3_, feeLen4_, defaultFee_)`; `SubdomainRegistrar`'s constructor takes the deployed `NameNFT` address. Deployments use `CREATE3` via `Create3Factory` (itself deployed via Safe Singleton Factory).
 
 **Dapp:** [`ethic.domains`](https://ethic.domains) — source at `dapp/deNS.html` (a single self-contained, network-aware HTML file).
 
@@ -106,9 +106,11 @@ function computeSubdomainId(label, parentId) {
 
 All fee parameters are `constant`. There are no admin-settable fee variables, so there are also no admin caps (`MAX_PREMIUM_CAP` / `MAX_DECAY_PERIOD` from wei-names are gone — nothing to cap).
 
-| Constant | Value | Description |
+| Constant / Immutable | Value | Description |
 |---|---|---|
-| `DENS_NODE` | `0x2ba6...ca9b` | Namehash of the "avax" TLD |
+| `DENS_NODE` | `namehash(tld)` (`0x2ba6...ca9b` for `"avax"`) | Immutable namehash of the configured TLD |
+| `tld` | `"avax"` (default) | Normalized TLD label set at deployment |
+| `FEE_VAULT` | `0x88715A25CB8B2f4A6b6B0a4Bf1E2f4B700dd6484` | Safe vault receiving all domain fees for maintenance costs |
 | `MAX_LABEL_LENGTH` | 255 bytes | Maximum label byte length |
 | `MIN_LABEL_LENGTH` | 1 byte | Minimum label byte length |
 | `MIN_COMMITMENT_AGE` | 60 seconds | Minimum wait before reveal |
@@ -117,19 +119,19 @@ All fee parameters are `constant`. There are no admin-settable fee variables, so
 | `GRACE_PERIOD` | 90 days | Post-expiry renewal window |
 | `MAX_SUBDOMAIN_DEPTH` | 10 | Maximum nesting of subdomains |
 | `COIN_TYPE_ETH` | 60 | SLIP-44 coin type for ETH |
-| `FEE_LEN1` | 0.5 ETH | Fee for 1-byte labels (burned) |
-| `FEE_LEN2` | 0.1 ETH | Fee for 2-byte labels (burned) |
-| `FEE_LEN3` | 0.05 ETH | Fee for 3-byte labels (burned) |
-| `FEE_LEN4` | 0.01 ETH | Fee for 4-byte labels (burned) |
-| `DEFAULT_FEE` | 0.0005 ETH | Fee for 5+ byte labels (burned) |
-| `MAX_PREMIUM` | 100 ETH | Fixed starting anti-snipe premium (burned) |
+| `FEE_LEN1` | 0.5 ETH (default) | Immutable fee for 1-byte labels (sent to Safe vault) |
+| `FEE_LEN2` | 0.1 ETH (default) | Immutable fee for 2-byte labels (sent to Safe vault) |
+| `FEE_LEN3` | 0.05 ETH (default) | Immutable fee for 3-byte labels (sent to Safe vault) |
+| `FEE_LEN4` | 0.01 ETH (default) | Immutable fee for 4-byte labels (sent to Safe vault) |
+| `DEFAULT_FEE` | 0.0005 ETH (default) | Immutable fee for 5+ byte labels (sent to Safe vault) |
+| `MAX_PREMIUM` | 100 ETH | Fixed starting anti-snipe premium (sent to Safe vault) |
 | `PREMIUM_DECAY_PERIOD` | 21 days | Fixed premium decay window |
 
 ---
 
 ## Constructor
 
-There is **no constructor** — and no owner to initialize. All parameters are compile-time constants, so the contract deploys with no arguments and no privileged deployer state. (wei-names used `constructor() { _initializeOwner(tx.origin); ... }`; DeNS removes it entirely.)
+`NameNFT` takes `(string memory tld_, uint256 feeLen1_, uint256 feeLen2_, uint256 feeLen3_, uint256 feeLen4_, uint256 defaultFee_)` so the exact same contract source can be deployed for any TLD and native-token fee schedule. There is **no owner** to initialize and no privileged deployer state — `tld`, `DENS_NODE`, and all five fee tiers are fixed permanently at deployment.
 
 ---
 
@@ -185,43 +187,43 @@ Immediately after a name fully expires (grace period ends), a premium is charged
 premium = MAX_PREMIUM * (PREMIUM_DECAY_PERIOD - elapsed) / PREMIUM_DECAY_PERIOD
 ```
 
-Where `elapsed` is seconds since `expiresAt + GRACE_PERIOD`. After the decay period, premium is 0. Like the base fee, this premium is **burned** (locked in the contract) — it is an anti-snipe cost, not revenue.
+Where `elapsed` is seconds since `expiresAt + GRACE_PERIOD`. After the decay period, premium is 0. Like the base fee, this anti-snipe premium is forwarded immediately to the Safe vault (`FEE_VAULT`, `0x88715A25CB8B2f4A6b6B0a4Bf1E2f4B700dd6484`) to cover maintenance costs.
 
 ---
 
 ## Fee Structure
 
-### Fixed Length-Based Schedule, and Burned
+### Fixed Length-Based Schedule, Forwarded to Safe Vault
 
-DeNS keeps the **same length-based schedule the live wei-names uses** — shorter labels cost more, to make squatting premium names expensive — but freezes it into `constant`s:
+DeNS uses an **immutable length-based fee schedule** configured at deployment (defaulting to the same anti-squat tiers as wei-names — shorter labels cost more):
 
-| Label length (UTF-8 bytes) | Fee |
+| Label length (UTF-8 bytes) | Default fee |
 |---|---|
-| 1 | 0.5 ETH |
-| 2 | 0.1 ETH |
-| 3 | 0.05 ETH |
-| 4 | 0.01 ETH |
+| 1 | 0.5 ETH (`FEE_LEN1`) |
+| 2 | 0.1 ETH (`FEE_LEN2`) |
+| 3 | 0.05 ETH (`FEE_LEN3`) |
+| 4 | 0.01 ETH (`FEE_LEN4`) |
 | 5 or more | 0.0005 ETH (`DEFAULT_FEE`) |
 
 ```
 getFee(length):
-  length == 1 → 0.5 ETH
-  length == 2 → 0.1 ETH
-  length == 3 → 0.05 ETH
-  length == 4 → 0.01 ETH
-  else        → 0.0005 ETH
+  length == 1 → FEE_LEN1
+  length == 2 → FEE_LEN2
+  length == 3 → FEE_LEN3
+  length == 4 → FEE_LEN4
+  else        → DEFAULT_FEE
 ```
 
 The fee is keyed on `bytes(label).length` (UTF-8 byte length, not character count) — e.g. a 4-byte emoji pays the 4-byte tier.
 
-The two differences from wei-names are exactly what make DeNS neutral:
+Key differences from wei-names:
 
-- **The schedule cannot change.** Every tier is a `constant`. There is no `setDefaultFee`, no `setLengthFees`, no owner. wei-names' owner has already changed these values on-chain (the default was lowered from the source's 0.001 ETH to 0.0005 ETH, and the 1–4 byte tiers were added) — in DeNS, nobody can.
-- **The fee is never collected.** Paid ETH stays in the contract permanently — there is no `withdraw()` and no owner, so the balance is unreachable. In effect, registering a `.avax` name **burns** its fee (plus any expiry premium). The fee exists only to make mass-squatting cost something; nobody earns it.
+- **The schedule cannot change after deployment.** Every tier is an `immutable` set in the constructor. There is no `setDefaultFee`, no `setLengthFees`, and no contract owner.
+- **Fees go directly to the Safe vault for maintenance costs.** On every `reveal()` and `renew()`, the exact fee (plus any expiry premium on `reveal()`) is transferred immediately to the Safe vault at `0x88715A25CB8B2f4A6b6B0a4Bf1E2f4B700dd6484` (`FEE_VAULT`) to fund ongoing maintenance costs (infrastructure, gateway, RPC, and upkeep), and any overpayment is refunded to `msg.sender`. The contract itself holds no balance and has no `withdraw()` function.
 
 ### Renewal Fee
 
-Renewal costs the same length-based fee as registration. No premium is charged on renewal. Renewal ETH is burned the same way.
+Renewal costs the same length-based fee as registration. No premium is charged on renewal. Renewal fees are forwarded immediately to the Safe vault (`FEE_VAULT`) for maintenance costs in the same way.
 
 ---
 
@@ -775,7 +777,7 @@ const results = await multicall.aggregate3([
 
 ## Audits
 
-> ⚠️ **These audits were performed on upstream [wei-names](https://github.com/z0r0z/wei-names), not on DeNS.** They are kept here because DeNS inherits the audited logic (commit-reveal, resolver, subdomain epochs, the SubdomainRegistrar) essentially unchanged. **DeNS's own changes — removing `Ownable`/all admin functions, freezing the fee schedule into `constant`s, burning fees instead of collecting them, and the `.wei`→`.avax` rename — have not been separately audited.** Removing code (the admin surface) generally shrinks attack surface rather than expanding it, but treat the fork as unaudited and review it yourself before relying on it.
+> ⚠️ **These audits were performed on upstream [wei-names](https://github.com/z0r0z/wei-names), not on DeNS.** They are kept here because DeNS inherits the audited logic (commit-reveal, resolver, subdomain epochs, the SubdomainRegistrar) essentially unchanged. **DeNS's own changes — removing `Ownable`/all admin functions, making the TLD and length-based fee schedule constructor-set `immutable`s, forwarding paid fees immediately to the Safe vault (`0x88715A25CB8B2f4A6b6B0a4Bf1E2f4B700dd6484`) for maintenance costs, and the `.wei`→`.avax` rename — have not been separately audited.** Review the fork yourself before relying on it.
 
 AI-assisted audits performed on the upstream codebase:
 

@@ -15,7 +15,7 @@ description: Use when resolving, registering, or integrating .avax names, the De
 - **You need no wallet or library to open a website.** `https://<name>.ethic.domains` serves a name's website over plain HTTPS. Just fetch the URL.
 - **Names expire.** 365-day registration plus 90-day grace. During grace and after, resolver reads return empty, and `resolve()` returns the zero address. Don't cache resolutions forever.
 - **A transfer keeps the records.** A name's address and text records stay as the last owner left them. See Gotchas before paying a name.
-- **Fees depend on label length.** Don't assume a flat fee: read `getFee(labelByteLength)`.
+- **Fees depend on label length.** Don't assume a flat fee: read `getFee(labelByteLength)`. Domain registration, premium, and renewal fees are transferred immediately to the Safe vault (`0x88715A25CB8B2f4A6b6B0a4Bf1E2f4B700dd6484`) to cover maintenance costs.
 
 ## Contracts (Avalanche mainnet)
 
@@ -27,6 +27,7 @@ description: Use when resolving, registering, or integrating .avax names, the De
 | `HumanRegistrar` (free names, zkPassport) | `0xA4283D56f523d05bBd46e483f7861d6D10Cb330A` |
 | `DeNSPosts` (blogs in blobs) | `0x73849f6f2785BA7fd2f41b5B4573B75554417981` |
 | `DENS_NODE` = `namehash("avax")` | `0x2ba6dc9009f096e718259a7e6e8b474bb304f3ae4f690386b28475f07e63ca9b` |
+| `FEE_VAULT` (Safe vault for maintenance costs) | `0x88715A25CB8B2f4A6b6B0a4Bf1E2f4B700dd6484` |
 
 `namehash("alice.avax") = keccak256(DENS_NODE ++ keccak256("alice"))`, and `tokenId = uint256(namehash)`. The contract computes it for you with `computeId`, so you never have to implement namehash yourself.
 

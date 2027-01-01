@@ -1523,7 +1523,7 @@ test('raw recipients use their valid primary DeNS name', async () => {
   const address = '0x0000000000000000000000000000000000000001';
   const context = vm.createContext({
     ethers: { isAddress: value => value === address },
-    loadReverseNames: async () => ({ [address]: 'donnoh.avax' })
+    loadReverseNames: async () => ({ [address]: 'bertux.avax' })
   });
   vm.runInContext(
     html.slice(start, end)
@@ -1533,7 +1533,7 @@ test('raw recipients use their valid primary DeNS name', async () => {
 
   const result = await context.resolveRecipient(address);
   assert.equal(result.address, address);
-  assert.equal(result.name, 'donnoh.avax');
+  assert.equal(result.name, 'bertux.avax');
 });
 
 test('recipient names must pass ENSIP-15, never the lookup fallback', async () => {
@@ -2207,7 +2207,7 @@ function labelHarness({ library = true } = {}) {
 
 test('registration labels apply ENSIP-15 and then the registry rules', () => {
   const api = labelHarness();
-  assert.equal(api.normalizeLabel('Donnoh'), 'donnoh');
+  assert.equal(api.normalizeLabel('Bertux'), 'bertux');
   // ENSIP-15 accepts a leading/trailing hyphen; the contract does not (isAvailable() would say "taken").
   assert.equal(api.normalizeLabel('-abc'), null);
   assert.equal(api.normalizeLabel('abc-'), null);
@@ -2233,10 +2233,10 @@ test('the contract-only fallback is used only when the ENSIP-15 library is missi
 
 test('a trailing .avax is stripped case-insensitively before validation', () => {
   const api = labelHarness();
-  assert.equal(api.stripAvaxSuffix('donnoh.avax'), 'donnoh');
-  assert.equal(api.stripAvaxSuffix(' Donnoh.AVAX '), 'Donnoh');
+  assert.equal(api.stripAvaxSuffix('bertux.avax'), 'bertux');
+  assert.equal(api.stripAvaxSuffix(' Bertux.AVAX '), 'Bertux');
   assert.equal(api.stripAvaxSuffix('dens'), 'dens');
-  assert.equal(api.normalizeLabel(api.stripAvaxSuffix('donnoh.avax')), 'donnoh');
+  assert.equal(api.normalizeLabel(api.stripAvaxSuffix('bertux.avax')), 'bertux');
   const lookup = html.slice(html.indexOf('async function doCheckName()'), html.indexOf('// reveal() mints with safeMint'));
   assert.match(lookup, /const label = stripAvaxSuffix\(raw\);/);
   assert.match(html, /const name = normalizeLabel\(stripAvaxSuffix\(\$\('nameInput'\)\.value\)\);/, 'Commit strips it too');
@@ -2267,18 +2267,18 @@ function commitButtonHarness({ signer = null, pending = null } = {}) {
 
 test('Commit asks for a wallet instead of sitting disabled, and explains a pending commit', () => {
   let h = commitButtonHarness();
-  h.set('donnoh');
+  h.set('bertux');
   assert.equal(h.elements.commitBtn.textContent, 'Connect wallet to register');
   assert.equal(h.elements.commitBtn.disabled, false);
   assert.equal(h.elements.commitHint.textContent, 'Registering takes two transactions about a minute apart: Commit, then Register.');
 
   h = commitButtonHarness({ signer: {} });
-  h.set('donnoh');
+  h.set('bertux');
   assert.equal(h.elements.commitBtn.textContent, 'Commit');
   assert.equal(h.elements.commitBtn.disabled, false);
 
   h = commitButtonHarness({ signer: {}, pending: { name: 'other' } });
-  h.set('donnoh');
+  h.set('bertux');
   assert.equal(h.elements.commitBtn.disabled, true);
   assert.match(h.elements.commitHint.textContent, /other\.avax is pending \(one registration at a time\)/);
 
@@ -2361,14 +2361,14 @@ test('the tab title says when a commitment is ready to register and is restored 
   const document = { title: '' };
   const context = vm.createContext({ document, clearTimeout() { } });
   vm.runInContext(html.slice(start, end) + '\nglobalThis.api = { setPendingReadyTitle, applyPageTitle, setPage: t => { pageTitle = t; } };', context);
-  context.api.setPage('donnoh.avax - DeNS');
+  context.api.setPage('bertux.avax - DeNS');
   context.api.applyPageTitle();
-  assert.equal(document.title, 'donnoh.avax - DeNS');
-  context.api.setPendingReadyTitle({ name: 'donnoh' });
-  assert.equal(document.title, 'ready to register · donnoh.avax');
+  assert.equal(document.title, 'bertux.avax - DeNS');
+  context.api.setPendingReadyTitle({ name: 'bertux' });
+  assert.equal(document.title, 'ready to register · bertux.avax');
   assert.doesNotMatch(document.title, /—/);
   context.api.setPendingReadyTitle(null);
-  assert.equal(document.title, 'donnoh.avax - DeNS');
+  assert.equal(document.title, 'bertux.avax - DeNS');
 });
 
 test('a malformed URL hash is treated as no name', () => {
@@ -2383,9 +2383,9 @@ test('a malformed URL hash is treated as no name', () => {
   vm.runInContext('let replyPost = null;\n' + strip + html.slice(start, end) + '\nglobalThis.initFromHash = initFromHash;', context);
   assert.doesNotThrow(() => context.initFromHash());
   assert.equal(checks, 0);
-  location.hash = '#Donnoh.AVAX';
+  location.hash = '#Bertux.AVAX';
   context.initFromHash();
-  assert.equal(input.value, 'Donnoh');
+  assert.equal(input.value, 'Bertux');
   assert.equal(checks, 1);
   location.hash = '#reply/0x' + 'AB'.repeat(32);
   context.initFromHash();
@@ -3268,13 +3268,13 @@ test('the stats come from the gateway, and a stats index still catching up is no
     await context.loadStats();
     return { fetched, removed };
   };
-  const { fetched, removed } = await run({ ready: true, names: 4382, subdomains: 120, burnedWei: '1500000000000000000', lengths: { 3: 10, 20: 2 }, sites: ['donnoh', 'reality'] });
+  const { fetched, removed } = await run({ ready: true, names: 4382, subdomains: 120, burnedWei: '1500000000000000000', lengths: { 3: 10, 20: 2 }, sites: ['bertux', 'reality'] });
   assert.deepEqual(fetched, ['https://ethic.domains/api/stats'], 'one small request, no log scan');
   assert.deepEqual(removed, ['dens_stats_43114'], 'the old scan cache is cleared');
   assert.equal(els.statNames.textContent, (4382).toLocaleString());
   assert.equal(els.statBurned.textContent, '1.50');
   assert.match(els.statsHist.innerHTML, /20\+/);
-  assert.deepEqual(els.sitesList.children.map((a) => a.href), ['https://donnoh.ethic.domains', 'https://reality.ethic.domains']);
+  assert.deepEqual(els.sitesList.children.map((a) => a.href), ['https://bertux.ethic.domains', 'https://reality.ethic.domains']);
   assert.equal(els.statsContent.style.display, '');
 
   await run({ ready: false, names: 3 });

@@ -249,7 +249,7 @@ test('the theme switch: one hash-pinned script, shared cookie, system theme by d
   assert.match(html, /@media \(prefers-color-scheme:dark\)\{:root:not\(\.light\)\{--bg:#0a0a0a/);
   // The cookie goes on ethic.domains (shared with the dapp).
   const { runInNewContext } = await import('node:vm');
-  for (const [hostname, domain] of [['donnoh.ethic.domains', 'ethic.domains'], ['a.b.ethic.domains', 'ethic.domains']]) {
+  for (const [hostname, domain] of [['bertux.ethic.domains', 'ethic.domains'], ['a.b.ethic.domains', 'ethic.domains']]) {
     let click;
     const classes = new Set();
     const document = {

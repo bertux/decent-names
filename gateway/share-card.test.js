@@ -100,7 +100,7 @@ test('the font has emoji and the common scripts; anything else is a box, never a
 
 test('a post title shows in full at a smaller size before it is cut short', () => {
   const textWidth = CARD_WIDTH - 72 - 288 - 64 - 72; // beside the mark
-  const titleOf = (title) => textRows(postCard('donnoh.avax', profile(), { title, time: 1761350400 }, PAGE), textWidth).find((r) => r.fits);
+  const titleOf = (title) => textRows(postCard('bertux.avax', profile(), { title, time: 1761350400 }, PAGE), textWidth).find((r) => r.fits);
   const shown = (row) => row.lines.map((line) => line.map((c) => c.text).join('')).join(' ');
   // At the size it first fits by line count, with the byline and date it was 18 px too tall and lost
   // its last line (2026-10-25, on X).

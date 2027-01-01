@@ -553,11 +553,11 @@ contract DeNSIntegrationVotingMainnetForkTest is Test {
         assertEq(voting.votingPowerForLength(1), 1000);
         assertEq(voting.votingPowerForLength(5), 1);
 
-        uint256 tokenId = live.computeId("donnoh.avax");
+        uint256 tokenId = live.computeId("bertux.avax");
         (string memory label, uint256 parent, uint64 expiresAt, uint64 epoch,) =
             live.records(tokenId);
         address owner = live.ownerOf(tokenId);
-        assertEq(label, "donnoh");
+        assertEq(label, "bertux");
         assertEq(parent, 0);
         assertGe(expiresAt, block.timestamp);
 

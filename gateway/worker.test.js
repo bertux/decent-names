@@ -52,10 +52,10 @@ function abiBytes(chHex) {
   let data = chHex; while (data.length % 64) data += '0';
   return '0x' + pad32('20') + lenHex + data;
 }
-// donnoh.avax's real IPFS website CID (verified on mainnet). Round-trip it into a contenthash.
-const DONNOH_CID = 'bafybeif4fkci4bylob5wmge5mwavvzuk6mjjq6cj2f46egyuqt5on5e644';
-const DONNOH_CH = 'e301' + toHex(base32Decode(DONNOH_CID.slice(1))); // strip 'b' multibase prefix
-const CH_IPFS = abiBytes(DONNOH_CH);                 // e301 || cidv1  → ipfs
+// bertux.avax's real IPFS website CID (verified on mainnet). Round-trip it into a contenthash.
+const BERTUX_CID = 'bafybeif4fkci4bylob5wmge5mwavvzuk6mjjq6cj2f46egyuqt5on5e644';
+const BERTUX_CH = 'e301' + toHex(base32Decode(BERTUX_CID.slice(1))); // strip 'b' multibase prefix
+const CH_IPFS = abiBytes(BERTUX_CH);                 // e301 || cidv1  → ipfs
 const CH_NONE = abiBytes('');                        // zero-length    → no website
 const CH_UNSUP = abiBytes('e6010102');               // unknown namespace codec
 // Active mainnet IPNS records using both Peer ID encodings accepted by ENS content-hash tooling.
@@ -305,20 +305,20 @@ const SEC_HEADERS = [
 
 test('happy path: resolves, decodes the real CID, proxies content', async () => {
   const cache = makeCache();
-  const fetchMock = makeFetch({ rpc: rpcReturning(CH_IPFS), ipfs: () => new Response('<h1>donnoh</h1>', { status: 200, headers: { 'content-type': 'text/html' } }) });
-  const res = await invoke('https://donnoh.ethic.domains/', { cache, fetchMock });
+  const fetchMock = makeFetch({ rpc: rpcReturning(CH_IPFS), ipfs: () => new Response('<h1>bertux</h1>', { status: 200, headers: { 'content-type': 'text/html' } }) });
+  const res = await invoke('https://bertux.ethic.domains/', { cache, fetchMock });
   assert.equal(res.status, 200);
-  assert.equal(await res.text(), '<h1>donnoh</h1>');
-  assert.equal(res.headers.get('x-dens-name'), 'donnoh.avax');
-  assert.equal(res.headers.get('x-ipfs-cid'), DONNOH_CID);
+  assert.equal(await res.text(), '<h1>bertux</h1>');
+  assert.equal(res.headers.get('x-dens-name'), 'bertux.avax');
+  assert.equal(res.headers.get('x-ipfs-cid'), BERTUX_CID);
   // CID decode is byte-correct: the upstream IPFS URL uses the real CID.
-  assert.equal(fetchMock.calls.ipfsUrls[0], `https://ipfs.io/ipfs/${DONNOH_CID}/`);
+  assert.equal(fetchMock.calls.ipfsUrls[0], `https://ipfs.io/ipfs/${BERTUX_CID}/`);
 });
 
 // computeId(name) on mainnet, which the worker computes itself rather than asking for.
 const ON_CHAIN_IDS = {
-  'donnoh.avax': 'db239c87be5ba807bc4aa770be0e54f8b2a725d44219f1fd9c91f8311f38bcee',
-  'Sub.Donnoh.AVAX': '95cbebb3e8a2dbf63c8a808832d7324c9972ef273c022c7f279f41146e65ca5c',
+  'bertux.avax': 'aab19be623a2dacc5d89a79a9811b87b13d362d67df344d40a7ba3d2dc208340',
+  'Sub.Bertux.AVAX': '23d7a6f0d4c7aa0c7d5105a5376d5567f096920476ae7e22c766bb34a0bba9ae',
   'alice.zkpassport.avax': 'b83b3dc84735c79e3650448281b428d635caee6272f6931f44f1b2ad0c6ba6e8',
   '🐳.avax': 'd6003dafab7de9df3560f36eb05223ebfcd1bdea6120c8daa611f4710e226fa3',
   'sub.🐳.avax': 'a1e8ba6d29c740cad43028b5818d94519d47b50dd07d0f24ffcb01a87946ce3c',
@@ -380,7 +380,7 @@ test('Punycode is decoded label-by-label for nested DeNS names', async () => {
 test('security headers are applied and upstream CORS is overridden', async () => {
   const cache = makeCache();
   const fetchMock = makeFetch({ rpc: rpcReturning(CH_IPFS), ipfs: () => new Response('x', { status: 200, headers: { 'access-control-allow-origin': 'https://evil.example' } }) });
-  const res = await invoke('https://donnoh.ethic.domains/', { cache, fetchMock });
+  const res = await invoke('https://bertux.ethic.domains/', { cache, fetchMock });
   for (const [k, v] of SEC_HEADERS) assert.equal(res.headers.get(k), v, `header ${k}`);
   assert.equal(res.headers.get('access-control-allow-origin'), '*'); // upstream value stripped
   assert.match(res.headers.get('cache-control'), /max-age=300/);
@@ -389,22 +389,22 @@ test('security headers are applied and upstream CORS is overridden', async () =>
 test('content cache: identical GET is served from cache, skipping all upstreams', async () => {
   const cache = makeCache();
   const fetchMock = makeFetch({ rpc: rpcReturning(CH_IPFS), ipfs: () => new Response('cached-body', { status: 200 }) });
-  const a = await invoke('https://donnoh.ethic.domains/', { cache, fetchMock });
+  const a = await invoke('https://bertux.ethic.domains/', { cache, fetchMock });
   assert.equal(await a.text(), 'cached-body');
   const rpc1 = fetchMock.calls.rpc, ipfs1 = fetchMock.calls.ipfs;
-  const b = await invoke('https://donnoh.ethic.domains/', { cache, fetchMock });
+  const b = await invoke('https://bertux.ethic.domains/', { cache, fetchMock });
   assert.equal(await b.text(), 'cached-body');
   assert.equal(fetchMock.calls.rpc, rpc1, 'no extra RPC calls on cache hit');
   assert.equal(fetchMock.calls.ipfs, ipfs1, 'no extra IPFS calls on cache hit');
-  assert.equal(b.headers.get('x-ipfs-cid'), DONNOH_CID);
+  assert.equal(b.headers.get('x-ipfs-cid'), BERTUX_CID);
 });
 
 test('resolution cache is shared across paths under the same name', async () => {
   const cache = makeCache();
   const fetchMock = makeFetch({ rpc: rpcReturning(CH_IPFS), ipfs: (u) => new Response(u, { status: 200 }) });
-  await invoke('https://donnoh.ethic.domains/', { cache, fetchMock });
+  await invoke('https://bertux.ethic.domains/', { cache, fetchMock });
   const rpcAfterFirst = fetchMock.calls.rpc; // 2 (computeId + contenthash)
-  await invoke('https://donnoh.ethic.domains/about', { cache, fetchMock });
+  await invoke('https://bertux.ethic.domains/about', { cache, fetchMock });
   assert.equal(fetchMock.calls.rpc, rpcAfterFirst, 'second path reuses cached name→CID (no eth_calls)');
   assert.equal(fetchMock.calls.ipfs, 2, 'but each distinct path is fetched + cached separately');
 });
@@ -541,22 +541,22 @@ test('Swarm asset paths retain their MIME type and render inline', async () => {
 test('RPC failure → 502 no-store and is NOT cached (retry re-resolves)', async () => {
   const cache = makeCache();
   const fetchMock = makeFetch({ rpc: () => null }); // every RPC returns empty
-  const res = await invoke('https://donnoh.ethic.domains/', { cache, fetchMock });
+  const res = await invoke('https://bertux.ethic.domains/', { cache, fetchMock });
   assert.equal(res.status, 502);
   assert.match(res.headers.get('cache-control'), /no-store/);
   const rpc1 = fetchMock.calls.rpc;
-  await invoke('https://donnoh.ethic.domains/', { cache, fetchMock });
+  await invoke('https://bertux.ethic.domains/', { cache, fetchMock });
   assert.ok(fetchMock.calls.rpc > rpc1, 'failed resolution not cached → retried on next request');
 });
 
 test('IPFS unreachable → 504 no-store; resolution still cached', async () => {
   const cache = makeCache();
   const fetchMock = makeFetch({ rpc: rpcReturning(CH_IPFS), ipfs: () => new Response('err', { status: 500 }) });
-  const res = await invoke('https://donnoh.ethic.domains/', { cache, fetchMock });
+  const res = await invoke('https://bertux.ethic.domains/', { cache, fetchMock });
   assert.equal(res.status, 504);
   assert.match(res.headers.get('cache-control'), /no-store/);
   const rpc1 = fetchMock.calls.rpc, ipfs1 = fetchMock.calls.ipfs;
-  await invoke('https://donnoh.ethic.domains/', { cache, fetchMock });
+  await invoke('https://bertux.ethic.domains/', { cache, fetchMock });
   assert.equal(fetchMock.calls.rpc, rpc1, 'resolution was cached (no re-resolve)');
   assert.ok(fetchMock.calls.ipfs > ipfs1, 'but content fetch is retried (both gateways each time)');
 });
@@ -567,7 +567,7 @@ test('RPC failover: first endpoint down, second succeeds', async () => {
     rpc: (data, url) => url.includes('drpc') ? 'THROW' : rpcReturning(CH_IPFS)(data),
     ipfs: () => new Response('ok', { status: 200 }),
   });
-  const res = await invoke('https://donnoh.ethic.domains/', { cache, fetchMock });
+  const res = await invoke('https://bertux.ethic.domains/', { cache, fetchMock });
   assert.equal(res.status, 200);
   assert.ok(fetchMock.calls.rpcUrls.some((u) => u.includes('drpc')), 'tried the down endpoint');
   assert.ok(fetchMock.calls.rpcUrls.some((u) => u.includes('api.avax.network')), 'failed over to the next');
@@ -612,19 +612,19 @@ test('/api/version reports the deployed commit, uncached, with or without posts'
 test('cache expiry: after TTL the name is re-resolved', async () => {
   const cache = makeCache();
   const fetchMock = makeFetch({ rpc: rpcReturning(CH_IPFS), ipfs: () => new Response('v', { status: 200 }) });
-  await invoke('https://donnoh.ethic.domains/', { cache, fetchMock });
+  await invoke('https://bertux.ethic.domains/', { cache, fetchMock });
   const rpc1 = fetchMock.calls.rpc;
   cache.advance(301); // past RESOLVE_TTL and CONTENT_TTL (both 300s)
-  await invoke('https://donnoh.ethic.domains/', { cache, fetchMock });
+  await invoke('https://bertux.ethic.domains/', { cache, fetchMock });
   assert.ok(fetchMock.calls.rpc > rpc1, 're-resolved after cache expiry');
 });
 
 test('non-GET requests are not served from / written to the content cache', async () => {
   const cache = makeCache();
   const fetchMock = makeFetch({ rpc: rpcReturning(CH_IPFS), ipfs: () => new Response('p', { status: 200 }) });
-  await invoke('https://donnoh.ethic.domains/', { method: 'POST', cache, fetchMock });
+  await invoke('https://bertux.ethic.domains/', { method: 'POST', cache, fetchMock });
   // The content cache should hold nothing for this URL (only the resolution key exists).
-  const contentHit = await cache.match(new Request('https://donnoh.ethic.domains/'));
+  const contentHit = await cache.match(new Request('https://bertux.ethic.domains/'));
   assert.equal(contentHit, undefined);
 });
 
@@ -639,10 +639,10 @@ test('contenthash wins when a name has both records set', async () => {
           : null,
     ipfs: () => new Response('<h1>ipfs</h1>', { status: 200, headers: { 'content-type': 'text/html' } }),
   });
-  const res = await invoke('https://donnoh.ethic.domains/', { cache, fetchMock });
+  const res = await invoke('https://bertux.ethic.domains/', { cache, fetchMock });
   assert.equal(res.status, 200);
   assert.equal(await res.text(), '<h1>ipfs</h1>');
-  assert.equal(res.headers.get('x-ipfs-cid'), DONNOH_CID);
+  assert.equal(res.headers.get('x-ipfs-cid'), BERTUX_CID);
   assert.equal(res.headers.get('x-web3-contract'), null, 'never reached the web3 path');
 });
 
@@ -1297,7 +1297,7 @@ test('configured IPFS gateway applies to every name and overrides transport CSP 
 
 test('immutable IPFS cache survives upstream outages while name changes select a new CID', async () => {
   const cache = makeCache(); let failing = false, changed = false;
-  const replacement = CH_IPFS.replace(DONNOH_CH.slice(-8), DONNOH_CH.slice(-8) === '00000000' ? '00000001' : '00000000');
+  const replacement = CH_IPFS.replace(BERTUX_CH.slice(-8), BERTUX_CH.slice(-8) === '00000000' ? '00000001' : '00000000');
   const fetchMock = makeFetch({ rpc: (...args) => rpcReturning(changed ? replacement : CH_IPFS)(...args), ipfs: () => new Response(failing ? 'offline' : 'immutable content', { status: failing ? 503 : 200 }) });
   const env = { IPFS_GATEWAYS: '["https://cache-test.example"]' };
   const first = await invoke('https://cached.ethic.domains/', { cache, fetchMock, env: { ...env } });
@@ -1317,22 +1317,22 @@ test('immutable IPFS cache survives upstream outages while name changes select a
 
 test('plain HTTP is redirected to HTTPS, path and query kept', async () => {
   const fetchMock = makeFetch({ rpc: () => 'SHOULD NOT BE CALLED' });
-  const res = await invoke('http://donnoh.ethic.domains/a/b?c=1', { cache: makeCache(), fetchMock });
+  const res = await invoke('http://bertux.ethic.domains/a/b?c=1', { cache: makeCache(), fetchMock });
   assert.equal(res.status, 301);
-  assert.equal(res.headers.get('location'), 'https://donnoh.ethic.domains/a/b?c=1');
+  assert.equal(res.headers.get('location'), 'https://bertux.ethic.domains/a/b?c=1');
   assert.equal(fetchMock.calls.rpc, 0);
 });
 
 test('a page missing from the site is a 404, not the outage page', async () => {
   const fetchMock = makeFetch({ rpc: rpcReturning(CH_IPFS), ipfs: () => new Response('no link named "nope"', { status: 404 }) });
-  const res = await invoke('https://donnoh.ethic.domains/nope', { cache: makeCache(), fetchMock });
+  const res = await invoke('https://bertux.ethic.domains/nope', { cache: makeCache(), fetchMock });
   assert.equal(res.status, 404);
-  assert.match(await res.text(), /doesn't exist on <b>donnoh\.avax<\/b>/);
+  assert.match(await res.text(), /doesn't exist on <b>bertux\.avax<\/b>/);
 });
 
 test('transient error pages retry themselves and are never cached', async () => {
   const fetchMock = makeFetch({ rpc: () => null }); // every endpoint answers garbage → RPC failure
-  const res = await invoke('https://donnoh.ethic.domains/', { cache: makeCache(), fetchMock });
+  const res = await invoke('https://bertux.ethic.domains/', { cache: makeCache(), fetchMock });
   assert.equal(res.status, 502);
   assert.match(res.headers.get('cache-control'), /no-store/);
   assert.equal(res.headers.get('retry-after'), '2');
@@ -1342,7 +1342,7 @@ test('transient error pages retry themselves and are never cached', async () => 
   assert.match(html, /t\.length>=3/, 'bounded to three retries a minute');
 
   const down = makeFetch({ rpc: rpcReturning(CH_IPFS), ipfs: () => new Response('x', { status: 502 }) });
-  const fetchFailed = await invoke('https://donnoh.ethic.domains/', { cache: makeCache(), fetchMock: down });
+  const fetchFailed = await invoke('https://bertux.ethic.domains/', { cache: makeCache(), fetchMock: down });
   assert.equal(fetchFailed.status, 504);
   assert.match(await fetchFailed.text(), /location\.reload\(\)/);
 });
@@ -1430,19 +1430,19 @@ test('when a fresh lookup fails, the last known site is served', async () => {
   let rpcUp = true;
   const fetchMock = makeFetch({
     rpc: (data) => (rpcUp ? rpcReturning(CH_IPFS)(data) : null),
-    ipfs: () => new Response('<h1>donnoh</h1>', { status: 200, headers: { 'content-type': 'text/html' } }),
+    ipfs: () => new Response('<h1>bertux</h1>', { status: 200, headers: { 'content-type': 'text/html' } }),
   });
-  assert.equal((await invoke('https://donnoh.ethic.domains/', { cache, fetchMock })).status, 200);
+  assert.equal((await invoke('https://bertux.ethic.domains/', { cache, fetchMock })).status, 200);
 
   rpcUp = false;
   cache.advance(3600); // past the 5-minute resolution entry, within the 7-day last-known entry
-  const res = await invoke('https://donnoh.ethic.domains/other', { cache, fetchMock });
+  const res = await invoke('https://bertux.ethic.domains/other', { cache, fetchMock });
   assert.equal(res.status, 200);
-  assert.equal(await res.text(), '<h1>donnoh</h1>');
-  assert.ok(fetchMock.calls.ipfsUrls.at(-1).includes(DONNOH_CID));
+  assert.equal(await res.text(), '<h1>bertux</h1>');
+  assert.ok(fetchMock.calls.ipfsUrls.at(-1).includes(BERTUX_CID));
 
   cache.advance(8 * 86400); // past the last-known entry too
-  assert.equal((await invoke('https://donnoh.ethic.domains/', { cache, fetchMock })).status, 502);
+  assert.equal((await invoke('https://bertux.ethic.domains/', { cache, fetchMock })).status, 502);
 });
 
 test('once a lookup says the website is gone, an outage does not bring the old site back', async () => {
@@ -1452,14 +1452,14 @@ test('once a lookup says the website is gone, an outage does not bring the old s
     rpc: (data) => (state === 'down' ? null : rpcReturning(state === 'site' ? CH_IPFS : CH_NONE)(data)),
     ipfs: () => new Response('<h1>previous owner</h1>', { status: 200, headers: { 'content-type': 'text/html' } }),
   });
-  assert.equal((await invoke('https://donnoh.ethic.domains/', { cache, fetchMock })).status, 200);
+  assert.equal((await invoke('https://bertux.ethic.domains/', { cache, fetchMock })).status, 200);
   state = 'gone'; // expired, re-registered or cleared: the chain now says there is no website
   cache.advance(301);
-  const gone = await invoke('https://donnoh.ethic.domains/', { cache, fetchMock });
+  const gone = await invoke('https://bertux.ethic.domains/', { cache, fetchMock });
   assert.notEqual(await gone.text(), '<h1>previous owner</h1>');
   state = 'down';
   cache.advance(61);
-  const res = await invoke('https://donnoh.ethic.domains/', { cache, fetchMock });
+  const res = await invoke('https://bertux.ethic.domains/', { cache, fetchMock });
   assert.equal(res.status, 502);
   assert.doesNotMatch(await res.text(), /previous owner/);
 });
@@ -1500,7 +1500,7 @@ test('RPC_TOKEN is sent as a Bearer token to RPC_URL and never to the public end
     },
     ipfs: () => new Response('ok', { status: 200 }),
   });
-  const res = await invoke('https://donnoh.ethic.domains/', {
+  const res = await invoke('https://bertux.ethic.domains/', {
     cache: makeCache(), fetchMock, env: { RPC_URL: privateRpc, RPC_TOKEN: ' s3cret ' },
   });
   assert.equal(res.status, 200);
@@ -1712,7 +1712,7 @@ function fakePostIndex({ posts = [POST_A, POST_B], fail = false, postReplies } =
         { name: 'junk.avax', mark: 'cc', time: 1, avatar: 'javascript:alert(1)', token: '0x' + 'cc'.repeat(32) },
       ]
     }),
-    networkStats: answer('networkStats', { ready: true, block: 26270000, names: 4382, subdomains: 120, burnedWei: '1500000000000000000', lengths: { 3: 10 }, sites: ['donnoh'] }),
+    networkStats: answer('networkStats', { ready: true, block: 26270000, names: 4382, subdomains: 120, burnedWei: '1500000000000000000', lengths: { 3: 10 }, sites: ['bertux'] }),
   };
   return { calls, getByName: (name) => { calls.push(['getByName', name]); return stub; } };
 }
@@ -1769,7 +1769,7 @@ test('/api/stats serves the network stats from the index, cached for a minute', 
   assert.equal(res.headers.get('access-control-allow-origin'), '*');
   const body = await res.json();
   assert.equal(body.names, 4382);
-  assert.deepEqual(body.sites, ['donnoh']);
+  assert.deepEqual(body.sites, ['bertux']);
   assert.ok(POST_INDEX.calls.some(([name]) => name === 'networkStats'));
 });
 
@@ -2038,7 +2038,7 @@ test('the Atom feed carries rendered, escaped post bodies', async () => {
 test('posts only exist on profile pages: a name with a website serves its own /posts paths', async () => {
   const POST_INDEX = fakePostIndex();
   const fetchMock = makeFetch({ rpc: rpcReturning(CH_IPFS), ipfs: () => new Response('site page', { status: 200 }) });
-  const res = await invoke('https://donnoh.ethic.domains/posts/a1a1a1a1a1a1', { cache: makeCache(), fetchMock, env: { POST_INDEX } });
+  const res = await invoke('https://bertux.ethic.domains/posts/a1a1a1a1a1a1', { cache: makeCache(), fetchMock, env: { POST_INDEX } });
   assert.equal(await res.text(), 'site page');
   assert.equal(POST_INDEX.calls.length, 0);
 });
@@ -2150,24 +2150,24 @@ test('the every-minute cron syncs the post index; the daily one checks endpoints
 test('storage paths cannot leave the name\'s content root (encoded slashes, encoded dot segments)', async () => {
   const fetchMock = makeFetch({ rpc: rpcReturning(CH_IPFS), ipfs: () => new Response('<h1>other cid</h1>', { status: 200, headers: { 'content-type': 'text/html' } }) });
   for (const path of ['/..%2Fbafyattacker/evil.html', '/%2e%2e%2fbafyattacker/x', '/a/..%5Cb', '/x%2fy']) {
-    const res = await invoke(`https://donnoh.ethic.domains${path}`, { cache: makeCache(), fetchMock });
+    const res = await invoke(`https://bertux.ethic.domains${path}`, { cache: makeCache(), fetchMock });
     assert.equal(res.status, 400, path);
   }
   assert.equal(fetchMock.calls.ipfs, 0, 'nothing was fetched upstream');
-  const ok = await invoke('https://donnoh.ethic.domains/a%20b/c.html', { cache: makeCache(), fetchMock });
+  const ok = await invoke('https://bertux.ethic.domains/a%20b/c.html', { cache: makeCache(), fetchMock });
   assert.equal(ok.status, 200, 'ordinary percent-encoding still works');
-  assert.ok(fetchMock.calls.ipfsUrls.at(-1).endsWith(`/ipfs/${DONNOH_CID}/a%20b/c.html`), fetchMock.calls.ipfsUrls.at(-1));
+  assert.ok(fetchMock.calls.ipfsUrls.at(-1).endsWith(`/ipfs/${BERTUX_CID}/a%20b/c.html`), fetchMock.calls.ipfsUrls.at(-1));
 });
 
 test('a gateway redirect out of the content root is not served', async () => {
   const away = new Response('<h1>other cid</h1>', { status: 200 });
   Object.defineProperty(away, 'url', { value: 'https://ipfs.io/ipfs/bafyattacker/evil.html' });
   const fetchMock = makeFetch({ rpc: rpcReturning(CH_IPFS), ipfs: () => away });
-  const res = await invoke('https://donnoh.ethic.domains/x.html', { cache: makeCache(), fetchMock });
+  const res = await invoke('https://bertux.ethic.domains/x.html', { cache: makeCache(), fetchMock });
   assert.equal(res.status, 404);
-  const sub = new Response('<h1>donnoh</h1>', { status: 200 });
-  Object.defineProperty(sub, 'url', { value: `https://${DONNOH_CID}.ipfs.dweb.link/x.html` });
-  const ok = await invoke('https://donnoh.ethic.domains/x.html', { cache: makeCache(), fetchMock: makeFetch({ rpc: rpcReturning(CH_IPFS), ipfs: () => sub }) });
+  const sub = new Response('<h1>bertux</h1>', { status: 200 });
+  Object.defineProperty(sub, 'url', { value: `https://${BERTUX_CID}.ipfs.dweb.link/x.html` });
+  const ok = await invoke('https://bertux.ethic.domains/x.html', { cache: makeCache(), fetchMock: makeFetch({ rpc: rpcReturning(CH_IPFS), ipfs: () => sub }) });
   assert.equal(ok.status, 200, 'a subdomain gateway redirect for the same CID is fine');
 });
 
@@ -2179,7 +2179,7 @@ test('the visitor\'s Accept header is not forwarded to storage gateways', async 
     return fetchMock(input, init);
   };
   wrapped.calls = fetchMock.calls;
-  await invoke('https://donnoh.ethic.domains/', { cache: makeCache(), fetchMock: wrapped, headers: { accept: 'application/vnd.ipld.raw' } });
+  await invoke('https://bertux.ethic.domains/', { cache: makeCache(), fetchMock: wrapped, headers: { accept: 'application/vnd.ipld.raw' } });
   assert.equal(seen, '*/*');
 });
 
@@ -2261,7 +2261,7 @@ test('cards: a post’s card names the post; unknown posts and named websites ar
 
   // A name with its own website serves its own files there; the gateway adds nothing to it.
   const site = makeFetch({ rpc: rpcReturning(CH_IPFS), ipfs: () => new Response('site file', { status: 200 }) });
-  const own = await invoke('https://donnoh.ethic.domains/.well-known/dens-card.png', { cache: makeCache(), fetchMock: site });
+  const own = await invoke('https://bertux.ethic.domains/.well-known/dens-card.png', { cache: makeCache(), fetchMock: site });
   assert.equal(await own.text(), 'site file');
 });
 

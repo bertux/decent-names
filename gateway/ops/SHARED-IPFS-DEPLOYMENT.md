@@ -45,21 +45,21 @@ Validation:
   recovery, missing content and all-hung deadlines covered.
 - Cached content serves during a simulated upstream outage, but a changed name
   record must fetch the new CID instead of returning the old cached site.
-- Public node transport returned both the chat CID and donnoh's unrelated CID.
+- Public node transport returned both the chat CID and bertux's unrelated CID.
 - Direct transport HTML SHA256 matches the pinned build exactly.
 - Transport POST:403 and administrative route:404. CSP sandbox is present.
 - With a simulated unavailable home endpoint, actual public gateway retrieval
   returned the chat HTML in 511–704ms during these probes. This tests fallback
   routing and live remote retrieval, not a physical outage of the sole pinning node.
 - Live DeNS cold-query probes returned HTTP200 for ethchat.ethic.domains and
-  donnoh.ethic.domains after the initial shared-path deployment.
+  bertux.ethic.domains after the initial shared-path deployment.
 
 Previous Worker: e8f36727-f110-43b9-b539-3146be61476d.
 Initial shared path: bb14611e-6d24-4041-a728-7340f5660a30.
 Final upload (with immutable cache retention): e8b30740-b480-4f62-ade3-935bf5bec41a.
 Check deployments before rollback. The nginx original was backed up to
 /root/service-backups/dens-shared-ipfs-20260907/test-chat.conf on rpi.
-Source worktree: /Users/donnoh/hobby/dens-gateway-fallback.
+Source worktree: /Users/bertux/hobby/dens-gateway-fallback.
 
 Final version e8b30740-b480-4f62-ade3-935bf5bec41a was deployed at 100%.
 67 final tests passed. Three fresh-query browser visits to the live chat each

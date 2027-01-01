@@ -32,7 +32,7 @@ You need the Cloudflare account that manages the `ethic.domains` zone.
    `wrangler.toml` declares the `RpcBroker` Durable Object as well as the route, so deploy this
    directory rather than pasting only `worker.js` into the dashboard editor.
 
-3. **Test:** open a name that has a website set, e.g. `https://donnoh.ethic.domains/`.
+3. **Test:** open a name that has a website set, e.g. `https://bertux.ethic.domains/`.
 
 ## Notes
 

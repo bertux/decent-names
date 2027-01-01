@@ -1345,7 +1345,7 @@ export default {
     // Otherwise only subdomains of a name domain.
     const base = NAME_DOMAINS.find((domain) => host.endsWith('.' + domain));
     if (!base) return page('DeNS gateway', '<p>Not a DeNS name.</p>', 404);
-    const sub = host.slice(0, -(base.length + 1)); // "donnoh", "diff", "a.b", …
+    const sub = host.slice(0, -(base.length + 1)); // "bertux", "diff", "a.b", …
     if (!sub) return page('DeNS gateway', '<p>Not a DeNS name.</p>', 404);
     if (sub === POSTS_LABEL) return servePostsHost(request, url, env, ctx, route, base);
 

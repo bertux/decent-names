@@ -708,7 +708,7 @@ contract DeNSPostsForkTest is Test {
         if (!vm.envOr("FORK_TESTS", false)) return;
         vm.createSelectFork("main3");
         DeNSPosts posts = new DeNSPosts(IDeNSPostsNameNFT(NAME_NFT));
-        uint256 tokenId = NameNFT(NAME_NFT).computeId("donnoh.avax");
+        uint256 tokenId = NameNFT(NAME_NFT).computeId("bertux.avax");
         address owner = NameNFT(NAME_NFT).ownerOf(tokenId);
         address publisher = makeAddr("publisher");
         bytes32 blob = bytes32(uint256(0x01) << 248 | 0xf0);

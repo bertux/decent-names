@@ -4,19 +4,19 @@ import { SUPPORTED_CHAINS } from './constants';
 import {
   configureProvider,
   isEvmAddress,
-  isGweiDomain,
+  isAvaxDomain,
   resolveAddress,
   resolveDomain,
 } from './resolver';
 
 /**
- * Resolve .gwei names and primary names inside MetaMask.
+ * Resolve .avax names and primary names inside MetaMask.
  *
- * The Snap only reads the GNS contract through MetaMask's provider. It does not
+ * The Snap only reads the DeNS contract through MetaMask's provider. It does not
  * use an external API, request accounts, or persist lookup data.
  *
  * @param request - MetaMask name-lookup request.
- * @returns A forward or reverse GNS resolution, or null when unsupported or
+ * @returns A forward or reverse DeNS resolution, or null when unsupported or
  * not found.
  */
 export const onNameLookup: OnNameLookupHandler = async (request) => {
@@ -25,7 +25,7 @@ export const onNameLookup: OnNameLookupHandler = async (request) => {
 
   if (
     !chain ||
-    (domain && !isGweiDomain(domain)) ||
+    (domain && !isAvaxDomain(domain)) ||
     (address && !isEvmAddress(address))
   ) {
     return null;
@@ -44,7 +44,7 @@ export const onNameLookup: OnNameLookupHandler = async (request) => {
       return resolution ? { resolvedDomains: [resolution] } : null;
     }
   } catch (error) {
-    console.error('GNS name lookup failed:', error);
+    console.error('DeNS name lookup failed:', error);
   }
 
   return null;

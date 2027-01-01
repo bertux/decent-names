@@ -16,7 +16,7 @@ interface INameNFTFull {
     function ownerOf(uint256 tokenId) external view returns (address);
     function getFee(uint256 length) external view returns (uint256);
     function getPremium(uint256 tokenId) external view returns (uint256);
-    function computeId(string calldata fullName) external pure returns (uint256);
+    function computeId(string calldata fullName) external view returns (uint256);
     function approve(address to, uint256 tokenId) external;
     function setApprovalForAll(address operator, bool approved) external;
     function safeTransferFrom(address from, address to, uint256 tokenId) external;
@@ -35,8 +35,8 @@ interface IERC20 {
 }
 
 /// @title SubdomainRegistrar Fork Tests
-/// @notice Tests SubdomainRegistrar against the Gwei Name Service (NameNFT) on a mainnet fork.
-///         gwei isn't deployed on mainnet yet, so the parent NameNFT is deployed fresh and
+/// @notice Tests SubdomainRegistrar against the Decent Name Service (NameNFT) on a mainnet fork.
+///         DeNS isn't deployed on mainnet yet, so the parent NameNFT is deployed fresh and
 ///         injected into the registrar via constructor; everything else — including real
 ///         mainnet USDC for the ERC20 fee / gating tests — is unchanged from upstream.
 ///         Covers escrow mode, flash mode, ETH/ERC20 fees, gating, withdrawals, and all
@@ -58,7 +58,9 @@ contract SubdomainRegistrarTest is Test {
     function setUp() public {
         vm.createSelectFork(vm.rpcUrl("main"));
 
-        nft = new NameNFT();
+        nft = new NameNFT(
+            "avax", 0.5 ether, 0.1 ether, 0.05 ether, 0.01 ether, 0.0005 ether, address(0), address(0)
+        );
         nameNFT = INameNFTFull(address(nft));
         registrar = new SubdomainRegistrar(INameNFT(address(nft)));
 
@@ -83,7 +85,7 @@ contract SubdomainRegistrarTest is Test {
         nameNFT.commit(commitment);
         vm.warp(block.timestamp + 61);
 
-        tokenId = nameNFT.computeId(string.concat(label, ".gwei"));
+        tokenId = nameNFT.computeId(string.concat(label, ".avax"));
         uint256 fee = nameNFT.getFee(bytes(label).length) + nameNFT.getPremium(tokenId);
 
         vm.prank(to);

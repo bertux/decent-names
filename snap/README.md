@@ -1,13 +1,13 @@
-# Gwei Name Service Snap
+# Decent Name Service Snap
 
-This MetaMask Snap adds forward and reverse GNS resolution to MetaMask:
+This MetaMask Snap adds forward and reverse DeNS resolution to MetaMask:
 
-- `name.gwei` resolves to its active Ethereum address.
-- An Ethereum address resolves to its forward-confirmed primary `.gwei` name.
-- Ethereum mainnet and Sepolia are supported.
+- `name.avax` resolves to its active Avalanche address.
+- An Avalanche address resolves to its forward-confirmed primary `.avax` name.
+- Avalanche mainnet and Fuji are supported.
 
 The Snap reads the immutable `NameNFT` contract through MetaMask's own
-Ethereum provider. It does not use an external API or RPC endpoint, request
+Avalanche provider. It does not use an external API or RPC endpoint, request
 wallet accounts, access the internet, or store lookup data.
 
 ## Development
@@ -30,7 +30,7 @@ await ethereum.request({
 });
 ```
 
-You can then enter a `.gwei` name in MetaMask's recipient field. MetaMask also
+You can then enter a `.avax` name in MetaMask's recipient field. MetaMask also
 uses the Snap for reverse lookups when it displays addresses.
 
 ## Checks
@@ -46,13 +46,13 @@ mock only the underlying JSON-RPC responses.
 ## Publishing
 
 The production Snap identifier is
-`npm:@donnoh/gwei-name-service-snap`. Install it from a compatible dapp with:
+`npm:@babadev/decent-name-service-snap`. Install it from a compatible dapp with:
 
 ```js
 await ethereum.request({
   method: 'wallet_requestSnaps',
   params: {
-    'npm:@donnoh/gwei-name-service-snap': {},
+    'npm:@babadev/decent-name-service-snap': {},
   },
 });
 ```

@@ -10,14 +10,14 @@ record are removed. Backups: `/root/service-backups/test-chat-retire-20261025/` 
 (the old nginx file, the tunnel config, and `/srv/test-chat` as a tarball). The rest of this
 file is the original 2026-09-07 record.
 
-Scope: every GNS IPFS/IPNS site, with no name/CID selection exceptions.
+Scope: every DeNS IPFS/IPNS site, with no name/CID selection exceptions.
 The current chat contenthash and frontend files are unchanged.
 
 The shared HTTPS transport uses the existing test-chat.slopo.net tunnel and
 forwards GET/HEAD /ipfs/* and /ipns/* to the existing Kubo gateway at
 192.168.10.140:8082. It has separate rate/concurrency limits and an 8-second
 upstream read timeout. It rejects writes and does not expose /api/v0/*.
-Direct browser visits are sandboxed. The GNS Worker replaces transport security
+Direct browser visits are sandboxed. The DeNS Worker replaces transport security
 headers with its existing per-name policy. Kubo and cloudflared were not restarted;
 nginx received a graceful reload. RPC handling and other tunnel routes are unchanged.
 
@@ -45,21 +45,21 @@ Validation:
   recovery, missing content and all-hung deadlines covered.
 - Cached content serves during a simulated upstream outage, but a changed name
   record must fetch the new CID instead of returning the old cached site.
-- Public node transport returned both the chat CID and donnoh's unrelated CID.
+- Public node transport returned both the chat CID and bertux's unrelated CID.
 - Direct transport HTML SHA256 matches the pinned build exactly.
 - Transport POST:403 and administrative route:404. CSP sandbox is present.
 - With a simulated unavailable home endpoint, actual public gateway retrieval
   returned the chat HTML in 511–704ms during these probes. This tests fallback
   routing and live remote retrieval, not a physical outage of the sole pinning node.
-- Live GNS cold-query probes returned HTTP200 for ethchat.gwei.domains and
-  donnoh.gwei.domains after the initial shared-path deployment.
+- Live DeNS cold-query probes returned HTTP200 for ethchat.ethic.domains and
+  bertux.ethic.domains after the initial shared-path deployment.
 
 Previous Worker: e8f36727-f110-43b9-b539-3146be61476d.
 Initial shared path: bb14611e-6d24-4041-a728-7340f5660a30.
 Final upload (with immutable cache retention): e8b30740-b480-4f62-ade3-935bf5bec41a.
 Check deployments before rollback. The nginx original was backed up to
-/root/service-backups/gns-shared-ipfs-20260907/test-chat.conf on rpi.
-Source worktree: /Users/donnoh/hobby/gwei-gateway-fallback.
+/root/service-backups/dens-shared-ipfs-20260907/test-chat.conf on rpi.
+Source worktree: /Users/bertux/hobby/dens-gateway-fallback.
 
 Final version e8b30740-b480-4f62-ade3-935bf5bec41a was deployed at 100%.
 67 final tests passed. Three fresh-query browser visits to the live chat each
@@ -67,5 +67,5 @@ returned HTTP200 and the correct CID, displayed gmgm, and had no uncaught errors
 Observed document TTFB: 167ms, 261ms, 153ms. First browser DOM readiness still
 included local network/asset delay (3.18s); the subsequent visits were 275ms and
 165ms. These are observations, not an uptime or end-to-end latency guarantee.
-The live app.js checksum matches the user's published candidate. A second GNS
+The live app.js checksum matches the user's published candidate. A second DeNS
 site returned200 in0.86s, and the unchanged RPC route returned the correct chain.

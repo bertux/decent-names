@@ -15,7 +15,7 @@ import { avatarModel, encodePng, rgb, textOn } from './profile-page.js';
 export const CARD_WIDTH = 1200, CARD_HEIGHT = 630;
 const W = CARD_WIDTH, H = CARD_HEIGHT, STRIDE = W + 1; // each scanline starts with its filter byte
 const PAD = 72;
-const INK_BG = '#161616'; // SHARE_BGS[0] in dapp/gweiNS.html
+const INK_BG = '#161616'; // SHARE_BGS[0] in dapp/deNS.html
 // Palette slots: 0 is the background, then the text colour (black or white) mixed over it at these strengths.
 const DOT = 1, INK = 2, MARK = 3, SOFT = 4, MUTED = 5, PILL = 6;
 const MIXES = [0, 0.045, 1, 0.92, 0.78, 0.6, 0.14];
@@ -141,7 +141,7 @@ function fitText(f, list, max, maxLines, breakAfter = / /) {
 }
 
 // A name as large as fits: one line if possible, else broken after its dots, and as a last resort cut
-// in the middle so its end (".gwei", the parent name) stays readable.
+// in the middle so its end (".avax", the parent name) stays readable.
 const NAME_FITS = [[10, 1], [9, 1], [8, 1], [7, 1], [6, 1], [5, 1], [5, 2], [4, 2], [3, 2], [3, 3]];
 function fitName(f, name, maxPx, maxScale = 10) {
   const list = clusters(f, name);
@@ -202,7 +202,7 @@ function drawLine(raw, f, line, x, y, scale, color, bold = 0) {
 }
 const boldFor = (scale) => (scale >= 4 ? Math.round(scale / 2) : scale >= 2 ? 1 : 0);
 
-// The generated avatar's 9x9 mark, or the G of the GNS logo (gns-icon.svg), at `cell` pixels per cell.
+// The generated avatar's 9x9 mark, or the G of the DeNS logo (dens-icon.svg), at `cell` pixels per cell.
 function drawMark(raw, cells, x, y, cell) {
   for (const [cx, cy] of cells) fill(raw, x + cx * cell, y + cy * cell, cell, cell, MARK);
 }
@@ -303,7 +303,7 @@ export async function renderCard(card) {
 
   // The brand, as on the dapp's share card; then the bottom row: badges at the right, the address.
   drawLogo(raw, PAD, PAD - 8, 3.2, MUTED);
-  drawLine(raw, f, clusters(f, 'gwei name service'), PAD + 50, PAD - 12, 2, MUTED, 1);
+  drawLine(raw, f, clusters(f, 'decent name service'), PAD + 50, PAD - 12, 2, MUTED, 1);
   const pillsLeft = card.badges?.length ? drawPills(raw, f, card.badges, W - PAD, H - PAD - 40) : W - PAD;
   const footer = clusters(f, card.footer || card.host || '');
   if (footer.length) drawLine(raw, f, fitText(f, footer, Math.floor((pillsLeft - 24 - PAD) / 2), 1)[0], PAD, H - PAD - 34, 2, MUTED, 1);

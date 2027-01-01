@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""The gwei.domains publisher for GNS posts (posts/SPEC.md).
+"""The ethic.domains publisher for DeNS posts (posts/SPEC.md).
 
 An author builds the blob for their post, computes its versioned hash and authorizes the post on
-GnsPosts against that hash, putting a fee in escrow for this publisher. The publisher fetches the
+DeNSPosts against that hash, putting a fee in escrow for this publisher. The publisher fetches the
 post's bytes from the gateway API, rebuilds the same blob, checks that its versioned hash is the one
-the author named, and sends a blob transaction (up to six blobs) calling GnsPosts.publish(), which
+the author named, and sends a blob transaction (up to six blobs) calling DeNSPosts.publish(), which
 pays out the escrow for exactly those blobs in the same transaction. It also keeps a copy of every
 blob that carries an authorized post, from any publisher, pinned on the local IPFS node after
 checking it against its versioned hash.
@@ -16,10 +16,10 @@ become refundable doesn't count, so an author taking it back can't leave a sent 
 It holds a hot key with a small balance and talks only to the local node, the gateway API and the
 local IPFS API. State lives in one SQLite file.
 
-  gwei_poster.py keygen PATH   create a key file (mode 0400) and print its address
-  gwei_poster.py address       print the configured key's address
-  gwei_poster.py status        print balance, cursor and job counts
-  gwei_poster.py run           publish forever
+  dens_poster.py keygen PATH   create a key file (mode 0400) and print its address
+  dens_poster.py address       print the configured key's address
+  dens_poster.py status        print balance, cursor and job counts
+  dens_poster.py run           publish forever
 """
 
 import hashlib
@@ -38,7 +38,7 @@ import ckzg
 from coincurve import PrivateKey
 from Crypto.Hash import keccak as _keccak
 
-log = logging.getLogger("gwei-poster")
+log = logging.getLogger("dens-poster")
 
 T_AUTHORIZED = "0x521590a9cca024d1ff93e37c9ee8f521cee9c2da79903939763c3c34bdb7eb28"  # PostAuthorized(uint256,bytes32,address,bytes32,address,uint256)
 T_BLOB_PUBLISHED = "0xb51cc50f0049ae8836824f5ee55fbae269ff6cf4ff8fc6390b721310d5ade99b"  # BlobPublished(bytes32,address,uint256)
@@ -49,7 +49,7 @@ SEL_DELIVERED = "e495f1d4"  # delivered(bytes32) -> bool
 FIELD_ELEMENTS = 4096
 BLOB_BYTES = FIELD_ELEMENTS * 32
 PAYLOAD_BYTES = FIELD_ELEMENTS * 31
-MAGIC = b"gwei\x01"
+MAGIC = b"dens\x01"
 MAX_POST_BYTES = PAYLOAD_BYTES - len(MAGIC) - 3
 BLOB_GAS = 131072
 GWEI = 10**9
@@ -109,7 +109,7 @@ def _rlp_length(length: int, offset: int) -> bytes:
 
 # --- formats (gateway/posts-format.js) -------------------------------------------------------------
 def encode_blob(posts: list) -> bytes:
-    """Posts → one blob in the "gwei" v1 container. A post's own blob is encode_blob([post])."""
+    """Posts → one blob in the "dens" v1 container. A post's own blob is encode_blob([post])."""
     payload = bytearray(MAGIC)
     for post in posts:
         if not 0 < len(post) <= MAX_POST_BYTES:
@@ -149,7 +149,7 @@ def blob_hash(blob: bytes, setup) -> str:
 
 
 def escrow_key(blob_hash_hex: str, publisher: str) -> bytes:
-    """GnsPosts.escrowKey: keccak256(abi.encode(blobHash, publisher))."""
+    """DeNSPosts.escrowKey: keccak256(abi.encode(blobHash, publisher))."""
     return keccak(bytes.fromhex(blob_hash_hex[2:]) + bytes(12) + bytes.fromhex(publisher[2:]))
 
 
@@ -237,7 +237,7 @@ class RpcError(Exception):
 
 
 def http(url, data=None, headers=None, timeout=20, method=None):
-    request = urllib.request.Request(url, data=data, method=method, headers={"user-agent": "gwei-poster", **(headers or {})})
+    request = urllib.request.Request(url, data=data, method=method, headers={"user-agent": "dens-poster", **(headers or {})})
     with urllib.request.urlopen(request, timeout=timeout) as response:
         return response.status, response.read()
 
@@ -501,12 +501,12 @@ class Poster:
         gas = gas_limit(n)
         caps = fee_caps(paid, gas, n, base_fee, tip, blob_base_fee)
         if caps is None:
-            self.alert("underpaid", "gwei poster waiting", f"{n} blobs hold {paid} wei, not enough headroom at current prices")
+            self.alert("underpaid", "DeNS poster waiting", f"{n} blobs hold {paid} wei, not enough headroom at current prices")
             return None
         max_fee, max_blob_fee = caps
         balance = int(self.rpc("eth_getBalance", self.signer.address, "latest"), 16)
         if balance < worst_case(gas, max_fee, max_blob_fee, n):
-            self.alert("balance", "gwei poster needs ETH",
+            self.alert("balance", "DeNS poster needs ETH",
                        f"{self.signer.address} has {balance} wei, a batch needs {worst_case(gas, max_fee, max_blob_fee, n)} up front")
             return None
         nonce = int(self.rpc("eth_getTransactionCount", self.signer.address, "latest"), 16)
@@ -568,7 +568,7 @@ class Poster:
             for vh in json.loads(hashes_json):
                 self.pin(vh)
         else:
-            self.alert("reverted", "gwei poster transaction reverted", tx_hash)
+            self.alert("reverted", "DeNS poster transaction reverted", tx_hash)
 
     def reconcile(self, head):
         """Settle sent transactions. Returns True while one is still pending."""
@@ -598,7 +598,7 @@ class Poster:
                 self.db.execute("UPDATE txs SET status = 'dropped' WHERE hash = ?", (tx_hash,))
                 for vh in json.loads(hashes_json):
                     self.db.execute("UPDATE jobs SET status = 'new' WHERE blob = ? AND status = 'sent'", (vh,))
-            self.alert("dropped", "gwei poster nonce used elsewhere", f"nonce {nonce} was used by a transaction it did not send")
+            self.alert("dropped", "DeNS poster nonce used elsewhere", f"nonce {nonce} was used by a transaction it did not send")
             return False
         tx_hash, _, hashes_json, tip, max_fee, max_blob_fee, gas, paid, sent_block, replacements = same_nonce[-1]
         tip, max_fee, max_blob_fee, paid = int(tip), int(max_fee), int(max_blob_fee), int(paid)
@@ -614,7 +614,7 @@ class Poster:
             row = self.db.execute("SELECT payers FROM jobs WHERE blob = ?", (vh,)).fetchone()
             safe += self.safe_paid(vh, json.loads(row[0]) if row else [], chain_time) or 0
         if worst_case(gas, max_fee, max_blob_fee, len(hashes)) > safe:
-            self.alert("deadline", "gwei poster transaction near its refund deadline",
+            self.alert("deadline", "DeNS poster transaction near its refund deadline",
                        f"{tx_hash} is still pending and its fees are about to become refundable; not resending it", every=86400)
             return True
         blobs = [bytes(self.db.execute("SELECT bytes FROM blobs WHERE vh = ?", (vh,)).fetchone()[0]) for vh in hashes]
@@ -625,7 +625,7 @@ class Poster:
         bump = (2 * tip, max(2 * max_fee, 2 * base_fee + 2 * tip), max(2 * max_blob_fee, 2 * blob_base_fee))
         if (not priced_out and waited < REPLACE_STALE_BLOCKS) or worst_case(gas, bump[1], bump[2], len(blobs)) > safe:
             if priced_out:
-                self.alert("stuck", "gwei poster waiting for fees to fall",
+                self.alert("stuck", "DeNS poster waiting for fees to fall",
                            f"{tx_hash} is priced out and a replacement would cost more than its blobs hold", every=86400)
             elif head - self.rebroadcasts.get(tx_hash, sent_block) >= REBROADCAST_AFTER_BLOCKS:
                 # Nodes may drop a waiting transaction from their pool; resend the identical bytes.
@@ -651,7 +651,7 @@ class Poster:
 
     # IPFS copies
     def ipfs_add(self, data: bytes) -> str:
-        boundary = "gwei" + secrets.token_hex(8)
+        boundary = "dens" + secrets.token_hex(8)
         body = (f"--{boundary}\r\nContent-Disposition: form-data; name=\"file\"; filename=\"blob\"\r\n"
                 "Content-Type: application/octet-stream\r\n\r\n").encode() + data + f"\r\n--{boundary}--\r\n".encode()
         _, raw = http(f"{self.ipfs_api}/api/v0/add?pin=true&cid-version=1&raw-leaves=true&quieter=true", body,
@@ -736,13 +736,13 @@ def ntfy_from_env():
 def build_from_env():
     env = os.environ
     db = sqlite3.connect(env.get("POSTER_DB", "/data/poster.db"))
-    setup = ckzg.load_trusted_setup(env.get("POSTER_TRUSTED_SETUP", "/opt/gwei-poster/trusted_setup.txt"), 0)
+    setup = ckzg.load_trusted_setup(env.get("POSTER_TRUSTED_SETUP", "/opt/dens-poster/trusted_setup.txt"), 0)
     rpc = Rpc(env.get("POSTER_RPC", "http://127.0.0.1:8545"))
     chain_id = int(env.get("POSTER_CHAIN_ID", "1"))
     if int(rpc("eth_chainId"), 16) != chain_id:
         raise SystemExit("the RPC is on a different chain than POSTER_CHAIN_ID")
     return Poster(
-        rpc=rpc, api=env.get("POSTER_API", "https://gwei.domains/api"), contract=env["POSTER_CONTRACT"],
+        rpc=rpc, api=env.get("POSTER_API", "https://ethic.domains/api"), contract=env["POSTER_CONTRACT"],
         from_block=int(env["POSTER_FROM_BLOCK"]), signer=Signer(read_key(env.get("POSTER_KEY_FILE", "/run/secrets/poster-key"))),
         db=db, setup=setup, ipfs_api=env.get("POSTER_IPFS_API"), notify=ntfy_from_env(), chain_id=chain_id,
         wrapper_version=int(env.get("POSTER_WRAPPER_VERSION", "1")),
@@ -778,7 +778,7 @@ def main(argv):
             failures += 1
             log.warning("step failed: %s", error)
             if failures >= 30:
-                poster.alert("failing", "gwei poster failing", f"{failures} failed steps in a row, last: {error}")
+                poster.alert("failing", "DeNS poster failing", f"{failures} failed steps in a row, last: {error}")
         time.sleep(interval)
 
 

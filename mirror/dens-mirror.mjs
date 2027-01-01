@@ -1,6 +1,6 @@
 #!/usr/bin/env node
-// gwei-mirror: keep a copy of every .gwei post on your IPFS node, so the posts stay online whatever
-// happens to gwei.domains. Run it next to IPFS Desktop or Kubo (`npx gwei-mirror`), or use the Docker
+// dens-mirror: keep a copy of every .avax post on your IPFS node, so the posts stay online whatever
+// happens to ethic.domains. Run it next to IPFS Desktop or Kubo (`npx dens-mirror`), or use the Docker
 // image, which brings its own node. README.md says more; mirror.mjs has the logic.
 
 import { homedir } from 'node:os';
@@ -8,20 +8,20 @@ import { join } from 'node:path';
 import { parseArgs } from 'node:util';
 import { DEFAULT_SOURCES, Kubo, Mirror } from './mirror.mjs';
 
-const HELP = `gwei-mirror: keep a copy of every .gwei post on your IPFS node.
+const HELP = `dens-mirror: keep a copy of every .avax post on your IPFS node.
 
-Reads the posts from Ethereum, fetches each one (from gwei.domains, IPFS or any
-source you add), checks it against the hash on Ethereum, and pins it, with the
+Reads the posts from Avalanche, fetches each one (from ethic.domains, IPFS or any
+source you add), checks it against the hash on Avalanche, and pins it, with the
 blob that carries it. Then checks again every few minutes.
 
-Usage: gwei-mirror [options]
+Usage: dens-mirror [options]
 
   --ipfs <url>     your IPFS node's API (default: $IPFS_API or http://127.0.0.1:5001)
-  --rpc <url>      an Ethereum RPC to read posts from, e.g. your own node; repeat for
+  --rpc <url>      an Avalanche RPC to read posts from, e.g. your own node; repeat for
                    more (default: public RPCs)
-  --source <url>   a gwei.domains-style API to fetch posts from; repeat for more
-                   (default: https://gwei.domains). Anything fetched is checked.
-  --state <file>   where to keep progress (default: ~/.gwei-mirror/state.json)
+  --source <url>   a ethic.domains-style API to fetch posts from; repeat for more
+                   (default: https://ethic.domains). Anything fetched is checked.
+  --state <file>   where to keep progress (default: ~/.dens-mirror/state.json)
   --every <min>    minutes between checks (default: 10)
   --once           check once and exit
   -h, --help       this help
@@ -46,9 +46,9 @@ if (args.help) {
 }
 
 const ipfsUrl = args.ipfs || process.env.IPFS_API || 'http://127.0.0.1:5001';
-const rpcs = args.rpc?.length ? args.rpc : list(process.env.GWEI_MIRROR_RPC);
-const sources = args.source?.length ? args.source : list(process.env.GWEI_MIRROR_SOURCE);
-const every = Math.max(Number(args.every || process.env.GWEI_MIRROR_EVERY || 10), 1);
+const rpcs = args.rpc?.length ? args.rpc : list(process.env.DENS_MIRROR_RPC);
+const sources = args.source?.length ? args.source : list(process.env.DENS_MIRROR_SOURCE);
+const every = Math.max(Number(args.every || process.env.DENS_MIRROR_EVERY || 10), 1);
 const ipfs = new Kubo(ipfsUrl);
 const say = (line) => console.log(`${new Date().toISOString().slice(0, 19).replace('T', ' ')}  ${line}`);
 
@@ -62,8 +62,8 @@ Start IPFS Desktop (https://docs.ipfs.tech/install/ipfs-desktop/) or a Kubo daem
 (\`ipfs daemon\`) and run this again, or point --ipfs at your node's API. Or run
 the Docker image, which brings its own node:
 
-  docker run -d --name gwei-mirror --restart unless-stopped -p 4001:4001 -p 4001:4001/udp \\
-    -v gwei-mirror:/data ghcr.io/lucadonnoh/gwei-mirror`);
+  docker run -d --name dens-mirror --restart unless-stopped -p 4001:4001 -p 4001:4001/udp \\
+    -v dens-mirror:/data ghcr.io/bertux/dens-mirror`);
   process.exit(1);
 }
 
@@ -71,21 +71,21 @@ const mirror = new Mirror({
   ipfs,
   ...(rpcs.length ? { rpcs } : {}),
   sources: sources.length ? sources : DEFAULT_SOURCES,
-  statePath: args.state || process.env.GWEI_MIRROR_STATE || join(homedir(), '.gwei-mirror', 'state.json'),
+  statePath: args.state || process.env.DENS_MIRROR_STATE || join(homedir(), '.dens-mirror', 'state.json'),
   log: (line) => say(`  ${line}`),
 });
-say(`gwei-mirror: pinning .gwei posts on IPFS node ${node.ID} (${node.AgentVersion})`);
-if (!Object.keys(mirror.state.claims).length) say('reading the posts from Ethereum (the first run takes a minute)');
+say(`dens-mirror: pinning .avax posts on IPFS node ${node.ID} (${node.AgentVersion})`);
+if (!Object.keys(mirror.state.claims).length) say('reading the posts from Avalanche (the first run takes a minute)');
 
 // Progress is saved as it goes (atomically), and pinning twice is harmless, so stopping is just exiting.
 for (const signal of ['SIGINT', 'SIGTERM']) process.on(signal, () => { say('stopped'); process.exit(0); });
 
 let last = '';
-for (;;) {
+for (; ;) {
   try {
     const { posts, pinned, added, waiting, block } = await mirror.round();
     const line = `${pinned} of ${posts} posts pinned` + (added ? ` (${added} new)` : '') +
-      (waiting ? `, ${waiting} not found yet (retrying)` : '') + ` · Ethereum block ${block}`;
+      (waiting ? `, ${waiting} not found yet (retrying)` : '') + ` · Avalanche block ${block}`;
     if (line !== last || added) say(line);
     last = line;
   } catch (error) {

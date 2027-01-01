@@ -1,22 +1,22 @@
 {
-  "name": "@donnoh/gwei-name-service-snap",
+  "name": "@babadev/decent-name-service-snap",
   "version": "0.1.0",
-  "description": "Resolve Gwei Name Service names and addresses in MetaMask.",
+  "description": "Resolve Decent Name Service names and addresses in MetaMask.",
   "keywords": [
     "MetaMask",
     "Snaps",
-    "GNS",
-    "gwei",
+    "DeNS",
+    "dens",
     "name resolution",
-    "Ethereum"
+    "Avalanche"
   ],
-  "homepage": "https://gwei.domains",
+  "homepage": "https://ethic.domains",
   "bugs": {
-    "url": "https://github.com/lucadonnoh/gwei-names/issues"
+    "url": "https://github.com/bertux/decent-names/issues"
   },
   "repository": {
     "type": "git",
-    "url": "https://github.com/lucadonnoh/gwei-names.git",
+    "url": "https://github.com/bertux/decent-names.git",
     "directory": "snap"
   },
   "license": "MIT",

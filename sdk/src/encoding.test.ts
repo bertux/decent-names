@@ -34,7 +34,7 @@ function viemArgs(calldata: string): string {
 
 describe('encodeString', () => {
   it('encodes a simple string with offset + length + padded data', () => {
-    const result = encodeString('hello.gwei')
+    const result = encodeString('hello.avax')
     assert.ok(result.startsWith('0000000000000000000000000000000000000000000000000000000000000020'))
     assert.ok(result.includes('000000000000000000000000000000000000000000000000000000000000000a'))
   })
@@ -47,7 +47,7 @@ describe('encodeString', () => {
 
   it('matches viem for strings of 255 bytes and longer', () => {
     const abi = parseAbi(['function resolve(string name) view returns (address)'])
-    for (const name of ['a'.repeat(255), `${'a'.repeat(256)}.gwei`, `${'🦄'.repeat(100)}.gwei`]) {
+    for (const name of ['a'.repeat(255), `${'a'.repeat(256)}.avax`, `${'🦄'.repeat(100)}.avax`]) {
       const viemCalldata = encodeFunctionData({ abi, functionName: 'resolve', args: [name] })
       assert.equal(encodeString(name), viemArgs(viemCalldata))
     }
@@ -429,17 +429,17 @@ describe('parseWeb3Url', () => {
   const ROCK = '0x6485b8b75a8ad382340abe333e1f6ee10e39f818'
 
   it('parses an explicit chain', () => {
-    assert.deepEqual(parseWeb3Url(`web3://${ROCK}:1/`), { chainId: 1, address: ROCK })
-    assert.deepEqual(parseWeb3Url(`web3://${ROCK}:11155111/`), { chainId: 11155111, address: ROCK })
+    assert.deepEqual(parseWeb3Url(`web3://${ROCK}:43114/`), { chainId: 43114, address: ROCK })
+    assert.deepEqual(parseWeb3Url(`web3://${ROCK}:43113/`), { chainId: 43113, address: ROCK })
   })
 
   it('defaults to mainnet and tolerates a missing trailing slash', () => {
-    assert.deepEqual(parseWeb3Url(`web3://${ROCK}`), { chainId: 1, address: ROCK })
+    assert.deepEqual(parseWeb3Url(`web3://${ROCK}`), { chainId: 43114, address: ROCK })
   })
 
   it('accepts the w3:// alias, mixed case, and surrounding whitespace', () => {
-    assert.deepEqual(parseWeb3Url(`  W3://${ROCK.toUpperCase().replace('0X', '0x')}:1/  `), {
-      chainId: 1,
+    assert.deepEqual(parseWeb3Url(`  W3://${ROCK.toUpperCase().replace('0X', '0x')}:43114/  `), {
+      chainId: 43114,
       address: ROCK,
     })
   })
@@ -452,13 +452,13 @@ describe('parseWeb3Url', () => {
   })
 
   it('rejects a path, since a name record cannot store one', () => {
-    assert.throws(() => parseWeb3Url(`web3://${ROCK}:1/some/page`), /path cannot be stored/)
+    assert.throws(() => parseWeb3Url(`web3://${ROCK}:43114/some/page`), /path cannot be stored/)
   })
 
   it('rejects unsupported chains and malformed addresses', () => {
     assert.throws(() => parseWeb3Url(`web3://${ROCK}:8453/`), /Unsupported chain 8453/)
-    assert.throws(() => parseWeb3Url('web3://0xdeadbeef:1/'), /40 hex characters/)
-    assert.throws(() => parseWeb3Url(`web3://${ROCK}:eth/`), /Unsupported chain "eth"/)
+    assert.throws(() => parseWeb3Url('web3://0xdeadbeef:43114/'), /40 hex characters/)
+    assert.throws(() => parseWeb3Url(`web3://${ROCK}:avax/`), /Unsupported chain "avax"/)
   })
 })
 
@@ -466,20 +466,20 @@ describe('contentcontract records', () => {
   const ROCK = '0x6485b8b75a8ad382340abe333e1f6ee10e39f818'
 
   it('round-trips a web3:// URL through the stored record', () => {
-    const pointer = parseWeb3Url(`web3://${ROCK}:1/`)
+    const pointer = parseWeb3Url(`web3://${ROCK}:43114/`)
     assert.ok(pointer)
-    assert.equal(formatContentContract(pointer), `eth:${ROCK}`)
+    assert.equal(formatContentContract(pointer), `avax:${ROCK}`)
     assert.deepEqual(parseContentContract(formatContentContract(pointer)), pointer)
-    assert.equal(formatWeb3Url(pointer), `web3://${ROCK}:1/`)
+    assert.equal(formatWeb3Url(pointer), `web3://${ROCK}:43114/`)
   })
 
   it('reads a bare address as mainnet, per ERC-6821', () => {
-    assert.deepEqual(parseContentContract(ROCK), { chainId: 1, address: ROCK })
+    assert.deepEqual(parseContentContract(ROCK), { chainId: 43114, address: ROCK })
   })
 
   it('rejects malformed addresses supplied through object pointers', () => {
     assert.throws(
-      () => formatContentContract({ chainId: 1, address: '0xdeadbeef' as `0x${string}` }),
+      () => formatContentContract({ chainId: 43114, address: '0xdeadbeef' as `0x${string}` }),
       /40 hex characters/,
     )
   })
@@ -491,7 +491,7 @@ describe('contentcontract records', () => {
       null,
       undefined,
       `base:${ROCK}`,
-      'eth:0xdeadbeef',
+      'avax:0xdeadbeef',
       'nonsense',
     ]) {
       assert.equal(parseContentContract(record), null, `expected null for ${String(record)}`)
@@ -503,10 +503,10 @@ describe('contentcontract records', () => {
     const expected = encodeFunctionData({
       abi,
       functionName: 'setText',
-      args: [0x1234n, 'contentcontract', `eth:${ROCK}`],
+      args: [0x1234n, 'contentcontract', `avax:${ROCK}`],
     })
     assert.equal(
-      `0x3fb24782${encodeUint256StringString(0x1234n, 'contentcontract', `eth:${ROCK}`)}`,
+      `0x3fb24782${encodeUint256StringString(0x1234n, 'contentcontract', `avax:${ROCK}`)}`,
       expected,
     )
   })

@@ -4,7 +4,7 @@ pragma solidity ^0.8.30;
 import {Test} from "forge-std/Test.sol";
 import {StdInvariant} from "forge-std/StdInvariant.sol";
 import {NameNFT} from "../src/NameNFT.sol";
-import {GnsPosts, IGnsPostsNameNFT} from "../src/GnsPosts.sol";
+import {DeNSPosts, IDeNSPostsNameNFT} from "../src/DeNSPosts.sol";
 
 contract RejectsEther {
     receive() external payable {
@@ -14,11 +14,11 @@ contract RejectsEther {
 
 /// Publishes and, when paid, tries to collect again from inside the payment.
 contract ReentrantPublisher {
-    GnsPosts internal immutable posts;
+    DeNSPosts internal immutable posts;
     bytes4 internal immutable attack;
     bool public reentered;
 
-    constructor(GnsPosts posts_, bytes4 attack_) {
+    constructor(DeNSPosts posts_, bytes4 attack_) {
         posts = posts_;
         attack = attack_;
     }
@@ -37,12 +37,12 @@ contract ReentrantPublisher {
 
 /// Pays a fee, then tries to refund twice by re-entering from the refund payment.
 contract ReentrantPayer {
-    GnsPosts internal immutable posts;
+    DeNSPosts internal immutable posts;
     bytes32 internal blobHash;
     address internal publisher;
     bool internal reentered;
 
-    constructor(GnsPosts posts_) {
+    constructor(DeNSPosts posts_) {
         posts = posts_;
     }
 
@@ -63,9 +63,9 @@ contract ReentrantPayer {
     }
 }
 
-abstract contract GnsPostsBase is Test {
+abstract contract DeNSPostsBase is Test {
     NameNFT internal nft;
-    GnsPosts internal posts;
+    DeNSPosts internal posts;
 
     address internal alice = makeAddr("alice");
     address internal bob = makeAddr("bob");
@@ -93,8 +93,10 @@ abstract contract GnsPostsBase is Test {
     event PostRemoved(uint256 indexed tokenId, bytes32 indexed postHash, address indexed author);
 
     function setUp() public virtual {
-        nft = new NameNFT();
-        posts = new GnsPosts(IGnsPostsNameNFT(address(nft)));
+        nft = new NameNFT(
+            "avax", 0.5 ether, 0.1 ether, 0.05 ether, 0.01 ether, 0.0005 ether, address(0), address(0)
+        );
+        posts = new DeNSPosts(IDeNSPostsNameNFT(address(nft)));
         vm.deal(alice, 100 ether);
         vm.deal(bob, 100 ether);
     }
@@ -132,7 +134,7 @@ abstract contract GnsPostsBase is Test {
     }
 }
 
-contract GnsPostsTest is GnsPostsBase {
+contract DeNSPostsTest is DeNSPostsBase {
     uint256 internal aliceName;
 
     function setUp() public override {
@@ -145,14 +147,14 @@ contract GnsPostsTest is GnsPostsBase {
     //////////////////////////////////////////////////////////////*/
 
     function test_DeploymentIsBoundAndOwnerless() public view {
-        assertEq(address(posts.gns()), address(nft));
+        assertEq(address(posts.dens()), address(nft));
         assertEq(posts.REFUND_DELAY(), 1 days);
         assertEq(address(posts).balance, 0);
     }
 
-    function test_RevertZeroGns() public {
-        vm.expectRevert(GnsPosts.InvalidGns.selector);
-        new GnsPosts(IGnsPostsNameNFT(address(0)));
+    function test_RevertZeroDeNS() public {
+        vm.expectRevert(DeNSPosts.InvalidDeNS.selector);
+        new DeNSPosts(IDeNSPostsNameNFT(address(0)));
     }
 
     function test_RejectsPlainTransfers() public {
@@ -209,19 +211,19 @@ contract GnsPostsTest is GnsPostsBase {
 
     function test_RevertMalformedBlobHash() public {
         vm.startPrank(alice);
-        vm.expectRevert(abi.encodeWithSelector(GnsPosts.InvalidBlobHash.selector, bytes32(0)));
+        vm.expectRevert(abi.encodeWithSelector(DeNSPosts.InvalidBlobHash.selector, bytes32(0)));
         posts.authorize(aliceName, POST, bytes32(0), address(0));
-        vm.expectRevert(abi.encodeWithSelector(GnsPosts.InvalidBlobHash.selector, POST));
+        vm.expectRevert(abi.encodeWithSelector(DeNSPosts.InvalidBlobHash.selector, POST));
         posts.authorize{value: 1}(aliceName, POST, POST, publisher); // a post hash passed by mistake
         bytes32 version2 = bytes32(uint256(0x02) << 248 | 1);
-        vm.expectRevert(abi.encodeWithSelector(GnsPosts.InvalidBlobHash.selector, version2));
+        vm.expectRevert(abi.encodeWithSelector(DeNSPosts.InvalidBlobHash.selector, version2));
         posts.authorize(aliceName, POST, version2, address(0));
         vm.stopPrank();
     }
 
     function test_RevertFeeWithoutPublisher() public {
         vm.prank(alice);
-        vm.expectRevert(GnsPosts.NoPublisher.selector);
+        vm.expectRevert(DeNSPosts.NoPublisher.selector);
         posts.authorize{value: 1}(aliceName, POST, BLOB, address(0));
     }
 
@@ -230,7 +232,7 @@ contract GnsPostsTest is GnsPostsBase {
         vm.prank(publisher);
         posts.publish();
         vm.prank(alice);
-        vm.expectRevert(abi.encodeWithSelector(GnsPosts.AlreadyDelivered.selector, BLOB, publisher));
+        vm.expectRevert(abi.encodeWithSelector(DeNSPosts.AlreadyDelivered.selector, BLOB, publisher));
         posts.authorize{value: 1 ether}(aliceName, POST, BLOB, publisher);
         // Authorizing without a fee is still fine: the post is already in that blob.
         vm.prank(alice);
@@ -239,19 +241,19 @@ contract GnsPostsTest is GnsPostsBase {
 
     function test_RevertAuthorizeByNonOwner() public {
         vm.prank(bob);
-        vm.expectRevert(abi.encodeWithSelector(GnsPosts.NotNameOwner.selector, aliceName));
+        vm.expectRevert(abi.encodeWithSelector(DeNSPosts.NotNameOwner.selector, aliceName));
         posts.authorize{value: 1}(aliceName, POST, BLOB, publisher);
     }
 
     function test_RevertAuthorizeUnregisteredOrExpired() public {
-        uint256 nobody = nft.computeId("nobody.gwei");
+        uint256 nobody = nft.computeId("nobody.avax");
         vm.prank(alice);
-        vm.expectRevert(abi.encodeWithSelector(GnsPosts.InactiveName.selector, nobody));
+        vm.expectRevert(abi.encodeWithSelector(DeNSPosts.InactiveName.selector, nobody));
         posts.authorize(nobody, POST, BLOB, address(0));
 
         vm.warp(nft.expiresAt(aliceName) + 1);
         vm.prank(alice);
-        vm.expectRevert(abi.encodeWithSelector(GnsPosts.InactiveName.selector, aliceName));
+        vm.expectRevert(abi.encodeWithSelector(DeNSPosts.InactiveName.selector, aliceName));
         posts.authorize(aliceName, POST, BLOB, address(0));
     }
 
@@ -262,12 +264,12 @@ contract GnsPostsTest is GnsPostsBase {
         nft.transferFrom(alice, bob, aliceName);
 
         vm.prank(alice);
-        vm.expectRevert(abi.encodeWithSelector(GnsPosts.NotNameOwner.selector, aliceName));
+        vm.expectRevert(abi.encodeWithSelector(DeNSPosts.NotNameOwner.selector, aliceName));
         posts.authorize(aliceName, POST, BLOB2, address(0));
 
         vm.warp(block.timestamp + 1 days);
         vm.prank(bob);
-        vm.expectRevert(GnsPosts.NothingToRefund.selector);
+        vm.expectRevert(DeNSPosts.NothingToRefund.selector);
         posts.refund(BLOB, publisher);
         uint256 before = alice.balance;
         vm.prank(alice);
@@ -365,7 +367,7 @@ contract GnsPostsTest is GnsPostsBase {
 
     function test_RevertPublishWithoutBlob() public {
         vm.prank(publisher);
-        vm.expectRevert(abi.encodeWithSelector(GnsPosts.NoBlob.selector, 0));
+        vm.expectRevert(abi.encodeWithSelector(DeNSPosts.NoBlob.selector, 0));
         posts.publish();
     }
 
@@ -375,18 +377,18 @@ contract GnsPostsTest is GnsPostsBase {
         posts.authorize{value: 1 ether}(aliceName, POST, BLOB, rejects);
         vm.blobhashes(_blobs(BLOB));
         vm.prank(rejects);
-        vm.expectRevert(GnsPosts.TransferFailed.selector);
+        vm.expectRevert(DeNSPosts.TransferFailed.selector);
         posts.publish();
         assertFalse(posts.delivered(_key(BLOB, rejects)), "nothing changed");
         assertEq(posts.escrowed(_key(BLOB, rejects)), 1 ether);
     }
 
     function test_ReentrantPublisherCantCollectTwice() public {
-        ReentrantPublisher attacker = new ReentrantPublisher(posts, GnsPosts.publish.selector);
+        ReentrantPublisher attacker = new ReentrantPublisher(posts, DeNSPosts.publish.selector);
         vm.prank(alice);
         posts.authorize{value: 1 ether}(aliceName, POST, BLOB, address(attacker));
         vm.blobhashes(_blobs(BLOB));
-        vm.expectRevert(GnsPosts.TransferFailed.selector); // its re-entry is refused, so its payment fails
+        vm.expectRevert(DeNSPosts.TransferFailed.selector); // its re-entry is refused, so its payment fails
         attacker.run();
         assertEq(address(posts).balance, 1 ether);
     }
@@ -408,12 +410,12 @@ contract GnsPostsTest is GnsPostsBase {
 
     function test_RevertSelfPublishWithoutBlobOrByNonOwner() public {
         vm.prank(alice);
-        vm.expectRevert(abi.encodeWithSelector(GnsPosts.NoBlob.selector, 0));
+        vm.expectRevert(abi.encodeWithSelector(DeNSPosts.NoBlob.selector, 0));
         posts.post(aliceName, POST, 0);
 
         vm.blobhashes(_blobs(BLOB));
         vm.prank(bob);
-        vm.expectRevert(abi.encodeWithSelector(GnsPosts.NotNameOwner.selector, aliceName));
+        vm.expectRevert(abi.encodeWithSelector(DeNSPosts.NotNameOwner.selector, aliceName));
         posts.post(aliceName, POST, 0);
     }
 
@@ -427,7 +429,7 @@ contract GnsPostsTest is GnsPostsBase {
 
         vm.warp(block.timestamp + 1 days - 1);
         vm.prank(alice);
-        vm.expectRevert(abi.encodeWithSelector(GnsPosts.RefundNotDue.selector, block.timestamp + 1));
+        vm.expectRevert(abi.encodeWithSelector(DeNSPosts.RefundNotDue.selector, block.timestamp + 1));
         posts.refund(BLOB, publisher);
 
         vm.warp(block.timestamp + 1);
@@ -440,7 +442,7 @@ contract GnsPostsTest is GnsPostsBase {
         assertEq(posts.escrowed(_key(BLOB, publisher)), 0);
 
         vm.prank(alice);
-        vm.expectRevert(GnsPosts.NothingToRefund.selector);
+        vm.expectRevert(DeNSPosts.NothingToRefund.selector);
         posts.refund(BLOB, publisher);
     }
 
@@ -453,7 +455,7 @@ contract GnsPostsTest is GnsPostsBase {
         posts.publish(); // late, but before any refund: still paid
         assertEq(publisher.balance, 1 ether);
         vm.prank(alice);
-        vm.expectRevert(abi.encodeWithSelector(GnsPosts.AlreadyDelivered.selector, BLOB, publisher));
+        vm.expectRevert(abi.encodeWithSelector(DeNSPosts.AlreadyDelivered.selector, BLOB, publisher));
         posts.refund(BLOB, publisher);
     }
 
@@ -482,7 +484,7 @@ contract GnsPostsTest is GnsPostsBase {
         vm.deal(address(this), 1 ether);
         payer.pay{value: 1 ether}(aliceName, POST, BLOB, publisher);
         vm.warp(block.timestamp + 1 days);
-        vm.expectRevert(GnsPosts.TransferFailed.selector);
+        vm.expectRevert(DeNSPosts.TransferFailed.selector);
         payer.claim();
         assertEq(address(posts).balance, 1 ether);
     }
@@ -499,7 +501,7 @@ contract GnsPostsTest is GnsPostsBase {
         posts.remove(aliceName, POST);
 
         vm.prank(bob);
-        vm.expectRevert(abi.encodeWithSelector(GnsPosts.NotNameOwner.selector, aliceName));
+        vm.expectRevert(abi.encodeWithSelector(DeNSPosts.NotNameOwner.selector, aliceName));
         posts.remove(aliceName, POST);
     }
 
@@ -548,7 +550,7 @@ contract GnsPostsTest is GnsPostsBase {
 
     function testFuzz_OnlyVersionOneBlobHashes(bytes32 blobHash) public {
         vm.prank(alice);
-        if (bytes1(blobHash) != 0x01) vm.expectRevert(abi.encodeWithSelector(GnsPosts.InvalidBlobHash.selector, blobHash));
+        if (bytes1(blobHash) != 0x01) vm.expectRevert(abi.encodeWithSelector(DeNSPosts.InvalidBlobHash.selector, blobHash));
         posts.authorize(aliceName, POST, blobHash, address(0));
     }
 
@@ -576,8 +578,8 @@ contract GnsPostsTest is GnsPostsBase {
 }
 
 /// Random sequences of payments, deliveries, refunds and time: escrow always adds up.
-contract GnsPostsHandler is Test {
-    GnsPosts internal immutable posts;
+contract DeNSPostsHandler is Test {
+    DeNSPosts internal immutable posts;
     uint256[] internal names;
     address[] internal payers;
     address[] internal publishers;
@@ -589,7 +591,7 @@ contract GnsPostsHandler is Test {
     mapping(address => uint256) public paidTo;
     mapping(address => uint256) public owedTo; // deposits naming each publisher
 
-    constructor(GnsPosts posts_, uint256[] memory names_, address[] memory payers_, address[] memory publishers_) {
+    constructor(DeNSPosts posts_, uint256[] memory names_, address[] memory payers_, address[] memory publishers_) {
         posts = posts_;
         names = names_;
         payers = payers_;
@@ -656,8 +658,8 @@ contract GnsPostsHandler is Test {
     }
 }
 
-contract GnsPostsInvariantTest is StdInvariant, GnsPostsBase {
-    GnsPostsHandler internal handler;
+contract DeNSPostsInvariantTest is StdInvariant, DeNSPostsBase {
+    DeNSPostsHandler internal handler;
 
     function setUp() public override {
         super.setUp();
@@ -671,7 +673,7 @@ contract GnsPostsInvariantTest is StdInvariant, GnsPostsBase {
         address[] memory publishers = new address[](2);
         publishers[0] = publisher;
         publishers[1] = rival;
-        handler = new GnsPostsHandler(posts, names, payers, publishers);
+        handler = new DeNSPostsHandler(posts, names, payers, publishers);
         targetContract(address(handler));
     }
 
@@ -701,14 +703,14 @@ contract GnsPostsInvariantTest is StdInvariant, GnsPostsBase {
 }
 
 /// Against the real NameNFT and a real name on mainnet. Run with FORK_TESTS=true.
-contract GnsPostsForkTest is Test {
+contract DeNSPostsForkTest is Test {
     address internal constant NAME_NFT = 0x9D51D507BC7264d4fE8Ad1cf7Fe191933A0a81d6;
 
     function test_Fork_AuthorizeAndDeliverForARealName() public {
         if (!vm.envOr("FORK_TESTS", false)) return;
         vm.createSelectFork("main3");
-        GnsPosts posts = new GnsPosts(IGnsPostsNameNFT(NAME_NFT));
-        uint256 tokenId = NameNFT(NAME_NFT).computeId("donnoh.gwei");
+        DeNSPosts posts = new DeNSPosts(IDeNSPostsNameNFT(NAME_NFT));
+        uint256 tokenId = NameNFT(NAME_NFT).computeId("bertux.avax");
         address owner = NameNFT(NAME_NFT).ownerOf(tokenId);
         address publisher = makeAddr("publisher");
         bytes32 blob = bytes32(uint256(0x01) << 248 | 0xf0);
@@ -719,7 +721,7 @@ contract GnsPostsForkTest is Test {
 
         address stranger = makeAddr("stranger");
         vm.prank(stranger);
-        vm.expectRevert(abi.encodeWithSelector(GnsPosts.NotNameOwner.selector, tokenId));
+        vm.expectRevert(abi.encodeWithSelector(DeNSPosts.NotNameOwner.selector, tokenId));
         posts.authorize(tokenId, keccak256("not yours"), blob, address(0));
 
         bytes32[] memory blobs = new bytes32[](1);

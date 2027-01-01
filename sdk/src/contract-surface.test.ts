@@ -1,11 +1,11 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { describe, it } from 'node:test'
-import { gnsAbi } from './abi.js'
+import { densAbi } from './abi.js'
 import { MAX_SUBDOMAIN_DEPTH } from './constants.js'
 
 const functions = new Set<string>(
-  gnsAbi.filter((entry) => entry.type === 'function').map((entry) => entry.name),
+  densAbi.filter((entry) => entry.type === 'function').map((entry) => entry.name),
 )
 const contractSource = readFileSync(new URL('../../src/NameNFT.sol', import.meta.url), 'utf8')
 

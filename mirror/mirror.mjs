@@ -1,9 +1,9 @@
-// gwei-mirror's logic (the command is gwei-mirror.mjs): keep every GNS post that is on Ethereum, and
+// dens-mirror's logic (the command is dens-mirror.mjs): keep every DeNS post that is on Avalanche, and
 // the blob that carries it, pinned on an IPFS node. posts/SPEC.md, "Mirroring".
 //
-// Ethereum says which posts exist: GnsPosts' events, read from any RPC. Nothing else is trusted. A
-// post's bytes may come from anywhere (gwei.domains, IPFS, another mirror) because they must hash to
-// the postHash on-chain, and a post counts as on Ethereum only once a published blob is shown to carry
+// Avalanche says which posts exist: DeNSPosts' events, read from any RPC. Nothing else is trusted. A
+// post's bytes may come from anywhere (ethic.domains, IPFS, another mirror) because they must hash to
+// the postHash on-chain, and a post counts as on Avalanche only once a published blob is shown to carry
 // it: its own blob, rebuilt from the post and checked against the versioned hash with KZG, or a
 // fetched blob checked the same way. The node then holds the post under the CID its hash gives (so
 // anyone can find it from the chain alone) and the blob under the CID the publisher pins it with.
@@ -14,11 +14,11 @@ import { BLOB_BYTES, MAX_POST_BYTES, blobCid, decodeBlob, encodeBlob, parsePost,
 import { RPCS } from '../gateway/rpc-config.js';
 import { hexToBytes } from '../gateway/web3-auto.js';
 
-export const CONTRACT = '0x73849f6f2785ba7fd2f41b5b4573b75554417981'; // GnsPosts on mainnet
+export const CONTRACT = '0x73849f6f2785ba7fd2f41b5b4573b75554417981'; // DeNSPosts on mainnet
 export const FROM_BLOCK = 26268082; // its deployment block
 export const T_AUTHORIZED = '0x521590a9cca024d1ff93e37c9ee8f521cee9c2da79903939763c3c34bdb7eb28';
 export const T_BLOB_PUBLISHED = '0xb51cc50f0049ae8836824f5ee55fbae269ff6cf4ff8fc6390b721310d5ade99b';
-export const DEFAULT_SOURCES = ['https://gwei.domains'];
+export const DEFAULT_SOURCES = ['https://ethic.domains'];
 export const BLOBSCAN = 'https://api.blobscan.com';
 const LOG_RANGE = 2000; // blocks per eth_getLogs: public RPCs cap ranges
 const RPC_TIMEOUT_MS = 20_000;
@@ -45,7 +45,7 @@ export class Kubo {
     if (!response.ok) {
       const text = await response.text().catch(() => '');
       let message = text;
-      try { message = JSON.parse(text).Message || text; } catch (_) {}
+      try { message = JSON.parse(text).Message || text; } catch (_) { }
       throw new Error(`IPFS ${path.split('?')[0]}: ${message.slice(0, 200) || 'HTTP ' + response.status}`);
     }
     return binary ? new Uint8Array(await response.arrayBuffer()) : response.json();
@@ -73,7 +73,7 @@ export class Kubo {
 
 export class Mirror {
   constructor({ ipfs, rpcs = RPCS, sources = DEFAULT_SOURCES, blobscan = BLOBSCAN, statePath, fetchImpl = fetch,
-    now = () => Math.floor(Date.now() / 1000), log = () => {} }) {
+    now = () => Math.floor(Date.now() / 1000), log = () => { } }) {
     this.ipfs = ipfs;
     this.rpcs = rpcs;
     this.sources = sources.map((s) => s.replace(/\/+$/, ''));
@@ -87,7 +87,7 @@ export class Mirror {
 
   load() {
     let state = null;
-    try { state = JSON.parse(readFileSync(this.statePath, 'utf8')); } catch (_) {}
+    try { state = JSON.parse(readFileSync(this.statePath, 'utf8')); } catch (_) { }
     if (state?.v !== STATE_VERSION || state.contract !== CONTRACT) {
       state = { v: STATE_VERSION, contract: CONTRACT, cursor: FROM_BLOCK - 1, claims: {}, published: {}, done: {}, retry: {}, pinCheck: 0 };
     }
@@ -106,19 +106,19 @@ export class Mirror {
     await this.readChain();
     if (this.now() - this.state.pinCheck >= PIN_CHECK_SECONDS) await this.checkPins();
     const now = this.now();
-    const due = this.onEthereum().filter((hash) => !this.state.done[hash] && (this.state.retry[hash]?.next ?? 0) <= now);
+    const due = this.onAvalanche().filter((hash) => !this.state.done[hash] && (this.state.retry[hash]?.next ?? 0) <= now);
     let added = 0;
     for (const hash of due) {
       if (await this.mirrorPost(hash)) added++;
       this.save();
     }
-    const posts = this.onEthereum().filter((hash) => !this.state.done[hash]?.skipped);
+    const posts = this.onAvalanche().filter((hash) => !this.state.done[hash]?.skipped);
     const pinned = posts.filter((hash) => this.state.done[hash]).length;
     return { posts: posts.length, pinned, added, waiting: posts.length - pinned, block: this.state.cursor };
   }
 
   // Posts some published blob was named for. The blob must still be shown to carry the post.
-  onEthereum() {
+  onAvalanche() {
     return Object.keys(this.state.claims).filter((hash) => this.state.claims[hash].some((vh) => this.state.published[vh]));
   }
 
@@ -155,7 +155,7 @@ export class Mirror {
     try {
       const block = await this.rpc('eth_getBlockByNumber', ['finalized', false]);
       if (block?.number) return Number(BigInt(block.number));
-    } catch (_) {}
+    } catch (_) { }
     return Number(BigInt(await this.rpc('eth_blockNumber', []))) - 64;
   }
 
@@ -246,9 +246,9 @@ export class Mirror {
   // A response body, or null on any failure or once it passes `max` bytes.
   async fetchBytes(url, max) {
     try {
-      const response = await this.fetchImpl(url, { headers: { 'user-agent': 'gwei-mirror' }, signal: AbortSignal.timeout(FETCH_TIMEOUT_MS) });
+      const response = await this.fetchImpl(url, { headers: { 'user-agent': 'dens-mirror' }, signal: AbortSignal.timeout(FETCH_TIMEOUT_MS) });
       if (!response.ok || !response.body || Number(response.headers.get('content-length')) > max) {
-        await response.body?.cancel().catch(() => {});
+        await response.body?.cancel().catch(() => { });
         return null;
       }
       const chunks = [];

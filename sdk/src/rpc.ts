@@ -1,16 +1,16 @@
-import { GNS_CONTRACT } from './constants.js'
+import { DENS_CONTRACT } from './constants.js'
 
-// GNS is live at the same address on Ethereum mainnet and Sepolia. The default targets mainnet
-// (canonical); pass `rpc: SEPOLIA_RPCS` — or any endpoint — via config to target Sepolia instead.
+// DeNS is live at the same address on Avalanche mainnet and Fuji. The default targets mainnet
+// (canonical); pass `rpc: FUJI_RPCS` — or any endpoint — via config to target Fuji instead.
 export const MAINNET_RPCS = [
-  'https://ethereum-rpc.publicnode.com',
-  'https://0xrpc.io/eth',
-  'https://gateway.tenderly.co/public/mainnet',
+  'https://api.avax.network/ext/bc/C/rpc',
+  'https://avalanche-c-chain-rpc.publicnode.com',
+  'https://avax.drpc.org',
 ]
-export const SEPOLIA_RPCS = [
-  'https://gateway.tenderly.co/public/sepolia',
-  'https://ethereum-sepolia-rpc.publicnode.com',
-  'https://sepolia.drpc.org',
+export const FUJI_RPCS = [
+  'https://api.avax-test.network/ext/bc/C/rpc',
+  'https://avalanche-fuji-c-chain-rpc.publicnode.com',
+  'https://avax-fuji.drpc.org',
 ]
 const DEFAULT_RPCS = MAINNET_RPCS
 
@@ -22,7 +22,7 @@ export interface RpcConfig {
 }
 
 export async function ethCall(data: string, config?: RpcConfig): Promise<string> {
-  const contract = config?.contract ?? GNS_CONTRACT
+  const contract = config?.contract ?? DENS_CONTRACT
   const endpoints = config?.rpc
     ? Array.isArray(config.rpc)
       ? config.rpc

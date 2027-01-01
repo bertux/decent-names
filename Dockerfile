@@ -1,10 +1,10 @@
-# Serves the GNS dapp (static files) for Railway / any container host. nginx, for what busybox httpd
+# Serves the DeNS dapp (static files) for Railway / any container host. nginx, for what busybox httpd
 # couldn't send: cache headers, ETags and 304s (dapp/nginx.conf.template). Railway injects $PORT at
 # runtime; local default 8080.
 FROM nginx:1.30.6-alpine@sha256:47928bf67eb62a1863cb08d9ecb52d3e704304ba614eaee17884204677702951
 COPY dapp/nginx.conf.template /etc/nginx/templates/default.conf.template
 ENV PORT=8080
-COPY dapp/gweiNS.html /usr/share/nginx/html/index.html
+COPY dapp/deNS.html /usr/share/nginx/html/index.html
 COPY dapp/guide.html /usr/share/nginx/html/guide/index.html
 COPY dapp/vendor /usr/share/nginx/html/vendor
 COPY dapp/favicon.ico /usr/share/nginx/html/favicon.ico

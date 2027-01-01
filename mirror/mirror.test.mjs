@@ -1,4 +1,4 @@
-// Tests for gwei-mirror against a fake chain, a fake Kubo (which names blocks the way Kubo does: a
+// Tests for dens-mirror against a fake chain, a fake Kubo (which names blocks the way Kubo does: a
 // keccak-256 or sha2-256 raw CID of the bytes) and fake post sources. Run: `node --test *.test.mjs`
 
 import { test } from 'node:test';
@@ -82,7 +82,7 @@ function makeMirror(world, dir, extra = {}) {
 }
 
 const withDir = (fn) => async () => {
-  const dir = mkdtempSync(join(tmpdir(), 'gwei-mirror-'));
+  const dir = mkdtempSync(join(tmpdir(), 'dens-mirror-'));
   try { await fn(dir); } finally { rmSync(dir, { recursive: true, force: true }); }
 };
 
@@ -94,9 +94,9 @@ test('the event topics and contract are the gateway’s', () => {
   assert.equal(Number(/POSTS_FROM_BLOCK = '(\d+)'/.exec(toml)[1]), FROM_BLOCK);
 });
 
-test('every post on Ethereum is pinned, with its blob, by the CIDs Kubo gives them, and nothing else', withDir(async (dir) => {
+test('every post on Avalanche is pinned, with its blob, by the CIDs Kubo gives them, and nothing else', withDir(async (dir) => {
   const world = fakeWorld();
-  const a = post('On Ethereum');
+  const a = post('On Avalanche');
   const blobA = encodeBlob([a.bytes]);
   const vhA = blobVersionedHash(blobA);
   const pending = post('Authorized, never published');
@@ -172,9 +172,9 @@ test('posts the node lost are pinned again at the daily check', withDir(async (d
 
 test('the command explains itself, and what to do without an IPFS node', async () => {
   const run = promisify(execFile);
-  const script = new URL('./gwei-mirror.mjs', import.meta.url).pathname;
+  const script = new URL('./dens-mirror.mjs', import.meta.url).pathname;
   const help = await run(process.execPath, [script, '--help']);
-  assert.match(help.stdout, /Usage: gwei-mirror/);
+  assert.match(help.stdout, /Usage: dens-mirror/);
   const error = await run(process.execPath, [script, '--ipfs', 'http://127.0.0.1:9', '--once']).catch((e) => e);
   assert.equal(error.code, 1);
   assert.match(error.stderr, /Can't reach an IPFS node[\s\S]*docker run/);

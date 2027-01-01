@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Tests for gwei_poster.py.
+"""Tests for dens_poster.py.
 
 Formats: RLP, the blob container (against vectors from gateway/posts-format.js), keys, escrow keys
 and transaction shape. Griefing: every way to make the publisher spend more than it is paid, on a
-fake chain that models GnsPosts' escrow. EndToEnd: a local anvil chain on Osaka with the real
-NameNFT and GnsPosts; each scenario checks the publisher's balance never ends lower than it started.
+fake chain that models DeNSPosts' escrow. EndToEnd: a local anvil chain on Osaka with the real
+NameNFT and DeNSPosts; each scenario checks the publisher's balance never ends lower than it started.
 The end-to-end tests need anvil, cast and `forge build`, and are skipped without them.
 
   POSTER_TRUSTED_SETUP=trusted_setup.txt python -m unittest test_poster.py
@@ -25,10 +25,10 @@ import unittest
 
 import ckzg
 
-import gwei_poster as gp
+import dens_poster as gp
 
 # Foundry's anvil (1.5) only decodes the original EIP-4844 wrapper, even on Osaka, so the end-to-end
-# tests use wrapper 0; live mainnet and Sepolia nodes decode wrapper 1 (checked separately).
+# tests use wrapper 0; live mainnet and Fuji nodes decode wrapper 1 (checked separately).
 ANVIL_WRAPPER = 0
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 SETUP_PATH = os.environ.get("POSTER_TRUSTED_SETUP", os.path.join(os.path.dirname(__file__), "trusted_setup.txt"))
@@ -151,7 +151,7 @@ word = lambda v: hex(v)[2:].rjust(64, "0")
 
 
 class FakeChain:
-    """Just enough of a node and of GnsPosts' escrow for the poster's spending decisions."""
+    """Just enough of a node and of DeNSPosts' escrow for the poster's spending decisions."""
 
     def __init__(self, publisher):
         self.publisher = publisher
@@ -183,7 +183,7 @@ class FakeChain:
         return vh
 
     def mine(self, raw):
-        """Include a sent transaction: deliver its blobs and pay the escrow, like GnsPosts.publish()."""
+        """Include a sent transaction: deliver its blobs and pay the escrow, like DeNSPosts.publish()."""
         fields = tx_fields(raw)
         paid = 0
         for vh in fields["hashes"]:
@@ -488,7 +488,7 @@ class Griefing(unittest.TestCase):
     def test_fee_caps_invariant_over_many_prices(self):
         rng = random.Random(7)
         for _ in range(3000):
-            base, tip, blob = rng.randint(1, 500 * gp.GWEI), rng.randint(0, gp.MAX_TIP), rng.randint(1, 50 * gp.GWEI)
+            base, tip, blob = rng.randint(1, 500 * gp.AVAX), rng.randint(0, gp.MAX_TIP), rng.randint(1, 50 * gp.AVAX)
             n = rng.randint(1, gp.MAX_BLOBS_PER_TX)
             floor = gp.min_fee(base, tip, blob)
             fees = [floor + rng.randint(0, floor) for _ in range(n)]
@@ -630,7 +630,7 @@ class Griefing(unittest.TestCase):
         self.assertTrue(any("needs ETH" in a[0] for a in self.alerts))
 
 
-@unittest.skipUnless(shutil.which("anvil") and shutil.which("cast") and os.path.exists(os.path.join(ROOT, "out", "GnsPosts.sol", "GnsPosts.json")),
+@unittest.skipUnless(shutil.which("anvil") and shutil.which("cast") and os.path.exists(os.path.join(ROOT, "out", "DeNSPosts.sol", "DeNSPosts.json")),
                      "needs anvil, cast and `forge build`")
 class EndToEnd(unittest.TestCase):
     """The real contracts on anvil. Every test ends by checking the publisher didn't lose money."""
@@ -658,8 +658,16 @@ class EndToEnd(unittest.TestCase):
         cls.rpc = gp.Rpc(cls.url)
         accounts = cls.rpc("eth_accounts")
         cls.alice, cls.bob, cls.rival = accounts[0], accounts[1], accounts[2]
-        cls.nft = cls.deploy("NameNFT.sol/NameNFT.json", "")
-        cls.posts = cls.deploy("GnsPosts.sol/GnsPosts.json", cls.nft[2:].rjust(64, "0"))
+        # abi.encode("avax", 0.5 ether, 0.1 ether, 0.05 ether, 0.01 ether, 0.0005 ether, address(0), address(0))
+        avax_ctor = (
+            "".join(
+                f"{v:064x}"
+                for v in (0x100, 5 * 10**17, 10**17, 5 * 10**16, 10**16, 5 * 10**14, 0, 0, 4)
+            )
+            + b"avax".hex().ljust(64, "0")
+        )
+        cls.nft = cls.deploy("NameNFT.sol/NameNFT.json", avax_ctor)
+        cls.posts = cls.deploy("DeNSPosts.sol/DeNSPosts.json", cls.nft[2:].rjust(64, "0"))
         cls.tokens = {who: cls.register(label, who) for label, who in (("alice", cls.alice), ("bobby", cls.bob))}
         cls.api_server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), FakeApi)
         threading.Thread(target=cls.api_server.serve_forever, daemon=True).start()
@@ -682,7 +690,7 @@ class EndToEnd(unittest.TestCase):
         cls.rpc("evm_mine")
         fee = cls.cast("call", cls.nft, "getFee(uint256)(uint256)", str(len(label))).split()[0]
         cls.cast("send", "--unlocked", "--from", owner, "--value", fee, cls.nft, "reveal(string,bytes32)", label, secret)
-        return cls.cast("call", cls.nft, "computeId(string)(uint256)", f"{label}.gwei").split()[0]
+        return cls.cast("call", cls.nft, "computeId(string)(uint256)", f"{label}.avax").split()[0]
 
     @classmethod
     def deploy(cls, artifact, args_hex):

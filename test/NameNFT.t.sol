@@ -20,8 +20,8 @@ contract NameNFTTest is Test {
     uint256 public constant FEE_LEN2 = 0.1 ether;
     uint256 public constant FEE_LEN3 = 0.05 ether;
     uint256 public constant FEE_LEN4 = 0.01 ether;
-    bytes32 public constant GWEI_NODE =
-        0xcca9c7f2dbe2808af0de2982fc84314bfa68a82a6a60ad5cd757f91a233d7d7f;
+    bytes32 public constant DENS_NODE =
+        0x2ba6dc9009f096e718259a7e6e8b474bb304f3ae4f690386b28475f07e63ca9b;
 
     // Mirror private constants from contract for testing
     uint256 constant MAX_LABEL_LENGTH = 255;
@@ -46,7 +46,9 @@ contract NameNFTTest is Test {
     event TextChanged(bytes32 indexed node, string indexed key, string value);
 
     function setUp() public {
-        nft = new NameNFT();
+        nft = new NameNFT(
+            "avax", FEE_LEN1, FEE_LEN2, FEE_LEN3, FEE_LEN4, DEFAULT_FEE, address(0), address(0)
+        );
         vm.deal(alice, 1000 ether);
         vm.deal(bob, 1000 ether);
         vm.deal(carol, 1000 ether);
@@ -57,8 +59,8 @@ contract NameNFTTest is Test {
     //////////////////////////////////////////////////////////////*/
 
     function test_InitialState() public view {
-        assertEq(nft.name(), "Gwei Name Service");
-        assertEq(nft.symbol(), "GWEI");
+        assertEq(nft.name(), "Decent Name Service");
+        assertEq(nft.symbol(), "DENS");
         assertEq(nft.getFee(5), DEFAULT_FEE);
     }
 
@@ -88,11 +90,13 @@ contract NameNFTTest is Test {
         vm.expectRevert(NameNFT.InsufficientFee.selector);
         nft.reveal{value: DEFAULT_FEE}("a", secret);
 
-        // ...paying the 1-byte tier succeeds.
+        // ...paying the 1-byte tier succeeds and forwards the fee to the Safe vault.
+        uint256 vaultBefore = nft.FEE_VAULT().balance;
         vm.prank(alice);
         uint256 tokenId = nft.reveal{value: FEE_LEN1}("a", secret);
         assertEq(nft.ownerOf(tokenId), alice);
-        assertEq(address(nft).balance, FEE_LEN1, "short-name fee burned into contract");
+        assertEq(address(nft).balance, 0, "contract holds no fees");
+        assertEq(nft.FEE_VAULT().balance, vaultBefore + FEE_LEN1, "short-name fee sent to vault");
     }
 
     function test_NoOwnerInterface() public {
@@ -103,20 +107,142 @@ contract NameNFTTest is Test {
     }
 
     function test_Constants() public view {
-        // Only GWEI_NODE remains public for tooling compatibility
-        assertEq(nft.GWEI_NODE(), GWEI_NODE);
+        // Only DENS_NODE, FEE_VAULT, and tld remain public for tooling compatibility
+        assertEq(nft.DENS_NODE(), DENS_NODE);
+        assertEq(nft.FEE_VAULT(), 0x88715A25CB8B2f4A6b6B0a4Bf1E2f4B700dd6484);
+        assertEq(nft.tld(), "avax");
     }
 
-    function test_GWEI_NODE_Correctness() public pure {
-        // Verify GWEI_NODE is correctly computed as namehash("gwei")
-        // namehash("gwei") = keccak256(namehash("") ++ keccak256("gwei"))
+    function test_DENS_NODE_Correctness() public pure {
+        // Verify DENS_NODE is correctly computed as namehash("avax")
+        // namehash("avax") = keccak256(namehash("") ++ keccak256("avax"))
         // namehash("") = bytes32(0)
         bytes32 rootNode = bytes32(0);
-        bytes32 gweiLabelHash = keccak256("gwei");
-        bytes32 expectedGweiNode = keccak256(abi.encodePacked(rootNode, gweiLabelHash));
+        bytes32 avaxLabelHash = keccak256("avax");
+        bytes32 expectedDensNode = keccak256(abi.encodePacked(rootNode, avaxLabelHash));
 
-        assertEq(GWEI_NODE, expectedGweiNode);
-        assertEq(GWEI_NODE, 0xcca9c7f2dbe2808af0de2982fc84314bfa68a82a6a60ad5cd757f91a233d7d7f);
+        assertEq(DENS_NODE, expectedDensNode);
+        assertEq(DENS_NODE, 0x2ba6dc9009f096e718259a7e6e8b474bb304f3ae4f690386b28475f07e63ca9b);
+    }
+
+    function test_CustomTLD_EndToEnd() public {
+        // Uppercase TLD is normalized on deployment
+        NameNFT normalizedNft = new NameNFT(
+            "AVAX", FEE_LEN1, FEE_LEN2, FEE_LEN3, FEE_LEN4, DEFAULT_FEE, address(0), address(0)
+        );
+        assertEq(normalizedNft.tld(), "avax");
+        assertEq(normalizedNft.DENS_NODE(), DENS_NODE);
+
+        // Deploy the exact same bytecode with a different TLD
+        NameNFT customNft = new NameNFT(
+            "decent", FEE_LEN1, FEE_LEN2, FEE_LEN3, FEE_LEN4, DEFAULT_FEE, address(0), address(0)
+        );
+        bytes32 expectedNode = keccak256(abi.encodePacked(bytes32(0), keccak256("decent")));
+        assertEq(customNft.tld(), "decent");
+        assertEq(customNft.DENS_NODE(), expectedNode);
+
+        // Namehash strips .<tld> case-insensitively and handles bare / empty / subdomain inputs
+        assertEq(customNft.computeNamehash(""), expectedNode);
+        assertEq(customNft.computeNamehash(".decent"), expectedNode);
+        assertEq(customNft.computeNamehash(".DECENT"), expectedNode);
+        bytes32 aliceNode = keccak256(abi.encodePacked(expectedNode, keccak256("alice")));
+        assertEq(customNft.computeNamehash("alice"), aliceNode);
+        assertEq(customNft.computeNamehash("alice.decent"), aliceNode);
+        assertEq(customNft.computeNamehash("ALICE.DECENT"), aliceNode);
+        bytes32 subNode = keccak256(abi.encodePacked(aliceNode, keccak256("sub")));
+        assertEq(customNft.computeNamehash("sub.alice.decent"), subNode);
+
+        // Register, set primary name, check getFullName, reverseResolve, and tokenURI
+        bytes32 secret = keccak256("custom-tld-secret");
+        bytes32 commitment = customNft.makeCommitment("alice", alice, secret);
+        vm.prank(alice);
+        customNft.commit(commitment);
+        vm.warp(block.timestamp + MIN_COMMITMENT_AGE + 1);
+        vm.prank(alice);
+        uint256 tokenId = customNft.reveal{value: DEFAULT_FEE}("alice", secret);
+        assertEq(tokenId, uint256(aliceNode));
+
+        assertEq(customNft.getFullName(tokenId), "alice.decent");
+
+        vm.prank(alice);
+        customNft.setPrimaryName(tokenId);
+        assertEq(customNft.reverseResolve(alice), "alice.decent");
+
+        string memory uri = customNft.tokenURI(tokenId);
+        assertTrue(bytes(uri).length > 0);
+
+        // Subdomain also carries the configured TLD
+        vm.prank(alice);
+        uint256 subId = customNft.registerSubdomain("sub", tokenId);
+        assertEq(subId, uint256(subNode));
+        assertEq(customNft.getFullName(subId), "sub.alice.decent");
+    }
+
+    function test_CustomFees_EndToEnd() public {
+        NameNFT customFeeNft = new NameNFT(
+            "avax", 10 ether, 5 ether, 2 ether, 1 ether, 0.25 ether, address(0), address(0)
+        );
+
+        assertEq(customFeeNft.getFee(1), 10 ether);
+        assertEq(customFeeNft.getFee(2), 5 ether);
+        assertEq(customFeeNft.getFee(3), 2 ether);
+        assertEq(customFeeNft.getFee(4), 1 ether);
+        assertEq(customFeeNft.getFee(5), 0.25 ether);
+        assertEq(customFeeNft.getFee(255), 0.25 ether);
+
+        bytes32 secret = keccak256("custom-fee-secret");
+        bytes32 commitment = customFeeNft.makeCommitment("abc", alice, secret);
+        vm.prank(alice);
+        customFeeNft.commit(commitment);
+        vm.warp(block.timestamp + MIN_COMMITMENT_AGE + 1);
+
+        // Insufficient fee reverts
+        vm.prank(alice);
+        vm.expectRevert(NameNFT.InsufficientFee.selector);
+        customFeeNft.reveal{value: 2 ether - 1}("abc", secret);
+
+        // Exact 3-byte custom fee succeeds and goes to FEE_VAULT
+        uint256 vaultBefore = customFeeNft.FEE_VAULT().balance;
+        vm.prank(alice);
+        uint256 tokenId = customFeeNft.reveal{value: 2 ether}("abc", secret);
+        assertEq(customFeeNft.ownerOf(tokenId), alice);
+        assertEq(address(customFeeNft).balance, 0);
+        assertEq(customFeeNft.FEE_VAULT().balance, vaultBefore + 2 ether);
+
+        // Renewal also uses the custom fee and forwards to FEE_VAULT
+        vm.prank(alice);
+        vm.expectRevert(NameNFT.InsufficientFee.selector);
+        customFeeNft.renew{value: 2 ether - 1}(tokenId);
+
+        vm.prank(alice);
+        customFeeNft.renew{value: 2 ether}(tokenId);
+        assertEq(address(customFeeNft).balance, 0);
+        assertEq(customFeeNft.FEE_VAULT().balance, vaultBefore + 4 ether);
+    }
+
+    function test_Constructor_RevertInvalidTLD() public {
+        vm.expectRevert(NameNFT.InvalidLength.selector);
+        new NameNFT("", FEE_LEN1, FEE_LEN2, FEE_LEN3, FEE_LEN4, DEFAULT_FEE, address(0), address(0));
+
+        vm.expectRevert(NameNFT.InvalidName.selector);
+        new NameNFT(
+            ".avax", FEE_LEN1, FEE_LEN2, FEE_LEN3, FEE_LEN4, DEFAULT_FEE, address(0), address(0)
+        );
+
+        vm.expectRevert(NameNFT.InvalidName.selector);
+        new NameNFT(
+            "a.b", FEE_LEN1, FEE_LEN2, FEE_LEN3, FEE_LEN4, DEFAULT_FEE, address(0), address(0)
+        );
+
+        vm.expectRevert(NameNFT.InvalidName.selector);
+        new NameNFT(
+            "-avax", FEE_LEN1, FEE_LEN2, FEE_LEN3, FEE_LEN4, DEFAULT_FEE, address(0), address(0)
+        );
+
+        vm.expectRevert(NameNFT.InvalidName.selector);
+        new NameNFT(
+            "avax-", FEE_LEN1, FEE_LEN2, FEE_LEN3, FEE_LEN4, DEFAULT_FEE, address(0), address(0)
+        );
     }
 
     /*//////////////////////////////////////////////////////////////
@@ -187,7 +313,7 @@ contract NameNFTTest is Test {
         uint256 tokenId = nft.reveal{value: DEFAULT_FEE}("alice", secret);
 
         assertEq(nft.ownerOf(tokenId), alice);
-        assertEq(nft.getFullName(tokenId), "alice.gwei");
+        assertEq(nft.getFullName(tokenId), "alice.avax");
     }
 
     function test_Reveal_RevertCommitmentNotFound() public {
@@ -361,30 +487,30 @@ contract NameNFTTest is Test {
                             NAMEHASH
     //////////////////////////////////////////////////////////////*/
 
-    function test_ComputeNamehash_EmptyReturnsGweiNode() public view {
-        assertEq(nft.computeNamehash(""), GWEI_NODE);
+    function test_ComputeNamehash_EmptyReturnsDensNode() public view {
+        assertEq(nft.computeNamehash(""), DENS_NODE);
     }
 
-    function test_ComputeNamehash_JustGweiReturnsGweiNode() public view {
-        assertEq(nft.computeNamehash(".gwei"), GWEI_NODE);
+    function test_ComputeNamehash_JustAvaxReturnsDensNode() public view {
+        assertEq(nft.computeNamehash(".avax"), DENS_NODE);
     }
 
     function test_ComputeNamehash_SingleLabel() public view {
-        bytes32 expected = keccak256(abi.encodePacked(GWEI_NODE, keccak256("alice")));
+        bytes32 expected = keccak256(abi.encodePacked(DENS_NODE, keccak256("alice")));
         assertEq(nft.computeNamehash("alice"), expected);
-        assertEq(nft.computeNamehash("alice.gwei"), expected);
+        assertEq(nft.computeNamehash("alice.avax"), expected);
     }
 
     function test_ComputeNamehash_CaseInsensitive() public view {
         assertEq(nft.computeNamehash("alice"), nft.computeNamehash("ALICE"));
-        assertEq(nft.computeNamehash("alice.gwei"), nft.computeNamehash("ALICE.GWEI"));
+        assertEq(nft.computeNamehash("alice.avax"), nft.computeNamehash("ALICE.AVAX"));
     }
 
     function test_ComputeNamehash_Subdomain() public view {
-        bytes32 aliceNode = keccak256(abi.encodePacked(GWEI_NODE, keccak256("alice")));
+        bytes32 aliceNode = keccak256(abi.encodePacked(DENS_NODE, keccak256("alice")));
         bytes32 expected = keccak256(abi.encodePacked(aliceNode, keccak256("sub")));
         assertEq(nft.computeNamehash("sub.alice"), expected);
-        assertEq(nft.computeNamehash("sub.alice.gwei"), expected);
+        assertEq(nft.computeNamehash("sub.alice.avax"), expected);
     }
 
     function test_ComputeNamehash_RevertEmptyLabel() public {
@@ -414,7 +540,7 @@ contract NameNFTTest is Test {
         uint256 subId = nft.registerSubdomain("sub", parentId);
 
         assertEq(nft.ownerOf(subId), alice);
-        assertEq(nft.getFullName(subId), "sub.alice.gwei");
+        assertEq(nft.getFullName(subId), "sub.alice.avax");
     }
 
     function test_RegisterSubdomainFor() public {
@@ -424,7 +550,7 @@ contract NameNFTTest is Test {
         uint256 subId = nft.registerSubdomainFor("sub", parentId, bob);
 
         assertEq(nft.ownerOf(subId), bob);
-        assertEq(nft.getFullName(subId), "sub.alice.gwei");
+        assertEq(nft.getFullName(subId), "sub.alice.avax");
     }
 
     function test_RegisterSubdomain_RevertNotParentOwner() public {
@@ -694,7 +820,7 @@ contract NameNFTTest is Test {
         vm.prank(alice);
         nft.setPrimaryName(tokenId);
 
-        assertEq(nft.reverseResolve(alice), "alice.gwei");
+        assertEq(nft.reverseResolve(alice), "alice.avax");
     }
 
     function test_ReverseResolve_EmptyWhenNotSet() public view {
@@ -882,24 +1008,31 @@ contract NameNFTTest is Test {
     }
 
     /*//////////////////////////////////////////////////////////////
-                         FEES: FIXED & BURNED
+                         FEES: FORWARDED TO VAULT
     //////////////////////////////////////////////////////////////*/
 
     function test_GetFee_UsesDefaultFee() public view {
         assertEq(nft.getFee(5), DEFAULT_FEE);
     }
 
-    function test_Fees_AccumulateAndAreLocked() public {
-        // The fee paid on registration stays in the contract...
-        _registerName("alice", alice);
-        assertEq(address(nft).balance, DEFAULT_FEE, "fee retained by contract");
+    function test_Fees_ForwardedToVault() public {
+        address vault = nft.FEE_VAULT();
+        uint256 vaultBefore = vault.balance;
 
-        // ...and there is no way to get it out: no owner, no withdraw function.
+        // Registration fee is forwarded immediately to the Safe vault.
+        uint256 tokenId = _registerName("alice", alice);
+        assertEq(address(nft).balance, 0, "contract holds no fees after registration");
+        assertEq(vault.balance, vaultBefore + DEFAULT_FEE, "registration fee sent to vault");
+
+        // Renewal fee is forwarded immediately to the Safe vault as well.
+        vm.prank(alice);
+        nft.renew{value: DEFAULT_FEE + 0.01 ether}(tokenId);
+        assertEq(address(nft).balance, 0, "contract holds no fees after renewal");
+        assertEq(vault.balance, vaultBefore + 2 * DEFAULT_FEE, "renewal fee sent to vault");
+
+        // Contract remains ownerless with no withdraw function.
         (bool ok,) = address(nft).call(abi.encodeWithSignature("withdraw()"));
         assertFalse(ok, "withdraw() must not exist");
-
-        // Balance is untouched — effectively burned.
-        assertEq(address(nft).balance, DEFAULT_FEE, "fee still locked after withdraw attempt");
     }
 
     function test_Fees_NoAdminSettersExist() public {
@@ -1185,7 +1318,9 @@ contract NameNFTReentrancyTest is Test {
     uint256 constant MIN_COMMITMENT_AGE = 60;
 
     function setUp() public {
-        nft = new NameNFT();
+        nft = new NameNFT(
+            "avax", 0.5 ether, 0.1 ether, 0.05 ether, 0.01 ether, 0.0005 ether, address(0), address(0)
+        );
         attacker = new MaliciousReceiver(nft);
         vm.deal(address(attacker), 100 ether);
     }

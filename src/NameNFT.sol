@@ -7,8 +7,19 @@ import {LibString} from "solady/utils/LibString.sol";
 import {SafeTransferLib} from "solady/utils/SafeTransferLib.sol";
 import {ReentrancyGuard} from "soledge/utils/ReentrancyGuard.sol";
 
+/// @notice Minimal Superfluid CFAv1Forwarder interface (deployed at 0xcfA132E353cB4E398080B9700609bb008eceB125).
+interface ICFAv1Forwarder {
+    function getFlowrate(address token, address sender, address receiver)
+        external
+        view
+        returns (int96 flowrate);
+    function setFlowrateFrom(address token, address sender, address receiver, int96 flowrate)
+        external
+        returns (bool);
+}
+
 /// @title NameNFT
-/// @notice ENS-style naming system for .gwei TLD with ERC721 ownership
+/// @notice ENS-style naming system for a configurable TLD with ERC721 ownership
 /// @dev Token ID = uint256(namehash). ENS-compatible resolution.
 ///
 /// Unicode Support:
@@ -37,6 +48,12 @@ contract NameNFT is ERC721, ReentrancyGuard {
     error CommitmentTooOld();
     error AlreadyRegistered();
     error CommitmentNotFound();
+    error StreamingModeActive();
+    error StreamingNotEnabled();
+    error StreamIsActive();
+    error AlreadyInGracePeriod();
+    error InsufficientFlowRate();
+    error InvalidSuperfluidConfig();
 
     /*//////////////////////////////////////////////////////////////
                                  EVENTS
@@ -47,6 +64,9 @@ contract NameNFT is ERC721, ReentrancyGuard {
     );
     event SubdomainRegistered(uint256 indexed tokenId, uint256 indexed parentId, string label);
     event NameRenewed(uint256 indexed tokenId, uint256 newExpiresAt);
+    event NameReleased(uint256 indexed tokenId, address indexed owner);
+    event StreamGraceStarted(address indexed owner, uint64 graceEndsAt);
+    event StreamGraceCleared(address indexed owner);
     event PrimaryNameSet(address indexed addr, uint256 indexed tokenId);
     event Committed(bytes32 indexed commitment, address indexed committer);
 
@@ -60,9 +80,20 @@ contract NameNFT is ERC721, ReentrancyGuard {
                                 CONSTANTS
     //////////////////////////////////////////////////////////////*/
 
-    /// @dev Namehash of "gwei" TLD - kept public for off-chain tooling
-    bytes32 public constant GWEI_NODE =
-        0xcca9c7f2dbe2808af0de2982fc84314bfa68a82a6a60ad5cd757f91a233d7d7f;
+    /// @dev Namehash of the configured TLD - kept public for off-chain tooling
+    bytes32 public immutable DENS_NODE;
+
+    /// @notice Safe vault receiving all domain registration, premium, and renewal fees
+    address public constant FEE_VAULT = 0x88715A25CB8B2f4A6b6B0a4Bf1E2f4B700dd6484;
+
+    /// @notice Superfluid CFAv1Forwarder (address(0) on chains without Superfluid)
+    ICFAv1Forwarder public immutable CFA_FORWARDER;
+
+    /// @notice SuperToken streamed directly by domain owners to FEE_VAULT (address(0) for upfront native fees)
+    address public immutable SUPER_TOKEN;
+
+    /// @notice The normalized TLD managed by this contract (e.g. "avax")
+    string public tld;
 
     uint256 constant MAX_LABEL_LENGTH = 255;
     uint256 constant MIN_LABEL_LENGTH = 1;
@@ -70,13 +101,14 @@ contract NameNFT is ERC721, ReentrancyGuard {
     uint256 constant MAX_COMMITMENT_AGE = 86400;
     uint256 constant REGISTRATION_PERIOD = 365 days;
     uint256 constant GRACE_PERIOD = 90 days;
+    uint256 constant STREAM_GRACE_PERIOD = 3 days;
     uint256 constant MAX_SUBDOMAIN_DEPTH = 10;
     uint256 constant COIN_TYPE_ETH = 60;
-    uint256 constant FEE_LEN1 = 0.5 ether; // 1-byte labels
-    uint256 constant FEE_LEN2 = 0.1 ether; // 2-byte labels
-    uint256 constant FEE_LEN3 = 0.05 ether; // 3-byte labels
-    uint256 constant FEE_LEN4 = 0.01 ether; // 4-byte labels
-    uint256 constant DEFAULT_FEE = 0.0005 ether; // 5+ byte labels
+    uint256 immutable FEE_LEN1; // 1-byte labels
+    uint256 immutable FEE_LEN2; // 2-byte labels
+    uint256 immutable FEE_LEN3; // 3-byte labels
+    uint256 immutable FEE_LEN4; // 4-byte labels
+    uint256 immutable DEFAULT_FEE; // 5+ byte labels
     uint256 constant MAX_PREMIUM = 100 ether;
     uint256 constant PREMIUM_DECAY_PERIOD = 21 days;
 
@@ -96,6 +128,8 @@ contract NameNFT is ERC721, ReentrancyGuard {
     mapping(uint256 => uint256) public recordVersion;
     mapping(bytes32 => uint256) public commitments;
     mapping(address => uint256) public primaryName;
+    mapping(address => int96) public requiredFlowRate;
+    mapping(address => uint64) public streamUnderfundedSince;
 
     // Versioned resolver data
     mapping(uint256 => mapping(uint256 => address)) internal _resolvedAddress;
@@ -104,19 +138,57 @@ contract NameNFT is ERC721, ReentrancyGuard {
     mapping(uint256 => mapping(uint256 => mapping(string => string))) internal _text;
 
     /*//////////////////////////////////////////////////////////////
+                               CONSTRUCTOR
+    //////////////////////////////////////////////////////////////*/
+
+    /// @param tld_ The TLD label without a leading dot (e.g. "avax"). Validated and ASCII-lowercased.
+    /// @param feeLen1_ Annual registration/renewal fee for 1-byte labels (in wei).
+    /// @param feeLen2_ Annual registration/renewal fee for 2-byte labels (in wei).
+    /// @param feeLen3_ Annual registration/renewal fee for 3-byte labels (in wei).
+    /// @param feeLen4_ Annual registration/renewal fee for 4-byte labels (in wei).
+    /// @param defaultFee_ Annual registration/renewal fee for 5+ byte labels (in wei).
+    /// @param cfaForwarder_ Superfluid CFAv1Forwarder address (address(0) when Superfluid is disabled).
+    /// @param superToken_ SuperToken streamed to FEE_VAULT (address(0) to use upfront native fee transfers).
+    constructor(
+        string memory tld_,
+        uint256 feeLen1_,
+        uint256 feeLen2_,
+        uint256 feeLen3_,
+        uint256 feeLen4_,
+        uint256 defaultFee_,
+        address cfaForwarder_,
+        address superToken_
+    ) {
+        if (superToken_ != address(0) && cfaForwarder_ == address(0)) {
+            revert InvalidSuperfluidConfig();
+        }
+        bytes memory normalized = _validateAndNormalize(bytes(tld_));
+        tld = string(normalized);
+        DENS_NODE = keccak256(abi.encodePacked(bytes32(0), keccak256(normalized)));
+        FEE_LEN1 = feeLen1_;
+        FEE_LEN2 = feeLen2_;
+        FEE_LEN3 = feeLen3_;
+        FEE_LEN4 = feeLen4_;
+        DEFAULT_FEE = defaultFee_;
+        CFA_FORWARDER = ICFAv1Forwarder(cfaForwarder_);
+        SUPER_TOKEN = superToken_;
+    }
+
+    /*//////////////////////////////////////////////////////////////
                              ERC721 METADATA
     //////////////////////////////////////////////////////////////*/
 
     function name() public pure override(ERC721) returns (string memory) {
-        return "Gwei Name Service";
+        return "Decent Name Service";
     }
 
     function symbol() public pure override(ERC721) returns (string memory) {
-        return "GWEI";
+        return "DENS";
     }
 
-    /// @dev Blocks transfers of inactive tokens, but allows mint (from==0) and burn (to==0)
-    /// This matches ENS behavior: expired names cannot be traded
+    /// @dev Blocks transfers of inactive tokens, but allows mint (from==0) and burn (to==0).
+    ///      On Superfluid chains, updates `requiredFlowRate` for top-level domains and enforces
+    ///      that the recipient streams at least their new total required flow rate to `FEE_VAULT`.
     function _beforeTokenTransfer(address from, address to, uint256 tokenId)
         internal
         virtual
@@ -125,6 +197,32 @@ contract NameNFT is ERC721, ReentrancyGuard {
         // Allow mint and burn, block transfers of inactive tokens
         if (from != address(0) && to != address(0)) {
             if (!_isActive(tokenId)) revert Expired();
+        }
+
+        if (SUPER_TOKEN != address(0) && from != to) {
+            NameRecord storage record = records[tokenId];
+            if (record.parent == 0) {
+                int96 rate = getFlowRate(bytes(record.label).length);
+                if (from != address(0)) {
+                    requiredFlowRate[from] -= rate;
+                    if (streamUnderfundedSince[from] != 0 && _hasSufficientFlow(from)) {
+                        delete streamUnderfundedSince[from];
+                        emit StreamGraceCleared(from);
+                    }
+                }
+                if (to != address(0)) {
+                    int96 newRequired = requiredFlowRate[to] + rate;
+                    requiredFlowRate[to] = newRequired;
+                    _ensureFlowRate(to, newRequired);
+                    if (streamUnderfundedSince[to] != 0) {
+                        delete streamUnderfundedSince[to];
+                        emit StreamGraceCleared(to);
+                    }
+                }
+                if (from != address(0) && to != address(0)) {
+                    _tryReduceFlowRate(from, requiredFlowRate[from]);
+                }
+            }
         }
     }
 
@@ -161,20 +259,24 @@ contract NameNFT is ERC721, ReentrancyGuard {
         }
 
         string memory fullName = _buildFullName(tokenId);
-        fullName = string.concat(fullName, ".gwei");
+        fullName = string.concat(fullName, ".", tld);
         string memory displayName = bytes(fullName).length <= 20
             ? fullName
             : string.concat(_truncateUTF8(fullName, 17), "...");
 
-        // Build attributes with expiry info for marketplace compatibility
+        // Build attributes with expiry/billing info for marketplace compatibility
         string memory attributes;
         if (record.parent == 0) {
-            // Top-level name: show expiry
-            attributes = string.concat(
-                ',"attributes":[{"trait_type":"Expires","display_type":"date","value":',
-                uint256(record.expiresAt).toString(),
-                "}]"
-            );
+            if (SUPER_TOKEN != address(0)) {
+                attributes = ',"attributes":[{"trait_type":"Billing","value":"Superfluid Stream"}]';
+            } else {
+                // Top-level name: show expiry
+                attributes = string.concat(
+                    ',"attributes":[{"trait_type":"Expires","display_type":"date","value":',
+                    uint256(record.expiresAt).toString(),
+                    "}]"
+                );
+            }
         } else {
             // Subdomain: no direct expiry
             attributes = ',"attributes":[{"trait_type":"Type","value":"Subdomain"}]';
@@ -189,7 +291,7 @@ contract NameNFT is ERC721, ReentrancyGuard {
                     string.concat(
                         '{"name":"',
                         escapedName,
-                        '","description":"Gwei Name Service: ',
+                        '","description":"Decent Name Service: ',
                         escapedName,
                         '","image":"data:image/svg+xml;base64,',
                         Base64.encode(bytes(_generateSVG(displayName))),
@@ -232,14 +334,16 @@ contract NameNFT is ERC721, ReentrancyGuard {
         nonReentrant
         returns (uint256 tokenId)
     {
-        uint256 fee = getFee(bytes(label).length);
         bytes memory normalized = _validateAndNormalize(bytes(label));
+        tokenId = uint256(keccak256(abi.encodePacked(DENS_NODE, keccak256(normalized))));
 
-        tokenId = uint256(keccak256(abi.encodePacked(GWEI_NODE, keccak256(normalized))));
-        uint256 premium = getPremium(tokenId);
-        uint256 total = fee + premium;
-
-        if (msg.value < total) revert InsufficientFee();
+        uint256 total;
+        if (SUPER_TOKEN == address(0)) {
+            uint256 fee = getFee(bytes(label).length);
+            uint256 premium = getPremium(tokenId);
+            total = fee + premium;
+            if (msg.value < total) revert InsufficientFee();
+        }
 
         bytes32 commitment = keccak256(abi.encode(normalized, msg.sender, secret));
         uint256 committedAt = commitments[commitment];
@@ -251,6 +355,9 @@ contract NameNFT is ERC721, ReentrancyGuard {
         delete commitments[commitment];
         _register(string(normalized), 0, msg.sender);
 
+        if (total > 0) {
+            SafeTransferLib.safeTransferETH(FEE_VAULT, total);
+        }
         if (msg.value > total) {
             SafeTransferLib.safeTransferETH(msg.sender, msg.value - total);
         }
@@ -285,6 +392,7 @@ contract NameNFT is ERC721, ReentrancyGuard {
     //////////////////////////////////////////////////////////////*/
 
     function renew(uint256 tokenId) public payable nonReentrant {
+        if (SUPER_TOKEN != address(0)) revert StreamingModeActive();
         NameRecord storage record = records[tokenId];
         if (bytes(record.label).length == 0) revert TokenDoesNotExist();
         if (record.parent != 0) revert Unauthorized();
@@ -299,18 +407,99 @@ contract NameNFT is ERC721, ReentrancyGuard {
 
         emit NameRenewed(tokenId, record.expiresAt);
 
+        if (fee > 0) {
+            SafeTransferLib.safeTransferETH(FEE_VAULT, fee);
+        }
         if (msg.value > fee) {
             SafeTransferLib.safeTransferETH(msg.sender, msg.value - fee);
         }
     }
 
+    /// @notice Voluntarily release a top-level domain, burning the NFT and freeing the label.
+    /// @dev On Superfluid chains, decrements `requiredFlowRate[msg.sender]` (even if the stream is
+    ///      currently underfunded) and best-effort lowers the stream if NameNFT has operator permission.
+    function release(uint256 tokenId) external nonReentrant {
+        NameRecord storage record = records[tokenId];
+        if (bytes(record.label).length == 0) revert TokenDoesNotExist();
+        if (record.parent != 0) revert Unauthorized();
+        if (ownerOf(tokenId) != msg.sender) revert Unauthorized();
+
+        _burn(tokenId);
+        if (primaryName[msg.sender] == tokenId) delete primaryName[msg.sender];
+        recordVersion[tokenId]++;
+        record.epoch++;
+        record.label = "";
+        record.expiresAt = 0;
+
+        emit NameReleased(tokenId, msg.sender);
+
+        if (SUPER_TOKEN != address(0)) {
+            _tryReduceFlowRate(msg.sender, requiredFlowRate[msg.sender]);
+        }
+    }
+
+    /// @notice Start the 3-day recovery grace period for an underfunded top-level domain's owner.
+    /// @dev Permissionless so anyone can start the clock once a stream drops below `requiredFlowRate`.
+    ///      Cannot be called again while a grace period is already running.
+    function startStreamGrace(uint256 tokenId) external {
+        if (SUPER_TOKEN == address(0)) revert StreamingNotEnabled();
+        NameRecord storage record = records[tokenId];
+        if (bytes(record.label).length == 0) revert TokenDoesNotExist();
+        if (record.parent != 0) revert Unauthorized();
+
+        address owner = ownerOf(tokenId);
+        if (_hasSufficientFlow(owner)) revert StreamIsActive();
+        if (streamUnderfundedSince[owner] != 0) revert AlreadyInGracePeriod();
+
+        uint64 nowTs = uint64(block.timestamp);
+        streamUnderfundedSince[owner] = nowTs;
+        emit StreamGraceStarted(owner, uint64(uint256(nowTs) + STREAM_GRACE_PERIOD));
+    }
+
+    /// @notice Clear a stale grace-period flag once `account` has restored a sufficient stream.
+    function clearStreamGrace(address account) external {
+        if (SUPER_TOKEN == address(0)) revert StreamingNotEnabled();
+        if (!_hasSufficientFlow(account)) revert InsufficientFlowRate();
+        if (streamUnderfundedSince[account] != 0) {
+            delete streamUnderfundedSince[account];
+            emit StreamGraceCleared(account);
+        }
+    }
+
+    /// @notice Timestamp when the 3-day streaming grace period ends, or 0 if funded / not yet flagged.
+    function streamGraceEndsAt(uint256 tokenId) public view returns (uint256) {
+        if (SUPER_TOKEN == address(0)) return 0;
+        NameRecord storage record = records[tokenId];
+        if (bytes(record.label).length == 0 || record.parent != 0) return 0;
+        address owner = ownerOf(tokenId);
+        if (_hasSufficientFlow(owner)) return 0;
+        uint64 since = streamUnderfundedSince[owner];
+        return since == 0 ? 0 : uint256(since) + STREAM_GRACE_PERIOD;
+    }
+
     function isExpired(uint256 tokenId) public view returns (bool) {
-        uint64 exp = records[tokenId].expiresAt;
+        NameRecord storage record = records[tokenId];
+        if (SUPER_TOKEN != address(0)) {
+            if (bytes(record.label).length == 0 || record.parent != 0) return false;
+            address owner = ownerOf(tokenId);
+            if (_hasSufficientFlow(owner)) return false;
+            uint64 since = streamUnderfundedSince[owner];
+            return since != 0 && block.timestamp > uint256(since) + STREAM_GRACE_PERIOD;
+        }
+        uint64 exp = record.expiresAt;
         return exp != 0 && block.timestamp > exp + GRACE_PERIOD;
     }
 
     function inGracePeriod(uint256 tokenId) public view returns (bool) {
-        uint64 exp = records[tokenId].expiresAt;
+        NameRecord storage record = records[tokenId];
+        if (SUPER_TOKEN != address(0)) {
+            if (bytes(record.label).length == 0 || record.parent != 0) return false;
+            address owner = ownerOf(tokenId);
+            if (_hasSufficientFlow(owner)) return false;
+            uint64 since = streamUnderfundedSince[owner];
+            return since == 0 || block.timestamp <= uint256(since) + STREAM_GRACE_PERIOD;
+        }
+        uint64 exp = record.expiresAt;
         return exp != 0 && block.timestamp > exp && block.timestamp <= exp + GRACE_PERIOD;
     }
 
@@ -348,7 +537,7 @@ contract NameNFT is ERC721, ReentrancyGuard {
     function reverseResolve(address addr) public view returns (string memory) {
         uint256 tokenId = primaryName[addr];
         if (tokenId == 0 || !_isActive(tokenId) || resolve(tokenId) != addr) return "";
-        return string.concat(_buildFullName(tokenId), ".gwei");
+        return string.concat(_buildFullName(tokenId), ".", tld);
     }
 
     /*//////////////////////////////////////////////////////////////
@@ -437,34 +626,45 @@ contract NameNFT is ERC721, ReentrancyGuard {
                                LOOKUPS
     //////////////////////////////////////////////////////////////*/
 
-    function computeId(string calldata fullName) public pure returns (uint256) {
+    function computeId(string calldata fullName) public view returns (uint256) {
         return uint256(computeNamehash(fullName));
     }
 
-    /// @notice Compute namehash for a full name (e.g. "sub.name.gwei" or "name")
+    /// @notice Compute namehash for a full name (e.g. "sub.name.<tld>" or "name")
     /// @dev This function is intentionally permissive - it lowercases and hashes any input.
     ///      Registration enforces validation: valid UTF-8, no space/control chars/dot.
     ///      Use normalize() to check if a label is valid for registration.
-    function computeNamehash(string calldata fullName) public pure returns (bytes32 node) {
+    function computeNamehash(string calldata fullName) public view returns (bytes32 node) {
         bytes memory b = bytes(fullName);
-        if (b.length == 0) return GWEI_NODE;
+        if (b.length == 0) return DENS_NODE;
 
         uint256 len = b.length;
 
-        // Strip .gwei suffix if present
-        if (
-            len >= 5 && b[len - 5] == 0x2e && (b[len - 4] == 0x67 || b[len - 4] == 0x47)
-                && (b[len - 3] == 0x77 || b[len - 3] == 0x57)
-                && (b[len - 2] == 0x65 || b[len - 2] == 0x45)
-                && (b[len - 1] == 0x69 || b[len - 1] == 0x49)
-        ) {
-            len -= 5;
+        // Strip .<tld> suffix if present (case-insensitive for ASCII)
+        bytes memory tldBytes = bytes(tld);
+        uint256 suffixLen = tldBytes.length + 1;
+        if (len >= suffixLen && b[len - suffixLen] == 0x2e) {
+            bool matches = true;
+            uint256 offset = len - tldBytes.length;
+            unchecked {
+                for (uint256 i; i < tldBytes.length; ++i) {
+                    bytes1 c = b[offset + i];
+                    if (c >= 0x41 && c <= 0x5a) c = bytes1(uint8(c) + 32);
+                    if (c != tldBytes[i]) {
+                        matches = false;
+                        break;
+                    }
+                }
+            }
+            if (matches) {
+                len -= suffixLen;
+            }
         }
 
-        if (len == 0) return GWEI_NODE;
+        if (len == 0) return DENS_NODE;
         if (b[0] == 0x2e || b[len - 1] == 0x2e) revert EmptyLabel();
 
-        node = GWEI_NODE;
+        node = DENS_NODE;
         uint256 labelEnd = len;
 
         for (uint256 i = len; i > 0; --i) {
@@ -545,7 +745,7 @@ contract NameNFT is ERC721, ReentrancyGuard {
         // Hyphen rules
         if (normalized[0] == 0x2d || normalized[b.length - 1] == 0x2d) return false;
 
-        bytes32 parentNode = parentId == 0 ? GWEI_NODE : bytes32(parentId);
+        bytes32 parentNode = parentId == 0 ? DENS_NODE : bytes32(parentId);
         uint256 tokenId = uint256(keccak256(abi.encodePacked(parentNode, keccak256(normalized))));
 
         if (parentId != 0 && !_isActive(parentId)) return false;
@@ -564,7 +764,7 @@ contract NameNFT is ERC721, ReentrancyGuard {
     function getFullName(uint256 tokenId) public view returns (string memory) {
         string memory baseName = _buildFullName(tokenId);
         if (bytes(baseName).length == 0) return "";
-        return string.concat(baseName, ".gwei");
+        return string.concat(baseName, ".", tld);
     }
 
     /// @notice On-chain normalization (lowercases ASCII only)
@@ -587,7 +787,11 @@ contract NameNFT is ERC721, ReentrancyGuard {
                             FEE MANAGEMENT
     //////////////////////////////////////////////////////////////*/
 
-    function getFee(uint256 length) public pure returns (uint256) {
+    function isStreamingEnabled() public view returns (bool) {
+        return SUPER_TOKEN != address(0);
+    }
+
+    function getFee(uint256 length) public view returns (uint256) {
         if (length == 1) return FEE_LEN1;
         if (length == 2) return FEE_LEN2;
         if (length == 3) return FEE_LEN3;
@@ -595,7 +799,16 @@ contract NameNFT is ERC721, ReentrancyGuard {
         return DEFAULT_FEE;
     }
 
+    /// @notice Required Superfluid flow rate (wei/sec) for a top-level label of `length` UTF-8 bytes.
+    function getFlowRate(uint256 length) public view returns (int96) {
+        uint256 fee = getFee(length);
+        if (fee == 0) return 0;
+        uint256 rate = (fee + REGISTRATION_PERIOD - 1) / REGISTRATION_PERIOD;
+        return int96(int256(rate));
+    }
+
     function getPremium(uint256 tokenId) public view returns (uint256) {
+        if (SUPER_TOKEN != address(0)) return 0;
         NameRecord storage record = records[tokenId];
         if (bytes(record.label).length == 0 || record.parent != 0) return 0;
 
@@ -617,7 +830,7 @@ contract NameNFT is ERC721, ReentrancyGuard {
         returns (uint256 tokenId)
     {
         bytes memory normalized = _validateAndNormalize(bytes(label));
-        bytes32 parentNode = parentId == 0 ? GWEI_NODE : bytes32(parentId);
+        bytes32 parentNode = parentId == 0 ? DENS_NODE : bytes32(parentId);
         tokenId = uint256(keccak256(abi.encodePacked(parentNode, keccak256(normalized))));
 
         // Invariant: subdomain registration requires parent ownership
@@ -627,19 +840,23 @@ contract NameNFT is ERC721, ReentrancyGuard {
         }
 
         NameRecord storage existing = records[tokenId];
-        uint64 newEpoch = 1;
+        uint64 newEpoch = existing.epoch + 1;
 
         if (bytes(existing.label).length > 0) {
             if (parentId == 0) {
-                // Top-level: must be expired past grace
-                if (block.timestamp <= existing.expiresAt + GRACE_PERIOD) {
-                    revert AlreadyRegistered();
+                if (SUPER_TOKEN != address(0)) {
+                    // Streaming mode: reclaimable only after the 3-day grace period expires
+                    if (!isExpired(tokenId)) revert AlreadyRegistered();
+                } else {
+                    // Upfront mode: must be expired past grace
+                    if (block.timestamp <= existing.expiresAt + GRACE_PERIOD) {
+                        revert AlreadyRegistered();
+                    }
                 }
             }
             // Subdomain overwrites: parent owner can always reclaim (checked above)
             // Stale subdomains can also be overwritten by new parent owner
 
-            newEpoch = existing.epoch + 1;
             address oldOwner = ownerOf(tokenId); // Safe: _burn allows burning inactive tokens
             _burn(tokenId);
             if (primaryName[oldOwner] == tokenId) delete primaryName[oldOwner];
@@ -649,7 +866,9 @@ contract NameNFT is ERC721, ReentrancyGuard {
         records[tokenId] = NameRecord({
             label: string(normalized),
             parent: parentId,
-            expiresAt: parentId == 0 ? uint64(block.timestamp + REGISTRATION_PERIOD) : 0,
+            expiresAt: (parentId == 0 && SUPER_TOKEN == address(0))
+                ? uint64(block.timestamp + REGISTRATION_PERIOD)
+                : 0,
             epoch: newEpoch,
             parentEpoch: parentId == 0 ? 0 : records[parentId].epoch
         });
@@ -811,9 +1030,40 @@ contract NameNFT is ERC721, ReentrancyGuard {
             if (record.parentEpoch != records[record.parent].epoch) return false;
             return _isActiveWithDepth(record.parent, depth + 1);
         }
+        if (SUPER_TOKEN != address(0)) {
+            return _hasSufficientFlow(ownerOf(tokenId));
+        }
         // ENS-like: active only until expiresAt (not through grace)
         // Grace period is for renewal only, not transfers/resolver writes
         return block.timestamp <= record.expiresAt;
+    }
+
+    function _hasSufficientFlow(address account) internal view returns (bool) {
+        int96 required = requiredFlowRate[account];
+        if (required <= 0) return true;
+        return CFA_FORWARDER.getFlowrate(SUPER_TOKEN, account, FEE_VAULT) >= required;
+    }
+
+    function _ensureFlowRate(address account, int96 minRequired) internal {
+        if (minRequired <= 0) return;
+        if (CFA_FORWARDER.getFlowrate(SUPER_TOKEN, account, FEE_VAULT) >= minRequired) return;
+
+        try CFA_FORWARDER.setFlowrateFrom(SUPER_TOKEN, account, FEE_VAULT, minRequired) returns (
+            bool ok
+        ) {
+            if (!ok || CFA_FORWARDER.getFlowrate(SUPER_TOKEN, account, FEE_VAULT) < minRequired) {
+                revert InsufficientFlowRate();
+            }
+        } catch {
+            revert InsufficientFlowRate();
+        }
+    }
+
+    function _tryReduceFlowRate(address account, int96 newRequired) internal {
+        int96 current = CFA_FORWARDER.getFlowrate(SUPER_TOKEN, account, FEE_VAULT);
+        if (current <= newRequired) return;
+        try CFA_FORWARDER.setFlowrateFrom(SUPER_TOKEN, account, FEE_VAULT, newRequired) {}
+        catch {}
     }
 
     function _buildFullName(uint256 tokenId) internal view returns (string memory) {

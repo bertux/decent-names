@@ -49,6 +49,9 @@ contract NameNFT is ERC721, ReentrancyGuard {
     error AlreadyRegistered();
     error CommitmentNotFound();
     error StreamingModeActive();
+    error StreamingNotEnabled();
+    error StreamIsActive();
+    error AlreadyInGracePeriod();
     error InsufficientFlowRate();
     error InvalidSuperfluidConfig();
 
@@ -62,6 +65,8 @@ contract NameNFT is ERC721, ReentrancyGuard {
     event SubdomainRegistered(uint256 indexed tokenId, uint256 indexed parentId, string label);
     event NameRenewed(uint256 indexed tokenId, uint256 newExpiresAt);
     event NameReleased(uint256 indexed tokenId, address indexed owner);
+    event StreamGraceStarted(address indexed owner, uint64 graceEndsAt);
+    event StreamGraceCleared(address indexed owner);
     event PrimaryNameSet(address indexed addr, uint256 indexed tokenId);
     event Committed(bytes32 indexed commitment, address indexed committer);
 
@@ -96,6 +101,7 @@ contract NameNFT is ERC721, ReentrancyGuard {
     uint256 constant MAX_COMMITMENT_AGE = 86400;
     uint256 constant REGISTRATION_PERIOD = 365 days;
     uint256 constant GRACE_PERIOD = 90 days;
+    uint256 constant STREAM_GRACE_PERIOD = 3 days;
     uint256 constant MAX_SUBDOMAIN_DEPTH = 10;
     uint256 constant COIN_TYPE_ETH = 60;
     uint256 immutable FEE_LEN1; // 1-byte labels
@@ -123,6 +129,7 @@ contract NameNFT is ERC721, ReentrancyGuard {
     mapping(bytes32 => uint256) public commitments;
     mapping(address => uint256) public primaryName;
     mapping(address => int96) public requiredFlowRate;
+    mapping(address => uint64) public streamUnderfundedSince;
 
     // Versioned resolver data
     mapping(uint256 => mapping(uint256 => address)) internal _resolvedAddress;
@@ -198,11 +205,19 @@ contract NameNFT is ERC721, ReentrancyGuard {
                 int96 rate = getFlowRate(bytes(record.label).length);
                 if (from != address(0)) {
                     requiredFlowRate[from] -= rate;
+                    if (streamUnderfundedSince[from] != 0 && _hasSufficientFlow(from)) {
+                        delete streamUnderfundedSince[from];
+                        emit StreamGraceCleared(from);
+                    }
                 }
                 if (to != address(0)) {
                     int96 newRequired = requiredFlowRate[to] + rate;
                     requiredFlowRate[to] = newRequired;
                     _ensureFlowRate(to, newRequired);
+                    if (streamUnderfundedSince[to] != 0) {
+                        delete streamUnderfundedSince[to];
+                        emit StreamGraceCleared(to);
+                    }
                 }
                 if (from != address(0) && to != address(0)) {
                     _tryReduceFlowRate(from, requiredFlowRate[from]);
@@ -423,19 +438,68 @@ contract NameNFT is ERC721, ReentrancyGuard {
         }
     }
 
+    /// @notice Start the 3-day recovery grace period for an underfunded top-level domain's owner.
+    /// @dev Permissionless so anyone can start the clock once a stream drops below `requiredFlowRate`.
+    ///      Cannot be called again while a grace period is already running.
+    function startStreamGrace(uint256 tokenId) external {
+        if (SUPER_TOKEN == address(0)) revert StreamingNotEnabled();
+        NameRecord storage record = records[tokenId];
+        if (bytes(record.label).length == 0) revert TokenDoesNotExist();
+        if (record.parent != 0) revert Unauthorized();
+
+        address owner = ownerOf(tokenId);
+        if (_hasSufficientFlow(owner)) revert StreamIsActive();
+        if (streamUnderfundedSince[owner] != 0) revert AlreadyInGracePeriod();
+
+        uint64 nowTs = uint64(block.timestamp);
+        streamUnderfundedSince[owner] = nowTs;
+        emit StreamGraceStarted(owner, uint64(uint256(nowTs) + STREAM_GRACE_PERIOD));
+    }
+
+    /// @notice Clear a stale grace-period flag once `account` has restored a sufficient stream.
+    function clearStreamGrace(address account) external {
+        if (SUPER_TOKEN == address(0)) revert StreamingNotEnabled();
+        if (!_hasSufficientFlow(account)) revert InsufficientFlowRate();
+        if (streamUnderfundedSince[account] != 0) {
+            delete streamUnderfundedSince[account];
+            emit StreamGraceCleared(account);
+        }
+    }
+
+    /// @notice Timestamp when the 3-day streaming grace period ends, or 0 if funded / not yet flagged.
+    function streamGraceEndsAt(uint256 tokenId) public view returns (uint256) {
+        if (SUPER_TOKEN == address(0)) return 0;
+        NameRecord storage record = records[tokenId];
+        if (bytes(record.label).length == 0 || record.parent != 0) return 0;
+        address owner = ownerOf(tokenId);
+        if (_hasSufficientFlow(owner)) return 0;
+        uint64 since = streamUnderfundedSince[owner];
+        return since == 0 ? 0 : uint256(since) + STREAM_GRACE_PERIOD;
+    }
+
     function isExpired(uint256 tokenId) public view returns (bool) {
         NameRecord storage record = records[tokenId];
         if (SUPER_TOKEN != address(0)) {
             if (bytes(record.label).length == 0 || record.parent != 0) return false;
-            return !_isActive(tokenId);
+            address owner = ownerOf(tokenId);
+            if (_hasSufficientFlow(owner)) return false;
+            uint64 since = streamUnderfundedSince[owner];
+            return since != 0 && block.timestamp > uint256(since) + STREAM_GRACE_PERIOD;
         }
         uint64 exp = record.expiresAt;
         return exp != 0 && block.timestamp > exp + GRACE_PERIOD;
     }
 
     function inGracePeriod(uint256 tokenId) public view returns (bool) {
-        if (SUPER_TOKEN != address(0)) return false;
-        uint64 exp = records[tokenId].expiresAt;
+        NameRecord storage record = records[tokenId];
+        if (SUPER_TOKEN != address(0)) {
+            if (bytes(record.label).length == 0 || record.parent != 0) return false;
+            address owner = ownerOf(tokenId);
+            if (_hasSufficientFlow(owner)) return false;
+            uint64 since = streamUnderfundedSince[owner];
+            return since == 0 || block.timestamp <= uint256(since) + STREAM_GRACE_PERIOD;
+        }
+        uint64 exp = record.expiresAt;
         return exp != 0 && block.timestamp > exp && block.timestamp <= exp + GRACE_PERIOD;
     }
 
@@ -781,8 +845,8 @@ contract NameNFT is ERC721, ReentrancyGuard {
         if (bytes(existing.label).length > 0) {
             if (parentId == 0) {
                 if (SUPER_TOKEN != address(0)) {
-                    // Streaming mode: expired as soon as the owner's stream drops below requiredFlowRate
-                    if (_isActive(tokenId)) revert AlreadyRegistered();
+                    // Streaming mode: reclaimable only after the 3-day grace period expires
+                    if (!isExpired(tokenId)) revert AlreadyRegistered();
                 } else {
                     // Upfront mode: must be expired past grace
                     if (block.timestamp <= existing.expiresAt + GRACE_PERIOD) {
@@ -967,13 +1031,17 @@ contract NameNFT is ERC721, ReentrancyGuard {
             return _isActiveWithDepth(record.parent, depth + 1);
         }
         if (SUPER_TOKEN != address(0)) {
-            address currentOwner = ownerOf(tokenId);
-            return CFA_FORWARDER.getFlowrate(SUPER_TOKEN, currentOwner, FEE_VAULT)
-                >= requiredFlowRate[currentOwner];
+            return _hasSufficientFlow(ownerOf(tokenId));
         }
         // ENS-like: active only until expiresAt (not through grace)
         // Grace period is for renewal only, not transfers/resolver writes
         return block.timestamp <= record.expiresAt;
+    }
+
+    function _hasSufficientFlow(address account) internal view returns (bool) {
+        int96 required = requiredFlowRate[account];
+        if (required <= 0) return true;
+        return CFA_FORWARDER.getFlowrate(SUPER_TOKEN, account, FEE_VAULT) >= required;
     }
 
     function _ensureFlowRate(address account, int96 minRequired) internal {

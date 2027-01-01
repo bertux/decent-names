@@ -204,6 +204,19 @@ export const densAbi = [
   },
   {
     type: 'function',
+    name: 'clearStreamGrace',
+    inputs: [
+      {
+        name: 'account',
+        type: 'address',
+        internalType: 'address',
+      },
+    ],
+    outputs: [],
+    stateMutability: 'nonpayable',
+  },
+  {
+    type: 'function',
     name: 'commit',
     inputs: [
       {
@@ -1025,6 +1038,57 @@ export const densAbi = [
   },
   {
     type: 'function',
+    name: 'startStreamGrace',
+    inputs: [
+      {
+        name: 'tokenId',
+        type: 'uint256',
+        internalType: 'uint256',
+      },
+    ],
+    outputs: [],
+    stateMutability: 'nonpayable',
+  },
+  {
+    type: 'function',
+    name: 'streamGraceEndsAt',
+    inputs: [
+      {
+        name: 'tokenId',
+        type: 'uint256',
+        internalType: 'uint256',
+      },
+    ],
+    outputs: [
+      {
+        name: '',
+        type: 'uint256',
+        internalType: 'uint256',
+      },
+    ],
+    stateMutability: 'view',
+  },
+  {
+    type: 'function',
+    name: 'streamUnderfundedSince',
+    inputs: [
+      {
+        name: '',
+        type: 'address',
+        internalType: 'address',
+      },
+    ],
+    outputs: [
+      {
+        name: '',
+        type: 'uint64',
+        internalType: 'uint64',
+      },
+    ],
+    stateMutability: 'view',
+  },
+  {
+    type: 'function',
     name: 'supportsInterface',
     inputs: [
       {
@@ -1380,6 +1444,38 @@ export const densAbi = [
   },
   {
     type: 'event',
+    name: 'StreamGraceCleared',
+    inputs: [
+      {
+        name: 'owner',
+        type: 'address',
+        indexed: true,
+        internalType: 'address',
+      },
+    ],
+    anonymous: false,
+  },
+  {
+    type: 'event',
+    name: 'StreamGraceStarted',
+    inputs: [
+      {
+        name: 'owner',
+        type: 'address',
+        indexed: true,
+        internalType: 'address',
+      },
+      {
+        name: 'graceEndsAt',
+        type: 'uint64',
+        indexed: false,
+        internalType: 'uint64',
+      },
+    ],
+    anonymous: false,
+  },
+  {
+    type: 'event',
     name: 'SubdomainRegistered',
     inputs: [
       {
@@ -1465,6 +1561,11 @@ export const densAbi = [
   },
   {
     type: 'error',
+    name: 'AlreadyInGracePeriod',
+    inputs: [],
+  },
+  {
+    type: 'error',
     name: 'AlreadyRegistered',
     inputs: [],
   },
@@ -1540,7 +1641,17 @@ export const densAbi = [
   },
   {
     type: 'error',
+    name: 'StreamIsActive',
+    inputs: [],
+  },
+  {
+    type: 'error',
     name: 'StreamingModeActive',
+    inputs: [],
+  },
+  {
+    type: 'error',
+    name: 'StreamingNotEnabled',
     inputs: [],
   },
   {

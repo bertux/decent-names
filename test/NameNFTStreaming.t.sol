@@ -70,6 +70,7 @@ contract NameNFTStreamingTest is Test {
     uint256 constant FEE_LEN4 = 0.01 ether;
     uint256 constant DEFAULT_FEE = 0.0005 ether;
     uint256 constant MIN_COMMITMENT_AGE = 60;
+    uint256 constant STREAM_GRACE_PERIOD = 3 days;
 
     function setUp() public {
         forwarder = new MockCFAv1Forwarder();
@@ -195,16 +196,26 @@ contract NameNFTStreamingTest is Test {
         assertEq(nft.resolve(idA), alice);
         assertEq(nft.resolve(idAlice), alice);
 
-        // Dropping stream below r1 + r5 immediately expires both
+        // Dropping stream below r1 + r5 immediately disables resolution and enters grace period
         vm.prank(alice);
         forwarder.setFlowrate(superToken, vault, r1);
         assertEq(nft.resolve(idA), address(0));
         assertEq(nft.resolve(idAlice), address(0));
+        assertTrue(nft.inGracePeriod(idA));
+        assertTrue(nft.inGracePeriod(idAlice));
+        assertFalse(nft.isExpired(idA));
+        assertFalse(nft.isExpired(idAlice));
+
+        // After flagging and waiting > 3 days, both are expired
+        nft.startStreamGrace(idA);
+        vm.warp(block.timestamp + STREAM_GRACE_PERIOD + 1);
         assertTrue(nft.isExpired(idA));
         assertTrue(nft.isExpired(idAlice));
+        assertFalse(nft.inGracePeriod(idA));
+        assertFalse(nft.inGracePeriod(idAlice));
     }
 
-    function test_ImmediateExpiryAndSubdomainInvalidation() public {
+    function test_GracePeriodAndSubdomainInvalidation() public {
         vm.prank(alice);
         forwarder.grantPermissions(superToken, address(nft));
 
@@ -222,23 +233,89 @@ contract NameNFTStreamingTest is Test {
         assertEq(nft.resolve(subId), alice);
         assertEq(nft.reverseResolve(alice), "alice.avax");
 
-        // Stream stops (e.g. cancelled or liquidated)
-        forwarder.forceSetFlowrate(superToken, alice, nft.FEE_VAULT(), 0);
+        // Cannot start grace while stream is active
+        vm.expectRevert(NameNFT.StreamIsActive.selector);
+        nft.startStreamGrace(idAlice);
 
-        assertTrue(nft.isExpired(idAlice));
-        assertFalse(nft.inGracePeriod(idAlice));
-        assertTrue(nft.isAvailable("alice", 0));
+        // Stream stops -> resolution stops immediately, enters 3-day grace (not expired yet)
+        forwarder.forceSetFlowrate(superToken, alice, vault, 0);
+
+        assertTrue(nft.inGracePeriod(idAlice));
+        assertFalse(nft.isExpired(idAlice));
+        assertFalse(nft.isAvailable("alice", 0));
+        assertEq(nft.streamGraceEndsAt(idAlice), 0);
         assertEq(nft.resolve(idAlice), address(0));
         assertEq(nft.resolve(subId), address(0));
         assertEq(nft.reverseResolve(alice), "");
 
-        // Transfer of expired domain reverts
+        // Transfer while underfunded reverts
         vm.prank(alice);
         vm.expectRevert(NameNFT.Expired.selector);
         nft.transferFrom(alice, bob, idAlice);
+
+        // Start 3-day grace clock (duplicate start reverts so timer cannot be reset)
+        uint256 flaggedAt = block.timestamp;
+        nft.startStreamGrace(idAlice);
+        assertEq(nft.streamGraceEndsAt(idAlice), flaggedAt + STREAM_GRACE_PERIOD);
+        vm.expectRevert(NameNFT.AlreadyInGracePeriod.selector);
+        nft.startStreamGrace(idAlice);
+
+        // At exactly 3 days, still in grace and protected
+        vm.warp(flaggedAt + STREAM_GRACE_PERIOD);
+        assertTrue(nft.inGracePeriod(idAlice));
+        assertFalse(nft.isExpired(idAlice));
+        assertFalse(nft.isAvailable("alice", 0));
+
+        // 1 second past 3 days -> expired and available
+        vm.warp(flaggedAt + STREAM_GRACE_PERIOD + 1);
+        assertFalse(nft.inGracePeriod(idAlice));
+        assertTrue(nft.isExpired(idAlice));
+        assertTrue(nft.isAvailable("alice", 0));
     }
 
-    function test_ReRegistrationOfExpiredDomainByAnotherUser() public {
+    function test_RecoverDuring3DayGracePeriod() public {
+        vm.prank(alice);
+        forwarder.grantPermissions(superToken, address(nft));
+        vm.prank(bob);
+        forwarder.grantPermissions(superToken, address(nft));
+
+        bytes32 s1 = keccak256("s1");
+        _commitAndWait("alice", alice, s1);
+        vm.prank(alice);
+        uint256 idAlice = nft.reveal("alice", s1);
+        int96 r5 = nft.getFlowRate(5);
+
+        // Stream drops and Bob starts the 3-day grace clock
+        forwarder.forceSetFlowrate(superToken, alice, vault, 0);
+        nft.startStreamGrace(idAlice);
+
+        // Bob cannot steal the domain during the 3-day grace window
+        vm.warp(block.timestamp + 2 days);
+        bytes32 s2 = keccak256("s2");
+        _commitAndWait("alice", bob, s2);
+        vm.prank(bob);
+        vm.expectRevert(NameNFT.AlreadyRegistered.selector);
+        nft.reveal("alice", s2);
+
+        // Alice restores her stream before 3 days -> immediately active again
+        vm.prank(alice);
+        forwarder.setFlowrate(superToken, vault, r5);
+        assertFalse(nft.inGracePeriod(idAlice));
+        assertFalse(nft.isExpired(idAlice));
+        assertEq(nft.streamGraceEndsAt(idAlice), 0);
+        assertEq(nft.resolve(idAlice), alice);
+
+        // Clearing the grace flag gives Alice a fresh 3-day window on any future outage
+        nft.clearStreamGrace(alice);
+        assertEq(nft.streamUnderfundedSince(alice), 0);
+
+        vm.warp(block.timestamp + 30 days);
+        forwarder.forceSetFlowrate(superToken, alice, vault, 0);
+        assertTrue(nft.inGracePeriod(idAlice));
+        assertFalse(nft.isExpired(idAlice));
+    }
+
+    function test_ReRegistrationOfExpiredDomainAfter3DayGrace() public {
         vm.prank(alice);
         forwarder.grantPermissions(superToken, address(nft));
         vm.prank(bob);
@@ -253,21 +330,27 @@ contract NameNFTStreamingTest is Test {
         vm.prank(alice);
         uint256 oldSubId = nft.registerSubdomain("sub", tokenId);
 
-        // Cannot be taken while Alice's stream is active
+        // Alice's stream stops and grace clock is started
+        forwarder.forceSetFlowrate(superToken, alice, vault, 0);
+        nft.startStreamGrace(tokenId);
+
+        // Still protected at 3 days
+        vm.warp(block.timestamp + STREAM_GRACE_PERIOD - MIN_COMMITMENT_AGE - 2);
         bytes32 s2 = keccak256("s2");
         _commitAndWait("alice", bob, s2);
         vm.prank(bob);
         vm.expectRevert(NameNFT.AlreadyRegistered.selector);
         nft.reveal("alice", s2);
 
-        // Alice's stream stops -> Bob can immediately register it
-        forwarder.forceSetFlowrate(superToken, alice, nft.FEE_VAULT(), 0);
+        // Once 3 days elapse, Bob can re-register it
+        vm.warp(block.timestamp + 2);
         vm.prank(bob);
         uint256 newId = nft.reveal("alice", s2);
 
         assertEq(newId, tokenId);
         assertEq(nft.ownerOf(tokenId), bob);
         assertEq(nft.requiredFlowRate(alice), 0, "old owner required flow rate decremented");
+        assertEq(nft.streamUnderfundedSince(alice), 0, "old owner grace flag cleared once rate is 0");
         assertEq(nft.requiredFlowRate(bob), nft.getFlowRate(5));
         assertEq(nft.text(tokenId, "url"), "", "old records cleared");
         assertEq(nft.resolve(oldSubId), address(0), "old subdomain stays invalidated");
@@ -327,9 +410,11 @@ contract NameNFTStreamingTest is Test {
         vm.prank(alice);
         uint256 idAlice = nft.reveal("alice", s2);
 
-        // Stream stops completely -> both expired
-        forwarder.forceSetFlowrate(superToken, alice, nft.FEE_VAULT(), 0);
-        assertTrue(nft.isExpired(idAlice));
+        // Stream stops completely -> both enter grace period
+        forwarder.forceSetFlowrate(superToken, alice, vault, 0);
+        nft.startStreamGrace(idAlice);
+        assertTrue(nft.inGracePeriod(idAlice));
+        assertFalse(nft.isExpired(idAlice));
 
         // Alice releases "a" while underfunded, then restarts stream for only "alice"
         int96 r5 = nft.getFlowRate(5);
@@ -338,6 +423,7 @@ contract NameNFTStreamingTest is Test {
         vm.prank(alice);
         forwarder.setFlowrate(superToken, vault, r5);
 
+        assertFalse(nft.inGracePeriod(idAlice));
         assertFalse(nft.isExpired(idAlice));
         assertEq(nft.resolve(idAlice), alice);
     }

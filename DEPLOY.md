@@ -50,7 +50,7 @@ contracts' invariant test runs 256 runs on a push and the full 1000 nightly.
 
 Secrets live in the repository's `production` environment, readable only by jobs on main:
 `CLOUDFLARE_API_TOKEN` (Workers Scripts edit, Workers Routes edit on both zones), `RAILWAY_TOKEN`
-(project token, gwei-names / production), optional `NTFY_URL` and `NTFY_TOKEN`. The variable
+(project token, decent-names / production), optional `NTFY_URL` and `NTFY_TOKEN`. The variable
 `CLOUDFLARE_ACCOUNT_ID` names the account. A part whose secret is missing is skipped with a warning.
 
 Run it again by hand from the Actions tab (Deploy, "Run workflow"): it redeploys both parts from

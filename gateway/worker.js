@@ -49,7 +49,7 @@ const PROTOCOLS = {
 // Name sites live under <name>.ethic.domains. The dapp and /api/* live on the ethic.domains apex.
 const DAPP_HOST = 'ethic.domains';
 const NAME_DOMAINS = [DAPP_HOST];
-// Subdomains that are real services, not gwei names — proxied through so the wildcard route
+// Subdomains that are real services, not DeNS names — proxied through so the wildcard route
 // doesn't shadow them.
 const RESERVED = {
   diff: 'https://gwei-diff-production.up.railway.app',
@@ -179,7 +179,7 @@ function decodeDnsName(name) {
   return decoded.join('.');
 }
 
-// Browser-facing security headers, mirroring eth.limo's per-subdomain hardening. Each gwei name is
+// Browser-facing security headers, mirroring eth.limo's per-subdomain hardening. Each DeNS name is
 // its own origin (`<name>.ethic.domains`), so this hardens every hosted site. We also normalize CORS:
 // public content is world-readable, but we don't let an upstream gateway's CORS headers leak through.
 const SECURITY_HEADERS = {
@@ -774,7 +774,7 @@ function parseContentContract(record) {
   return { kind: 'web3', chainId, address: m[2].toLowerCase() };
 }
 
-// Resolve a gwei name to whatever it points at, caching the result. Returns one of:
+// Resolve a DeNS name to whatever it points at, caching the result. Returns one of:
 //   { kind: 'ipfs'|'ipns'|'swarm', ref }     — website (IPFS CID, IPNS name, or Swarm bzz hash)
 //   { kind: 'web3', chainId, address }       — website served from a contract over web3://, named by the
 //                                               contentcontract record or, failing both records, by the
@@ -1180,7 +1180,7 @@ async function serveWeb3(ref, name, url, cache, ctx, route) {
   headers.set('cache-control', web3CacheControl(headers.get('cache-control')));
   // Percent-encoded for the same reason as the storage-gateway path below: header values are
   // ByteStrings, and an internationalized name would otherwise throw here.
-  headers.set('x-gwei-name', encodeURIComponent(name));
+  headers.set('x-dens-name', encodeURIComponent(name));
   headers.set('x-web3-contract', `${chain.short}:${ref.address}`);
   headers.set('x-web3-resolve-mode', mode);
   if (ref.viaAddress) headers.set('x-gwei-site-from', 'address');
@@ -1344,9 +1344,9 @@ export default {
     if (host !== DAPP_HOST && NAME_DOMAINS.includes(host)) return Response.redirect(`https://${DAPP_HOST}${url.pathname}${url.search}`, 302);
     // Otherwise only subdomains of a name domain.
     const base = NAME_DOMAINS.find((domain) => host.endsWith('.' + domain));
-    if (!base) return page('gwei gateway', '<p>Not a gwei name.</p>', 404);
+    if (!base) return page('DeNS gateway', '<p>Not a DeNS name.</p>', 404);
     const sub = host.slice(0, -(base.length + 1)); // "donnoh", "diff", "a.b", …
-    if (!sub) return page('gwei gateway', '<p>Not a gwei name.</p>', 404);
+    if (!sub) return page('DeNS gateway', '<p>Not a DeNS name.</p>', 404);
     if (sub === POSTS_LABEL) return servePostsHost(request, url, env, ctx, route, base);
 
     // Reserved service subdomains: transparently proxy to their real origin (no caching/hardening).
@@ -1358,8 +1358,8 @@ export default {
     }
 
     const decodedSub = decodeDnsName(sub);
-    if (decodedSub == null) return page('gwei gateway', '<p>Invalid internationalized name.</p>', 400);
-    const name = decodedSub + '.avax'; // gwei name this host maps to
+    if (decodedSub == null) return page('DeNS gateway', '<p>Invalid internationalized name.</p>', 400);
+    const name = decodedSub + '.avax'; // DeNS name this host maps to
     const cache = caches.default;
 
     // 1. Resolve the name's records on-chain (cached).
@@ -1466,7 +1466,7 @@ export default {
       headers.delete('age');
       // Header values are ByteStrings; percent-encoding preserves non-ASCII names without
       // making the response construction throw. ASCII names remain unchanged.
-      headers.set('x-gwei-name', encodeURIComponent(name));
+      headers.set('x-dens-name', encodeURIComponent(name));
       headers.set(proto.header, r.ref);
       const resp = new Response(upstream.body, { status: upstream.status, headers });
       // Only full 200 GETs are cacheable; failures and partials are not.

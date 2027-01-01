@@ -1517,7 +1517,7 @@ test('SLOW transfer decoding derives ETH, unlock, and grace timestamps', () => {
   assert.equal(transfer.clawbackAt, 2679400n);
 });
 
-test('raw recipients use their valid primary gwei name', async () => {
+test('raw recipients use their valid primary DeNS name', async () => {
   const start = html.indexOf('async function resolveRecipient');
   const end = html.indexOf('let transferPreviewDebounce', start);
   const address = '0x0000000000000000000000000000000000000001';
@@ -1578,7 +1578,7 @@ test('recipient names must pass ENSIP-15, never the lookup fallback', async () =
   assert.deepEqual(resolved, ['vitalik.avax', 'pay.vitalik.avax']);
 });
 
-test('identity addresses use unique reverse-resolved gwei names', async () => {
+test('identity addresses use unique reverse-resolved DeNS names', async () => {
   const start = html.indexOf('function addressIdentityDisplay');
   const end = html.indexOf('function formatSlowDate', start);
   const calls = [];

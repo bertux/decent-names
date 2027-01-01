@@ -3,7 +3,7 @@
 //
 //   RAILWAY_TOKEN=<project token> node scripts/railway-deploy.mjs <commit-sha>
 //
-// RAILWAY_TOKEN is a project token for the gwei-names project's production environment. A personal
+// RAILWAY_TOKEN is a project token for the decent-names project's production environment. A personal
 // API token works too, as RAILWAY_API_TOKEN.
 
 const SERVICE = '04084c71-f9b0-462f-8e97-9f3243c08026'; // gwei-dapp
@@ -17,7 +17,7 @@ if (!/^[0-9a-f]{40}$/.test(sha || '')) {
   console.error('usage: node scripts/railway-deploy.mjs <full commit sha>');
   process.exit(2);
 }
-const headers = { 'content-type': 'application/json', 'user-agent': 'gwei-names-deploy' };
+const headers = { 'content-type': 'application/json', 'user-agent': 'decent-names-deploy' };
 if (process.env.RAILWAY_TOKEN) headers['project-access-token'] = process.env.RAILWAY_TOKEN;
 else if (process.env.RAILWAY_API_TOKEN) headers.authorization = `Bearer ${process.env.RAILWAY_API_TOKEN}`;
 else {

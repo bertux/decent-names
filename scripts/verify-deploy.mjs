@@ -18,7 +18,7 @@ const want = (part) => only.size === 0 || only.has(`--${part}`);
 async function get(url) {
   // A fresh query string on every poll, so no cache in between can answer with an old copy.
   const bust = `${url.includes('?') ? '&' : '?'}verify=${Date.now()}`;
-  const res = await fetch(url + bust, { headers: { 'user-agent': 'gwei-names-deploy-check' }, redirect: 'manual' });
+  const res = await fetch(url + bust, { headers: { 'user-agent': 'decent-names-deploy-check' }, redirect: 'manual' });
   return { status: res.status, text: await res.text(), headers: res.headers };
 }
 

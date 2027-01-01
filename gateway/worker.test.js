@@ -309,7 +309,7 @@ test('happy path: resolves, decodes the real CID, proxies content', async () => 
   const res = await invoke('https://donnoh.ethic.domains/', { cache, fetchMock });
   assert.equal(res.status, 200);
   assert.equal(await res.text(), '<h1>donnoh</h1>');
-  assert.equal(res.headers.get('x-gwei-name'), 'donnoh.avax');
+  assert.equal(res.headers.get('x-dens-name'), 'donnoh.avax');
   assert.equal(res.headers.get('x-ipfs-cid'), DONNOH_CID);
   // CID decode is byte-correct: the upstream IPFS URL uses the real CID.
   assert.equal(fetchMock.calls.ipfsUrls[0], `https://ipfs.io/ipfs/${DONNOH_CID}/`);
@@ -354,11 +354,11 @@ test('emoji hostname is decoded from Punycode before its token id is computed', 
   const res = await invoke('https://🐳.ethic.domains/', { cache, fetchMock });
   assert.equal(res.status, 200);
   assert.equal(tokenId, ON_CHAIN_IDS['🐳.avax']);
-  assert.equal(decodeURIComponent(res.headers.get('x-gwei-name')), '🐳.avax');
+  assert.equal(decodeURIComponent(res.headers.get('x-dens-name')), '🐳.avax');
   assert.equal(await res.text(), '<h1>whale</h1>');
 });
 
-test('Punycode is decoded label-by-label for nested gwei names', async () => {
+test('Punycode is decoded label-by-label for nested DeNS names', async () => {
   const cache = makeCache();
   let tokenId;
   const fetchMock = makeFetch({
@@ -374,7 +374,7 @@ test('Punycode is decoded label-by-label for nested gwei names', async () => {
   const res = await invoke('https://sub.xn--7o8h.ethic.domains/', { cache, fetchMock });
   assert.equal(res.status, 200);
   assert.equal(tokenId, ON_CHAIN_IDS['sub.🐳.avax']);
-  assert.equal(decodeURIComponent(res.headers.get('x-gwei-name')), 'sub.🐳.avax');
+  assert.equal(decodeURIComponent(res.headers.get('x-dens-name')), 'sub.🐳.avax');
 });
 
 test('security headers are applied and upstream CORS is overridden', async () => {
@@ -439,7 +439,7 @@ test('IPNS sha2-256 Peer ID: decodes to canonical base36 and proxies content', a
   const res = await invoke('https://xav.ethic.domains/', { cache, fetchMock });
   assert.equal(res.status, 200);
   assert.equal(await res.text(), '<h1>xav</h1>');
-  assert.equal(res.headers.get('x-gwei-name'), 'xav.avax');
+  assert.equal(res.headers.get('x-dens-name'), 'xav.avax');
   assert.equal(res.headers.get('x-ipns-name'), XAV_IPNS);
   assert.equal(fetchMock.calls.ipnsUrls[0], `https://ipfs.io/ipns/${XAV_IPNS}/`);
   assert.equal(fetchMock.calls.ipfs, 0);
@@ -505,7 +505,7 @@ test('Swarm (bzz) contenthash: uses the raw endpoint and renders content inline'
   const res = await invoke('https://conall.ethic.domains/', { cache, fetchMock });
   assert.equal(res.status, 200);
   assert.equal(await res.text(), '<h1>swarm site</h1>');
-  assert.equal(res.headers.get('x-gwei-name'), 'conall.avax');
+  assert.equal(res.headers.get('x-dens-name'), 'conall.avax');
   assert.equal(res.headers.get('x-swarm-reference'), SWARM_HASH);
   assert.equal(res.headers.get('content-type'), 'text/html');
   assert.equal(res.headers.get('content-disposition'), null, 'forced download header is stripped');
@@ -588,7 +588,7 @@ test('non-gwei host → 404', async () => {
   const fetchMock = makeFetch({});
   const res = await invoke('https://example.com/', { cache, fetchMock });
   assert.equal(res.status, 404);
-  assert.match(await res.text(), /Not a gwei name/);
+  assert.match(await res.text(), /Not a DeNS name/);
   assert.equal(fetchMock.calls.rpc, 0);
 });
 
@@ -597,7 +597,7 @@ test('apex ethic.domains is not treated as a name', async () => {
   const fetchMock = makeFetch({});
   const res = await invoke('https://ethic.domains/', { cache, fetchMock });
   assert.equal(res.status, 404);
-  assert.match(await res.text(), /Not a gwei name/);
+  assert.match(await res.text(), /Not a DeNS name/);
 });
 
 test('/api/version reports the deployed commit, uncached, with or without posts', async () => {
@@ -665,7 +665,7 @@ test('5219 mode: serves the contract body and its own content-type', async () =>
   assert.equal(res.headers.get('cache-control'), 'public, max-age=300');
   assert.equal(res.headers.get('x-web3-contract'), `avax:${ROCK}`);
   assert.equal(res.headers.get('x-web3-resolve-mode'), '5219');
-  assert.equal(res.headers.get('x-gwei-name'), 'rock.avax');
+  assert.equal(res.headers.get('x-dens-name'), 'rock.avax');
   for (const [k, v] of SEC_HEADERS) assert.equal(res.headers.get(k), v);
 });
 
@@ -1239,7 +1239,7 @@ test('an emoji name is served from a contract, with its name header percent-enco
   const res = await invoke('https://🐳.ethic.domains/', { cache, fetchMock });
   assert.equal(res.status, 200);
   assert.equal(await res.text(), '<h1>whale</h1>');
-  assert.equal(decodeURIComponent(res.headers.get('x-gwei-name')), '🐳.avax');
+  assert.equal(decodeURIComponent(res.headers.get('x-dens-name')), '🐳.avax');
 });
 
 test('a cold request herd shares each identical RPC call through the broker', async () => {
@@ -1291,7 +1291,7 @@ test('configured IPFS gateway applies to every name and overrides transport CSP 
     assert.equal(res.status, 200);
     assert.ok(fetchMock.calls.ipfsUrls[0].startsWith('https://node.example/ipfs/'));
     assert.equal(res.headers.get('content-security-policy'), "frame-ancestors 'self';");
-    assert.equal(res.headers.get('x-gwei-name'), `${name}.avax`);
+    assert.equal(res.headers.get('x-dens-name'), `${name}.avax`);
   }
 });
 

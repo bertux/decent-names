@@ -9,7 +9,7 @@
 #
 # Secrets, in the `production` environment (only jobs on main can read them):
 #   CLOUDFLARE_API_TOKEN  Workers Scripts edit + Workers Routes edit on ethic.domains
-#   RAILWAY_TOKEN         project token for gwei-names / production
+#   RAILWAY_TOKEN         project token for decent-names / production
 #   NTFY_URL, NTFY_TOKEN  optional: topic URL and publish token for failure alerts
 # Variable: CLOUDFLARE_ACCOUNT_ID.
 # A part whose secret is missing is skipped with a warning (and not verified).
@@ -105,5 +105,5 @@ jobs:
           NTFY_TOKEN: ${{ secrets.NTFY_TOKEN }}
         run: |
           [ -n "$NTFY_URL" ] && [ -n "$NTFY_TOKEN" ] || exit 0
-          curl -fsS -A gwei-names-deploy -H "Authorization: Bearer $NTFY_TOKEN" -H "Title: ethic.domains deploy failed" -H "Tags: warning" \
+          curl -fsS -A decent-names-deploy -H "Authorization: Bearer $NTFY_TOKEN" -H "Title: ethic.domains deploy failed" -H "Tags: warning" \
             -d "Commit ${SHA:0:7}: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}" "$NTFY_URL"

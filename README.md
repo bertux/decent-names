@@ -696,7 +696,7 @@ is dropped, and the standard security headers are applied on top. Chunked respon
 
 **Root domain** (`ethic.domains`) resolves to `dens.avax` (the official dapp).
 
-> `ethic.domains` is the project's own gateway domain (the analogue of gwei-names' `gwei.domains`); it's the one piece of off-chain infrastructure DeNS relies on. Until it's registered and the worker is deployed, name websites remain viewable through any public IPFS gateway (e.g. `https://ipfs.io/ipfs/<cid>`).
+> `ethic.domains` is the project's own gateway domain; it's the one piece of off-chain infrastructure DeNS relies on. Until it's registered and the worker is deployed, name websites remain viewable through any public IPFS gateway (e.g. `https://ipfs.io/ipfs/<cid>`).
 
 ---
 

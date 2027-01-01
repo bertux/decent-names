@@ -36,7 +36,7 @@ You need the Cloudflare account that manages the `ethic.domains` zone.
 
 ## Notes
 
-- **`diff.ethic.domains`** is a real service, not a gwei name, so the worker proxies it straight
+- **`diff.ethic.domains`** is a real service, not a DeNS name, so the worker proxies it straight
   through to the Railway diff site (`RESERVED` in `worker.js`). Add more reserved subdomains there
   if you stand up other services under `ethic.domains`.
 - **`posts.ethic.domains`** is the posts host, not the name `posts.avax`:

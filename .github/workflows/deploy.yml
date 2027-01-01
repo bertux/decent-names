@@ -8,7 +8,7 @@
 # commit; a manual run redeploys both.
 #
 # Secrets, in the `production` environment (only jobs on main can read them):
-#   CLOUDFLARE_API_TOKEN  Workers Scripts edit + Workers Routes edit on ethic.domains and gwei.limo
+#   CLOUDFLARE_API_TOKEN  Workers Scripts edit + Workers Routes edit on ethic.domains
 #   RAILWAY_TOKEN         project token for gwei-names / production
 #   NTFY_URL, NTFY_TOKEN  optional: topic URL and publish token for failure alerts
 # Variable: CLOUDFLARE_ACCOUNT_ID.

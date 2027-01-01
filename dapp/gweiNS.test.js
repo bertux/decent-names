@@ -2626,22 +2626,22 @@ test('replies: a name’s site is linked only when a URL reads it as exactly its
   const start = html.indexOf('function nameSiteOrigin(');
   const end = html.indexOf('// ethic.domains/#reply/<post hash>', start);
   const { ens_normalize } = await import('../gateway/ens-normalize.js');
-  const context = vm.createContext({ URL, GWEI_GATEWAY: 'gwei.limo', ethers: { ensNormalize: ens_normalize }, postPathFor: (hash, title) => `/posts/${hash.slice(2, 14)}-${title}` });
+  const context = vm.createContext({ URL, GWEI_GATEWAY: 'ethic.domains', ethers: { ensNormalize: ens_normalize }, postPathFor: (hash, title) => `/posts/${hash.slice(2, 14)}-${title}` });
   vm.runInContext(html.slice(start, end) + '\nglobalThis.api = { nameSiteOrigin, namePostsBase, postUrlFor };', context);
   const o = context.api.nameSiteOrigin;
-  assert.equal(o('alice.avax'), 'https://alice.gwei.limo');
+  assert.equal(o('alice.avax'), 'https://alice.ethic.domains');
   assert.equal(o('alice.avax', 'ethic.domains'), 'https://alice.ethic.domains');
-  assert.equal(o('🦄.avax'), 'https://xn--3s9h.gwei.limo');
+  assert.equal(o('🦄.avax'), 'https://xn--3s9h.ethic.domains');
   assert.equal(o('blog.alice.avax'), null, 'subnames have no host the certificates cover');
   // So a subname's posts, and those of a name a website took, are read on the posts host.
   const { namePostsBase, postUrlFor } = context.api;
   const hash = '0x' + 'ab'.repeat(32);
-  assert.equal(postUrlFor('alice.avax', hash, 't'), 'https://alice.gwei.limo/posts/abababababab-t');
-  assert.equal(postUrlFor('alice.avax', hash, 't', true), 'https://posts.gwei.limo/alice.avax/posts/abababababab-t', 'a website took its host');
-  assert.equal(postUrlFor('blog.alice.avax', hash, 't'), 'https://posts.gwei.limo/blog.alice.avax/posts/abababababab-t');
-  assert.equal(namePostsBase('🦄.blog.avax'), 'https://posts.gwei.limo/%F0%9F%A6%84.blog.avax/');
-  assert.equal(namePostsBase('posts.avax'), 'https://posts.gwei.limo/posts.avax/', 'its own host is the posts host');
-  assert.equal(namePostsBase('diff.avax'), 'https://posts.gwei.limo/diff.avax/');
+  assert.equal(postUrlFor('alice.avax', hash, 't'), 'https://alice.ethic.domains/posts/abababababab-t');
+  assert.equal(postUrlFor('alice.avax', hash, 't', true), 'https://posts.ethic.domains/alice.avax/posts/abababababab-t', 'a website took its host');
+  assert.equal(postUrlFor('blog.alice.avax', hash, 't'), 'https://posts.ethic.domains/blog.alice.avax/posts/abababababab-t');
+  assert.equal(namePostsBase('🦄.blog.avax'), 'https://posts.ethic.domains/%F0%9F%A6%84.blog.avax/');
+  assert.equal(namePostsBase('posts.avax'), 'https://posts.ethic.domains/posts.avax/', 'its own host is the posts host');
+  assert.equal(namePostsBase('diff.avax'), 'https://posts.ethic.domains/diff.avax/');
   for (const bad of ['Blog.alice.avax', 'a/b.alice.avax', 'x..avax', '.avax', 'alice.eth', null]) assert.equal(namePostsBase(bad), null, String(bad));
   assert.match(html, /const href = postUrlFor\(p\.name, p\.hash, p\.title\);\n\s*if \(!href\) continue;/, 'the recent list links each post where it is read');
   for (const bad of ['evil．com/.avax', '16843009#.avax', 'a@evil.com.avax', 'x/y.avax', 'ａ.avax', 'Alice.avax', 'a..b.avax', 'a:1.avax', '.avax', 'alice.eth', null]) {
@@ -2993,8 +2993,8 @@ test('yearbook: a mark is one shape, under any picture, and a picture can only e
   assert.match(page, /img\.referrerPolicy = 'no-referrer';/);
   assert.match(page, /new DOMParser\(\)\.parseFromString\(await res\.text\(\), 'text\/html'\)/, 'a site’s page is parsed, never run');
   assert.doesNotMatch(page, /\.write\(|eval\(|<iframe|new Function/);
-  const base = 'https://site.gwei.limo/';
-  assert.equal(iconUrl('/icon.png', base), 'https://site.gwei.limo/icon.png');
+  const base = 'https://site.ethic.domains/';
+  assert.equal(iconUrl('/icon.png', base), 'https://site.ethic.domains/icon.png');
   assert.equal(iconUrl('https://cdn.example/i.png', base), 'https://cdn.example/i.png');
   assert.equal(iconUrl("data:image/svg+xml,<svg xmlns='x'/>", base), "data:image/svg+xml,<svg xmlns='x'/>");
   for (const bad of ['javascript:alert(1)', 'data:,', 'data:text/html,<script>1</script>', 'http://insecure.example/i.png', 'file:///etc/passwd']) assert.equal(iconUrl(bad, base), null, bad);
@@ -3006,7 +3006,7 @@ test('yearbook: a name is only ever text, and links stay where they should', () 
   assert.match(page, /link\.href = nameHref\(label\);/);
   assert.match(page, /if \(\/\^\[0-9a-f\]\{14\}\$\/\.test\(mark\)\) pic\.innerHTML = markSvg\(mark\);/, 'the one innerHTML, only from checked hex');
   assert.equal((page.match(/innerHTML/g) || []).length, 1);
-  assert.equal(nameHref('alice'), 'https://alice.gwei.limo/');
+  assert.equal(nameHref('alice'), 'https://alice.ethic.domains/');
   assert.equal(nameHref('🦄'), 'https://ethic.domains/#%F0%9F%A6%84');
   assert.equal(nameHref('posts'), 'https://ethic.domains/#posts', 'its host is the posts host');
   assert.equal(nameHref('diff'), 'https://ethic.domains/#diff');
@@ -3219,12 +3219,11 @@ test('the QR encoder is vendored and encodes exactly like the qrcode package', a
   assert.equal(typeof QRCode.toDataURL, 'function');
 });
 
-test('name sites are linked under the short gwei.limo domain', () => {
-  assert.match(html, /^const GWEI_GATEWAY = 'gwei\.limo';$/m);
-  // Every <name>.ethic.domains link goes through GWEI_GATEWAY now; only the diff service is left, and the
-  // posts host's other domain, which a reply window answers too.
-  const left = [...html.matchAll(/[a-z0-9-]+\.ethic\.domains/gi)].map((m) => m[0].toLowerCase());
-  assert.deepEqual([...new Set(left)], ['diff.ethic.domains', 'posts.ethic.domains']);
+test('name sites are linked under ethic.domains', () => {
+  assert.match(html, /^const GWEI_GATEWAY = 'ethic\.domains';$/m);
+  // Every <name>.ethic.domains link goes through GWEI_GATEWAY now; only the diff service and featured links are literal.
+  const left = [...html.matchAll(/[a-z0-9-]+\.gwei\.limo/gi)].map((m) => m[0].toLowerCase());
+  assert.deepEqual(left, []);
 });
 
 test('the Signal username field accepts only Signal-shaped usernames', () => {
@@ -3259,7 +3258,7 @@ test('the stats come from the gateway, and a stats index still catching up is no
     for (const k of Object.keys(els)) delete els[k];
     const fetched = [], removed = [];
     const context = vm.createContext({
-      CHAIN_ID: 43114, POSTS_API: 'https://ethic.domains/api', GWEI_GATEWAY: 'gwei.limo', BigInt, Number, Object, Array,
+      CHAIN_ID: 43114, POSTS_API: 'https://ethic.domains/api', GWEI_GATEWAY: 'ethic.domains', BigInt, Number, Object, Array,
       document: { getElementById: el, createElement: () => ({}) },
       localStorage: { removeItem: (k) => removed.push(k) },
       nearViewport: async () => { },
@@ -3275,7 +3274,7 @@ test('the stats come from the gateway, and a stats index still catching up is no
   assert.equal(els.statNames.textContent, (4382).toLocaleString());
   assert.equal(els.statBurned.textContent, '1.50');
   assert.match(els.statsHist.innerHTML, /20\+/);
-  assert.deepEqual(els.sitesList.children.map((a) => a.href), ['https://donnoh.gwei.limo', 'https://reality.gwei.limo']);
+  assert.deepEqual(els.sitesList.children.map((a) => a.href), ['https://donnoh.ethic.domains', 'https://reality.ethic.domains']);
   assert.equal(els.statsContent.style.display, '');
 
   await run({ ready: false, names: 3 });

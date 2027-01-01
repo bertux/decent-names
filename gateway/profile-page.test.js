@@ -66,7 +66,7 @@ test('the profile page escapes records and only links to safe URLs', () => {
   assert.match(html, /<span>Signal<\/span>alice_\.42</, 'a Signal username is shown as text');
   for (const bad of ['alice', 'al.42', '1alice.42', 'alice.4', 'alice.00', 'alice.042', 'ali-ce.42', 'alice.42<b>']) {
     const p = profileFromResults(results({ text: { 'org.signal': bad } }));
-    assert.doesNotMatch(renderProfile({ name: 'a.avax', dappHash: 'a', pageUrl: 'https://a.gwei.limo/', profile: p }), /<span>Signal</, bad);
+    assert.doesNotMatch(renderProfile({ name: 'a.avax', dappHash: 'a', pageUrl: 'https://a.ethic.domains/', profile: p }), /<span>Signal</, bad);
   }
   assert.doesNotMatch(html.replace(`<script>${THEME_SCRIPT}</script>`, ''), /<script/i, 'no script but the pinned theme switch');
   assert.match(html, /&lt;script&gt;alert\(1\)&lt;\/script&gt; &amp; co/);
@@ -98,12 +98,12 @@ test('the profile page escapes records and only links to safe URLs', () => {
 });
 
 test('the unregistered page links to registration, has a preview card and stays out of search', () => {
-  const html = renderUnregistered({ name: 'nobody.avax', dappHash: 'nobody', pageUrl: 'https://nobody.gwei.limo/' });
+  const html = renderUnregistered({ name: 'nobody.avax', dappHash: 'nobody', pageUrl: 'https://nobody.ethic.domains/' });
   assert.match(html, /isn't registered, or has expired/);
   assert.match(html, /href="https:\/\/ethic\.domains\/#nobody">Register it/);
   assert.match(html, /<meta name="robots" content="noindex">/);
   assert.match(html, /<meta property="og:title" content="nobody\.avax">/);
-  assert.match(html, /<meta property="og:image" content="https:\/\/nobody\.gwei\.limo\/\.well-known\/gwei-card\.png\?v=[0-9a-f]{8}">/);
+  assert.match(html, /<meta property="og:image" content="https:\/\/nobody\.ethic\.domains\/\.well-known\/gwei-card\.png\?v=[0-9a-f]{8}">/);
   assert.match(html, /<meta property="og:image:alt" content="nobody\.avax isn&#39;t registered">/);
   assert.match(html, /<meta name="twitter:card" content="summary_large_image">/);
 });
@@ -247,9 +247,9 @@ test('the theme switch: one hash-pinned script, shared cookie, system theme by d
   assert.match(html, /<button class="theme-toggle" type="button"/);
   assert.match(html, /:root\.dark\{--bg:#0a0a0a/);
   assert.match(html, /@media \(prefers-color-scheme:dark\)\{:root:not\(\.light\)\{--bg:#0a0a0a/);
-  // The cookie goes on the page's own site: ethic.domains (shared with the dapp) or gwei.limo.
+  // The cookie goes on ethic.domains (shared with the dapp).
   const { runInNewContext } = await import('node:vm');
-  for (const [hostname, domain] of [['donnoh.ethic.domains', 'ethic.domains'], ['donnoh.gwei.limo', 'gwei.limo'], ['a.b.gwei.limo', 'gwei.limo']]) {
+  for (const [hostname, domain] of [['donnoh.ethic.domains', 'ethic.domains'], ['a.b.ethic.domains', 'ethic.domains']]) {
     let click;
     const classes = new Set();
     const document = {
@@ -282,7 +282,7 @@ test('preview tags: a large card on the page’s own host, alt text, and escaped
   const tags = (html) => Object.fromEntries([...html.matchAll(/<meta (?:property|name)="([^"]+)" content="([^"]*)">/g)].map((m) => [m[1], m[2]]));
   const hostile = '"><script>alert(1)</script><meta x=\'';
   const profile = { ...profileFromResults(results({ text: { display: hostile, description: hostile } })), seed: 'ab'.repeat(32) };
-  for (const host of ['alice.gwei.limo', 'alice.ethic.domains']) {
+  for (const host of ['alice.ethic.domains']) {
     const html = renderProfile({ name: 'alice.avax', dappHash: 'alice', pageUrl: `https://${host}/`, profile });
     const t = tags(html);
     assert.equal(t['og:url'], `https://${host}/`);
@@ -300,11 +300,11 @@ test('preview tags: a large card on the page’s own host, alt text, and escaped
   }
 
   const post = { hash: '0x' + 'a1'.repeat(32), title: `Blobs ${hostile}`, body: 'Hello **there**.', time: 1667844963, onchain: null };
-  const html = renderPostPage({ name: 'alice.avax', pageUrl: 'https://alice.gwei.limo/', profile, post });
+  const html = renderPostPage({ name: 'alice.avax', pageUrl: 'https://alice.ethic.domains/', profile, post });
   const t = tags(html);
   assert.equal(t['og:type'], 'article');
   assert.equal(t['og:title'], 'Blobs &quot;&gt;&lt;script&gt;alert(1)&lt;/script&gt;&lt;meta x=&#39; · alice.avax', 'the post and its author');
-  assert.match(t['og:image'], /^https:\/\/alice\.gwei\.limo\/\.well-known\/gwei-card\/a1a1a1a1a1a1\.png\?v=[0-9a-f]{8}$/);
+  assert.match(t['og:image'], /^https:\/\/alice\.ethic\.domains\/\.well-known\/gwei-card\/a1a1a1a1a1a1\.png\?v=[0-9a-f]{8}$/);
   assert.equal(t['twitter:card'], 'summary_large_image');
   assert.match(t['og:image:alt'], /, a post by alice\.avax$/);
   assert.doesNotMatch(html, /<script>alert|<meta x=/);
@@ -327,7 +327,7 @@ test('an unregistered name’s preview carries its price when it can be register
     { registered: false, price: { fee: '500000000000000', premium: '63000000000000000000', premiumEnds: expiredAt + 111 * 86400 } });
 
   const tags = (html) => Object.fromEntries([...html.matchAll(/<meta (?:property|name)="([^"]+)" content="([^"]*)">/g)].map((m) => [m[1], m[2]]));
-  const page = (price) => tags(renderUnregistered({ name: 'nobody.avax', dappHash: 'nobody', pageUrl: 'https://nobody.gwei.limo/', price }));
+  const page = (price) => tags(renderUnregistered({ name: 'nobody.avax', dappHash: 'nobody', pageUrl: 'https://nobody.ethic.domains/', price }));
   assert.equal(page({ fee: '500000000000000' })['og:description'], 'nobody.avax is available for 0.0005 ETH a year. Register it on ethic.domains.');
   assert.equal(page({ fee: '50000000000000000' })['og:image:alt'], 'nobody.avax is available for 0.05 ETH a year');
   assert.equal(page({ fee: '500000000000000', premium: '63492063492063492063', premiumEnds: 1794700800 })['og:description'],

@@ -1106,11 +1106,11 @@ test('posts can carry their own pictures, and links work as people type them (fr
   assert.doesNotMatch(renderMarkdown('![x](data:image/svg+xml,<svg onload=alert(1)>)'), /<img|<svg/, 'not an image, and escaped');
   assert.equal(linkUrl('example.com/page'), 'https://example.com/page');
   assert.equal(linkUrl('www.example.com'), 'https://www.example.com/');
-  assert.equal(linkUrl('kenny.avax'), 'https://kenny.gwei.limo/', 'a .avax name links to its site');
-  assert.equal(linkUrl('Kenny.avax/posts/abc'), 'https://kenny.gwei.limo/posts/abc');
-  assert.equal(linkUrl('dev.id.avax'), 'https://posts.gwei.limo/dev.id.avax/', 'a subname’s page is on the posts host');
-  assert.equal(linkUrl('Dev.ID.avax/posts/abc'), 'https://posts.gwei.limo/dev.id.avax/posts/abc');
-  assert.equal(linkUrl('dev.id.avax?x=1'), 'https://posts.gwei.limo/dev.id.avax/?x=1');
+  assert.equal(linkUrl('kenny.avax'), 'https://kenny.ethic.domains/', 'a .avax name links to its site');
+  assert.equal(linkUrl('Kenny.avax/posts/abc'), 'https://kenny.ethic.domains/posts/abc');
+  assert.equal(linkUrl('dev.id.avax'), 'https://posts.ethic.domains/dev.id.avax/', 'a subname’s page is on the posts host');
+  assert.equal(linkUrl('Dev.ID.avax/posts/abc'), 'https://posts.ethic.domains/dev.id.avax/posts/abc');
+  assert.equal(linkUrl('dev.id.avax?x=1'), 'https://posts.ethic.domains/dev.id.avax/?x=1');
   assert.equal(linkUrl('dé.id.avax'), null, 'a name a URL could read differently is left as text');
   // A /path link is one of the name's own pages, wherever they are served.
   assert.match(renderMarkdown('[more](/posts/abc)'), /<a href="\/posts\/abc"/);
@@ -1307,10 +1307,10 @@ test('/api/replies lists every reply in the order the index found them, each say
     [1, 'first', 'bob.avax', 'Takes replies', true],
     [2, 'to an old post', 'bob.avax', 'From before replies', false],
   ]);
-  assert.equal(page.replies[0].post.url, `https://alice.gwei.limo/posts/${postHash(takes).slice(2, 14)}-takes-replies`);
+  assert.equal(page.replies[0].post.url, `https://alice.ethic.domains/posts/${postHash(takes).slice(2, 14)}-takes-replies`);
   const h = '0x' + 'ab'.repeat(32);
-  assert.equal(postUrl('blog.alice.avax', h, 'Hi'), 'https://posts.gwei.limo/blog.alice.avax/posts/abababababab-hi', 'a subname’s posts are on the posts host');
-  assert.equal(postUrl('posts.avax', h, 'Hi'), 'https://posts.gwei.limo/posts.avax/posts/abababababab-hi');
+  assert.equal(postUrl('blog.alice.avax', h, 'Hi'), 'https://posts.ethic.domains/blog.alice.avax/posts/abababababab-hi', 'a subname’s posts are on the posts host');
+  assert.equal(postUrl('posts.avax', h, 'Hi'), 'https://posts.ethic.domains/posts.avax/posts/abababababab-hi');
   assert.equal(postUrl('🦄.avax', h, 'Hi'), null);
   assert.equal(page.next, 2);
   world.records = { [TOKEN]: `${old.hash.slice(2, 14)}:on` }; // the author turns the old post on

@@ -28,7 +28,7 @@ export function postUrl(name, hash, title) {
   const label = typeof name === 'string' && name.endsWith('.avax') ? name.slice(0, -5) : null;
   if (!label || !/^[a-z0-9-]+(?:\.[a-z0-9-]+)*$/.test(label)) return null;
   const own = /^[a-z0-9-]+$/.test(label) && !['posts', 'diff'].includes(label);
-  return (own ? `https://${label}.gwei.limo` : `https://posts.gwei.limo/${name}`) + postPath(hash, title);
+  return (own ? `https://${label}.ethic.domains` : `https://posts.ethic.domains/${name}`) + postPath(hash, title);
 }
 
 export const T_AUTHORIZED = '0x521590a9cca024d1ff93e37c9ee8f521cee9c2da79903939763c3c34bdb7eb28'; // PostAuthorized(uint256,bytes32,address,bytes32,address,uint256)

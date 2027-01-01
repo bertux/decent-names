@@ -34,22 +34,18 @@ You need the Cloudflare account that manages the `ethic.domains` zone.
 
 3. **Test:** open a name that has a website set, e.g. `https://donnoh.ethic.domains/`.
 
-4. **gwei.limo** serves the same sites under a shorter domain (`https://donnoh.gwei.limo/`); its
-   apex redirects to `ethic.domains`. In the `gwei.limo` zone add two records, both `AAAA` `100::`,
-   **Proxied**: one named `*` and one named `@` (the apex). The routes are in `wrangler.toml`.
-
 ## Notes
 
 - **`diff.ethic.domains`** is a real service, not a gwei name, so the worker proxies it straight
   through to the Railway diff site (`RESERVED` in `worker.js`). Add more reserved subdomains there
   if you stand up other services under `ethic.domains`.
-- **`posts.gwei.limo`** (and `posts.ethic.domains`) is the posts host, not the name `posts.avax`:
+- **`posts.ethic.domains`** is the posts host, not the name `posts.avax`:
   every name's profile and posts by path, `/<name>.avax/…`, subnames included, and recent posts at `/`
   (`servePostsHost` in `worker.js`; posts/SPEC.md). A top-level name without a website is redirected to
   its own host, and a website's 404 on one of its name's post paths (`postMoved`) redirects to the posts
   host, so post links outlive a website being set. Every name shares the origin, so it never serves a website, and every response that
   isn't one of the gateway's pages is sandboxed.
-- **`/api/names`** lists every top-level name, newest first, for [yearbook.gwei.limo](../yearbook/index.html):
+- **`/api/names`** lists every top-level name, newest first, for [yearbook.ethic.domains](../yearbook/index.html):
   what its generated mark is drawn from, a date, its avatar as an image (or the token to ask
   `/api/names/<token>/image` for an NFT's), and whether it has a website.
 - **Name profiles.** A registered name with no `contenthash` and no usable `contentcontract` record

@@ -421,7 +421,7 @@ const STYLE = ':root{--bg:#fff;--fg:#000;--muted:#666;--quote:#333;--panel:#f5f5
   '@media (prefers-color-scheme:dark){:root:not(.light) .theme-toggle .moon{display:none}:root:not(.light) .theme-toggle .sun{display:block}}';
 
 // The visitor's theme choice is one cookie per site (ethic.domains, shared by the dapp and every name
-// page there, or gwei.limo): the cookie's domain is the last two labels of the page's host.
+// page there): the cookie's domain is the last two labels of the page's host.
 // This is the only script these pages run (besides SITE_CHECK_SCRIPT below); the CSP allows exactly
 // this text, by hash.
 export const THEME_SCRIPT = "(()=>{const r=document.documentElement,m=document.cookie.match(/(?:^|; )gwei-theme=(dark|light)/);" +
@@ -451,7 +451,7 @@ export function renderLayout({ title, head = '', body, subtitle = '', icon = '<l
     (subtitle ? `<div class="subtitle">${subtitle}</div>` : '<div class="subtitle"></div>') + body + THEME_TOGGLE;
 }
 
-// Link-preview tags. `url` is the page on the host it was asked for (gwei.limo or ethic.domains), and
+// Link-preview tags. `url` is the page on ethic.domains, and
 // a 1200x630 `image` (a card, see cardImage) is shown large.
 export function metaTags({ title, description, url, image, imageWidth, imageHeight, imageType = 'image/png', imageAlt, type = 'website', large = imageWidth > imageHeight }) {
   const tag = (attr, key, value) => `<meta ${attr}="${key}" content="${escapeHtml(value)}">`;

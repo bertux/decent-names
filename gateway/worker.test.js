@@ -600,31 +600,6 @@ test('apex ethic.domains is not treated as a name', async () => {
   assert.match(await res.text(), /Not a gwei name/);
 });
 
-test('gwei.limo serves the same name sites as ethic.domains', async () => {
-  const fetchMock = makeFetch({ rpc: rpcReturning(CH_IPFS), ipfs: () => new Response('<h1>donnoh</h1>', { status: 200, headers: { 'content-type': 'text/html' } }) });
-  const res = await invoke('https://donnoh.gwei.limo/', { cache: makeCache(), fetchMock });
-  assert.equal(res.status, 200);
-  assert.equal(await res.text(), '<h1>donnoh</h1>');
-  assert.equal(res.headers.get('x-gwei-name'), 'donnoh.avax');
-  assert.equal(res.headers.get('x-ipfs-cid'), DONNOH_CID);
-  assert.ok(res.headers.get('content-security-policy') || res.headers.get('x-frame-options'), 'hardened like any name site');
-
-  const reserved = makeFetch({ reserved: () => new Response('railway-app', { status: 200 }) });
-  assert.equal(await (await invoke('https://diff.gwei.limo/x', { cache: makeCache(), fetchMock: reserved })).text(), 'railway-app');
-  assert.equal((await invoke('https://evil.gwei.limo.example/', { cache: makeCache(), fetchMock: makeFetch({}) })).status, 404);
-});
-
-test('the gwei.limo apex redirects to the dapp, keeping the path; its /api/ is not served', async () => {
-  for (const [from, to] of [['https://gwei.limo/', 'https://ethic.domains/'], ['https://gwei.limo/guide/?x=1', 'https://ethic.domains/guide/?x=1'],
-  ['https://gwei.limo/api/posts/recent', 'https://ethic.domains/api/posts/recent']]) {
-    const fetchMock = makeFetch({});
-    const res = await invoke(from, { cache: makeCache(), fetchMock });
-    assert.equal(res.status, 302, from);
-    assert.equal(res.headers.get('location'), to);
-    assert.equal(fetchMock.calls.rpc, 0);
-  }
-});
-
 test('/api/version reports the deployed commit, uncached, with or without posts', async () => {
   for (const env of [{ GIT_COMMIT: 'abc123' }, {}]) {
     const res = await invoke('https://ethic.domains/api/version', { cache: makeCache(), fetchMock: makeFetch({}), env });
@@ -1185,7 +1160,7 @@ test('web3 content is cached: a repeat GET makes no RPC calls at all', async () 
 });
 
 test('cache hits are served with the cache-control they were stored for, not the zone\'s', async () => {
-  // gwei.limo's zone raises a hit's max-age to its 4-hour Browser Cache TTL.
+  // ethic.domains's zone raises a hit's max-age to its 4-hour Browser Cache TTL.
   const cache = makeCache({ browserTtl: 14400 });
   const fetchMock = makeFetch({
     rpc: rpcWeb3({
@@ -1193,10 +1168,10 @@ test('cache hits are served with the cache-control they were stored for, not the
         ? abiRequestResult(200, 'on-chain', [['Cache-control', 'public, max-age=60, must-revalidate']]) : null
     }),
   });
-  const first = await invoke('https://rock.gwei.limo/', { cache, fetchMock });
+  const first = await invoke('https://rock.ethic.domains/', { cache, fetchMock });
   assert.equal(first.headers.get('cache-control'), 'public, max-age=60, must-revalidate');
   const after = fetchMock.calls.rpc;
-  const hit = await invoke('https://rock.gwei.limo/', { cache, fetchMock });
+  const hit = await invoke('https://rock.ethic.domains/', { cache, fetchMock });
   assert.equal(fetchMock.calls.rpc, after, 'served from the content cache');
   assert.equal(await hit.text(), 'on-chain');
   assert.equal(hit.headers.get('cache-control'), 'public, max-age=60, must-revalidate');
@@ -1205,8 +1180,8 @@ test('cache hits are served with the cache-control they were stored for, not the
   for (const [fixture, path] of [[CH_IPNS_SHA256, '/ipns/'], [CH_SWARM, '/bzz/'], [CH_IPFS, '/ipfs/']]) {
     const storage = makeFetch({ rpc: rpcReturning(fixture) });
     const zoneCache = makeCache({ browserTtl: 14400 });
-    await invoke('https://site.gwei.limo/', { cache: zoneCache, fetchMock: storage });
-    const cached = await invoke('https://site.gwei.limo/', { cache: zoneCache, fetchMock: storage });
+    await invoke('https://site.ethic.domains/', { cache: zoneCache, fetchMock: storage });
+    const cached = await invoke('https://site.ethic.domains/', { cache: zoneCache, fetchMock: storage });
     assert.equal(cached.headers.get('cache-control'), 'public, max-age=300', path);
   }
 });
@@ -2221,9 +2196,9 @@ test('cards: drawn once per version of the records, kept at the edge, never redr
   const cache = makeCache();
   let description = 'builds things';
   const fetchMock = makeFetch({ rpc: (...args) => rpcProfile({ address: 'a11ce', text: { description } })(...args) });
-  const html = await (await invoke('https://alice.gwei.limo/', { cache, fetchMock })).text();
+  const html = await (await invoke('https://alice.ethic.domains/', { cache, fetchMock })).text();
   const image = ogImage(html);
-  assert.match(image, /^https:\/\/alice\.gwei\.limo\/\.well-known\/gwei-card\.png\?v=[0-9a-f]{8}$/, 'on the host the page was asked for');
+  assert.match(image, /^https:\/\/alice\.ethic\.domains\/\.well-known\/gwei-card\.png\?v=[0-9a-f]{8}$/, 'on the host the page was asked for');
   assert.match(html, /<meta name="twitter:card" content="summary_large_image">/);
 
   const rpcBefore = fetchMock.calls.rpc;
@@ -2237,7 +2212,7 @@ test('cards: drawn once per version of the records, kept at the edge, never redr
   assert.equal(cardKeys(cache).length, 1);
 
   for (const query of ['', '?v=deadbeef', '?v=1&x=2', '?nonce=' + Math.random()]) {
-    res = await invoke('https://alice.gwei.limo/.well-known/gwei-card.png' + query, { cache, fetchMock });
+    res = await invoke('https://alice.ethic.domains/.well-known/gwei-card.png' + query, { cache, fetchMock });
     assert.equal(res.status, 200);
     assert.equal(res.headers.get('cache-control'), 'public, max-age=300', `a stale or missing version is kept briefly (${query})`);
     assert.deepEqual(pngSize(new Uint8Array(await res.arrayBuffer())), [1200, 630]);
@@ -2247,31 +2222,27 @@ test('cards: drawn once per version of the records, kept at the edge, never redr
   // A records change shows up once the resolution entry expires: a new version, a new card.
   description = 'builds other things';
   cache.advance(301);
-  const next = ogImage(await (await invoke('https://alice.gwei.limo/', { cache, fetchMock })).text());
+  const next = ogImage(await (await invoke('https://alice.ethic.domains/', { cache, fetchMock })).text());
   assert.notEqual(next, image);
   assert.equal((await invoke(next, { cache, fetchMock })).headers.get('cache-control'), 'public, max-age=86400');
   assert.equal(cardKeys(cache).length, 2);
-
-  // The same name on ethic.domains has its own URLs (and card, which shows that host).
-  const other = ogImage(await (await invoke('https://alice.ethic.domains/', { cache, fetchMock })).text());
-  assert.match(other, /^https:\/\/alice\.ethic\.domains\/\.well-known\/gwei-card\.png\?v=/);
 });
 
 test('cards: an unregistered name shows its price; only its root page answers 200', async () => {
   const cache = makeCache();
   const fetchMock = makeFetch({ rpc: rpcProfile({ address: '0', available: '1' }) });
-  const res = await invoke('https://nobody.gwei.limo/', { cache, fetchMock });
+  const res = await invoke('https://nobody.ethic.domains/', { cache, fetchMock });
   assert.equal(res.status, 200);
   const html = await res.text();
   assert.match(html, /<meta property="og:description" content="nobody\.avax is available for 0\.0005 ETH a year\. Register it on ethic\.domains\.">/);
   const card = await invoke(ogImage(html), { cache, fetchMock });
   assert.equal(card.status, 200);
   assert.deepEqual(pngSize(new Uint8Array(await card.arrayBuffer())), [1200, 630]);
-  assert.equal((await invoke('https://nobody.gwei.limo/elsewhere', { cache, fetchMock })).status, 404);
+  assert.equal((await invoke('https://nobody.ethic.domains/elsewhere', { cache, fetchMock })).status, 404);
   // isAvailable(label, 0), getFee and getPremium ride in the profile's Multicall3 call: no extra round trip.
   assert.equal(fetchMock.calls.rpc, 1, 'one multicall for every record');
 
-  const lapsed = await invoke('https://lapsed.gwei.limo/', { cache: makeCache(), fetchMock: makeFetch({ rpc: rpcProfile({ address: '0' }) }) });
+  const lapsed = await invoke('https://lapsed.ethic.domains/', { cache: makeCache(), fetchMock: makeFetch({ rpc: rpcProfile({ address: '0' }) }) });
   assert.match(await lapsed.text(), /content="lapsed\.avax isn&#39;t registered, or has expired\./, 'no price while it can’t be registered');
 });
 
@@ -2290,7 +2261,7 @@ test('cards: a post’s card names the post; unknown posts and named websites ar
 
   // A name with its own website serves its own files there; the gateway adds nothing to it.
   const site = makeFetch({ rpc: rpcReturning(CH_IPFS), ipfs: () => new Response('site file', { status: 200 }) });
-  const own = await invoke('https://donnoh.gwei.limo/.well-known/gwei-card.png', { cache: makeCache(), fetchMock: site });
+  const own = await invoke('https://donnoh.ethic.domains/.well-known/gwei-card.png', { cache: makeCache(), fetchMock: site });
   assert.equal(await own.text(), 'site file');
 });
 

@@ -607,7 +607,7 @@ struct NameRecord {
 
 ## IPFS and IPNS Contenthash
 
-To host a website at `name.gwei.limo`:
+To host a website at `name.ethic.domains`:
 
 1. Pin your site to IPFS (Pinata, web3.storage, etc.)
 2. Get the CID (`Qm...` or `baf...`)

@@ -51,9 +51,7 @@ if (pending.size) {
 const smoke = [
   ['https://ethic.domains/', (r) => r.status === 200 && r.text.includes('og:title')],
   ['https://ethic.domains/api/posts/recent', (r) => r.status === 200 && Array.isArray(JSON.parse(r.text).posts)],
-  ['https://donnoh.gwei.limo/', (r) => r.status === 200 && r.text.includes('<title>donnoh.avax')],
-  ['https://donnoh.ethic.domains/', (r) => r.status === 200],
-  ['https://gwei.limo/', (r) => r.status === 302 && (r.headers.get('location') || '').startsWith('https://ethic.domains/?')],
+  ['https://donnoh.ethic.domains/', (r) => r.status === 200 && r.text.includes('<title>donnoh.avax')],
 ];
 let broken = 0;
 for (const [url, ok] of smoke) {

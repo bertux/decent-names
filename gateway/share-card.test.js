@@ -29,7 +29,7 @@ function readPng(png) {
 
 const SEED = '4af9471d1f0ffa0a3f725e0f0932984bb35187d5da3e24a9a55c9754aa9c0a01';
 const profile = (text = {}, extra = {}) => ({ registered: true, seed: SEED, text, ...extra });
-const PAGE = 'https://alice.gwei.limo/';
+const PAGE = 'https://alice.ethic.domains/';
 
 test('cards are valid 1200x630 indexed PNGs, small enough for every platform', async () => {
   const cards = [
@@ -86,7 +86,7 @@ test('names in any script, emoji and hostile text render without breaking the im
 });
 
 test('the font has emoji and the common scripts; anything else is a box, never a crash', async () => {
-  const pixels = async (name) => readPng(await renderCard(unregisteredCard(name, 'https://x.gwei.limo/'))).pixels;
+  const pixels = async (name) => readPng(await renderCard(unregisteredCard(name, 'https://x.ethic.domains/'))).pixels;
   // Two cards that differ in one character are different images only if the font draws both.
   for (const [a, b] of [['🦄.avax', '🐴.avax'], ['三.avax', '二.avax'], ['가.avax', '나.avax'], ['ж.avax', 'з.avax'], ['א.avax', 'ב.avax'], ['é.avax', 'è.avax']]) {
     assert.notDeepEqual(await pixels(a), await pixels(b), `${a} and ${b} are drawn`);
@@ -120,9 +120,9 @@ test('a card’s version follows what it shows, and only that', () => {
   assert.equal(cardVersion(profileCard('alice.avax', profile({ description: 'hi', 'com.twitter': 'bob' }), PAGE)), v, 'records the card leaves out');
   assert.notEqual(cardVersion(profileCard('alice.avax', profile({ description: 'hello' }), PAGE)), v, 'the bio');
   assert.notEqual(cardVersion(profileCard('alice.avax', profile({ description: 'hi' }, { page: { color: '#175640' } }), PAGE)), v, 'the accent');
-  assert.notEqual(cardVersion(profileCard('alice.avax', profile({ description: 'hi' }), 'https://alice.ethic.domains/')), v, 'the host it shows');
+  assert.notEqual(cardVersion(profileCard('alice.avax', profile({ description: 'hi' }), 'https://posts.ethic.domains/alice.avax/')), v, 'the host it shows');
   // What the card shows: the name's own labels on the page's domain, not the Punycode host.
-  assert.equal(profileCard('🦄.avax', profile(), 'https://xn--4s9h.gwei.limo/').host, '🦄.gwei.limo');
+  assert.equal(profileCard('🦄.avax', profile(), 'https://xn--4s9h.ethic.domains/').host, '🦄.ethic.domains');
   assert.equal(profileCard('alice.avax', profile({ display: 'Alice' }), PAGE).display, '', 'a display name repeating the label');
   assert.deepEqual(profileCard('bob.zkpassport.avax', profile({}, { primary: true }), PAGE).badges, ['Proof of humanity', 'Primary name']);
   assert.equal(profileCard('alice.avax', profile({ avatar: 'ipfs://bafybeif4fkci4bylob5wmge5mwavvzuk6mjjq6cj2f46egyuqt5on5e644/me.png' }), PAGE).mark, false,

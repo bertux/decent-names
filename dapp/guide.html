@@ -4,12 +4,12 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Host a website on your .avax name</title>
-<meta name="description" content="Store a site on IPFS, set it on your .avax name, and serve it at yourname.gwei.limo — no servers, no DNS.">
+<meta name="description" content="Store a site on IPFS, set it on your .avax name, and serve it at yourname.ethic.domains — no servers, no DNS.">
 <link rel="canonical" href="https://ethic.domains/guide/">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="Decent Name Service">
 <meta property="og:title" content="Host a website on your .avax name">
-<meta property="og:description" content="Store a site on IPFS, Swarm or a contract, set it on your .avax name, and serve it at yourname.gwei.limo. No servers, no DNS.">
+<meta property="og:description" content="Store a site on IPFS, Swarm or a contract, set it on your .avax name, and serve it at yourname.ethic.domains. No servers, no DNS.">
 <meta property="og:url" content="https://ethic.domains/guide/">
 <meta property="og:image" content="https://ethic.domains/og-card-guide.png">
 <meta property="og:image:type" content="image/png">
@@ -18,7 +18,7 @@
 <meta property="og:image:alt" content="Host a website on your .avax name: IPFS, Swarm or a contract. No servers, no DNS.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Host a website on your .avax name">
-<meta name="twitter:description" content="Store a site on IPFS, Swarm or a contract, set it on your .avax name, and serve it at yourname.gwei.limo. No servers, no DNS.">
+<meta name="twitter:description" content="Store a site on IPFS, Swarm or a contract, set it on your .avax name, and serve it at yourname.ethic.domains. No servers, no DNS.">
 <meta name="twitter:image" content="https://ethic.domains/og-card-guide.png">
 <meta name="twitter:image:alt" content="Host a website on your .avax name: IPFS, Swarm or a contract. No servers, no DNS.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><rect width='16' height='16' fill='%230a0a0a'/><rect x='3' y='3' width='10' height='2' fill='%23e8e8e0'/><rect x='3' y='3' width='2' height='10' fill='%23e8e8e0'/><rect x='3' y='11' width='10' height='2' fill='%23e8e8e0'/><rect x='11' y='8' width='2' height='5' fill='%23e8e8e0'/><rect x='8' y='8' width='5' height='2' fill='%23e8e8e0'/></svg>" type="image/svg+xml">
@@ -61,7 +61,7 @@
   </svg>
 
   <h1>Host a website on your .avax name</h1>
-  <p class="sub">No servers, no DNS. Store a site on IPFS, set it on your name once, and it's served at <code>yourname.gwei.limo</code>.</p>
+  <p class="sub">No servers, no DNS. Store a site on IPFS, set it on your name once, and it's served at <code>yourname.ethic.domains</code>.</p>
 
   <h2><span class="n">1</span>Build your site</h2>
   <p>Make a self-contained site — at minimum an <code>index.html</code>. Keep links relative and put assets (CSS, images) next to it. A single folder is ideal.</p>
@@ -87,7 +87,7 @@ npx bgipfs upload ./my-site                                  # -&gt; CID: bafy..
   <p class="hint"><a href="https://www.ethswarm.org/" target="_blank" rel="noopener">Swarm</a> is supported too — if your site lives on Swarm, paste a <code>bzz://…</code> reference in step&nbsp;3 instead. It's stored the same way, with a Swarm codec marker. This guide walks through IPFS.</p>
 
   <h2><span class="n">4</span>Visit it</h2>
-  <p>Open <strong><code>yourname.gwei.limo</code></strong>. The gateway reads your name's <code>contenthash</code>, decodes the CID, and reverse-proxies the content from a public IPFS gateway. That's the whole stack.</p>
+  <p>Open <strong><code>yourname.ethic.domains</code></strong>. The gateway reads your name's <code>contenthash</code>, decodes the CID, and reverse-proxies the content from a public IPFS gateway. That's the whole stack.</p>
 
   <hr>
 

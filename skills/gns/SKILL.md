@@ -1,6 +1,6 @@
 ---
 name: gns
-description: Use when resolving, registering, or integrating .avax names, the Decent Name Service, an ENS-compatible ERC-721 naming system on Avalanche mainnet. Covers namehash to tokenId, address/contenthash/text resolution, reverse resolution, commit-reveal registration, subnames, websites through the gwei.limo gateway, and blogs stored in blobs. Applies to both onchain integration (Solidity, cast) and offchain (viem, gns-utils, plain HTTPS).
+description: Use when resolving, registering, or integrating .avax names, the Decent Name Service, an ENS-compatible ERC-721 naming system on Avalanche mainnet. Covers namehash to tokenId, address/contenthash/text resolution, reverse resolution, commit-reveal registration, subnames, websites through the ethic.domains gateway, and blogs stored in blobs. Applies to both onchain integration (Solidity, cast) and offchain (viem, gns-utils, plain HTTPS).
 ---
 
 # DeNS: Decent Name Service (.avax)
@@ -12,7 +12,7 @@ description: Use when resolving, registering, or integrating .avax names, the De
 - **DeNS is not ENS, but it is ENS-compatible.** Same namehash (EIP-137), same resolver interfaces (`addr`, `text`, `contenthash`). Modern ENS tooling goes through a universal resolver, so use the DeNS one (below).
 - **It is ONE contract.** `NameNFT` is the ERC-721 (ownership), the registrar (commit-reveal) and the resolver (addr/text/contenthash) at once. There is no registry, registrar and resolver split.
 - **Token ID = `uint256(namehash(name))`.** The NFT tokenId is the ENS namehash. No separate node/id mapping.
-- **You need no wallet or library to open a website.** `https://<name>.gwei.limo` serves a name's website over plain HTTPS. Just fetch the URL.
+- **You need no wallet or library to open a website.** `https://<name>.ethic.domains` serves a name's website over plain HTTPS. Just fetch the URL.
 - **Names expire.** 365-day registration plus 90-day grace. During grace and after, resolver reads return empty, and `resolve()` returns the zero address. Don't cache resolutions forever.
 - **A transfer keeps the records.** A name's address and text records stay as the last owner left them. See Gotchas before paying a name.
 - **Fees depend on label length.** Don't assume a flat fee: read `getFee(labelByteLength)`.
@@ -99,21 +99,21 @@ Returns the address's **primary name**, or `""` if it is unset, inactive, or no 
 Set a contenthash on the name and the gateway serves it, with no per-name DNS and no config:
 
 ```
-https://alice.gwei.limo      ->  the website of alice.avax
+https://alice.ethic.domains      ->  the website of alice.avax
 https://alice.ethic.domains   ->  same site, longer domain
 ```
 
 - **IPFS, IPNS and Swarm** contenthashes all work. With **IPNS** the owner updates the site with no new transaction.
 - **A site can live in a contract:** with no contenthash, the `contentcontract` text record (for example `eth:0x…`) is served over web3:// (ERC-6860). A contenthash wins over it.
 - **A name with no website** gets a generated profile page at the same address.
-- **Subnames have no host of their own:** the certificates cover one level, so `sub.alice.gwei.limo` doesn't load. Their pages are at `https://posts.gwei.limo/sub.alice.avax/`.
+- **Subnames have no host of their own:** the certificates cover one level, so `sub.alice.ethic.domains` doesn't load. Their pages are at `https://posts.ethic.domains/sub.alice.avax/`.
 
 ## Blogs
 
 Any name or subname can publish posts, whose text travels in EIP-4844 blobs (spec: `posts/SPEC.md`).
 
-- A top-level name with no website shows them at `https://alice.gwei.limo/`.
-- Every name, including subnames and names with a website, has them at `https://posts.gwei.limo/alice.avax/`, with an Atom feed at `/feed.xml` under the same path. Recent posts on all names are at `https://posts.gwei.limo/`.
+- A top-level name with no website shows them at `https://alice.ethic.domains/`.
+- Every name, including subnames and names with a website, has them at `https://posts.ethic.domains/alice.avax/`, with an Atom feed at `/feed.xml` under the same path. Recent posts on all names are at `https://posts.ethic.domains/`.
 - The index is readable by anyone: `GET https://ethic.domains/api/posts/recent` and `GET https://ethic.domains/api/names/<tokenId as 0x + 64 hex>/posts`.
 
 ## Give an agent an identity
@@ -122,7 +122,7 @@ A `.avax` name is a portable, human-readable identity for an autonomous agent, a
 
 - **Name and address:** `setAddr` and `resolve()` let others pay or verify `agent.avax` instead of a raw `0x…`. `setPrimaryName` makes wallets show `agent.avax` for its address.
 - **Endpoints and metadata:** `setText(tokenId, key, value)` for `url`, `description`, `com.twitter`, or custom keys (A2A or MCP endpoint, agent-card URI).
-- **A hosted agent card or site:** `setContenthash`, served at `https://agent.gwei.limo` with no infrastructure.
+- **A hosted agent card or site:** `setContenthash`, served at `https://agent.ethic.domains` with no infrastructure.
 - **Fleets:** one parent mints free subnames (`worker1.fleet.avax`, `worker2.fleet.avax`), each with its own address and records, up to 10 levels deep.
 
 ## Register a name (commit-reveal)

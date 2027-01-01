@@ -3358,7 +3358,7 @@
     "links": [
       {
         "label": "Website",
-        "url": "https://reality.gwei.limo/"
+        "url": "https://reality.ethic.domains/"
       },
       {
         "label": "GitHub",
@@ -3392,7 +3392,7 @@
     "links": [
       {
         "label": "Website",
-        "url": "https://ethereumrock.gwei.limo/"
+        "url": "https://ethereumrock.ethic.domains/"
       },
       {
         "label": "GitHub",
@@ -3456,7 +3456,7 @@
     "links": [
       {
         "label": "Website",
-        "url": "https://tatsumaki.gwei.limo/"
+        "url": "https://tatsumaki.ethic.domains/"
       },
       {
         "label": "GitHub",
@@ -4659,9 +4659,8 @@
     // In case the module loaded before this listener was attached.
     if (window.zkpReady === true) updateZkClaimEnabled();
 
-    // Gateway for .avax websites: name.gwei.limo (gwei.limo is the shorter alias of ethic.domains; both serve
-    // the same sites). URL pattern: https://name.gwei.limo (not name.avax.gwei.limo)
-    const GWEI_GATEWAY = 'gwei.limo';
+    // Gateway for .avax websites: name.ethic.domains. URL pattern: https://name.ethic.domains (not name.avax.ethic.domains)
+    const GWEI_GATEWAY = 'ethic.domains';
 
     // --- web3:// websites (ERC-6821 contentcontract) ------------------------------
     // A name can serve its site straight out of a smart contract instead of IPFS or Swarm. That pointer
@@ -8288,7 +8287,7 @@
     }
 
     // ── Edit profile ──
-    // The records a name's page (<name>.gwei.limo, while no website is set) and other apps read. Standard
+    // The records a name's page (<name>.ethic.domains, while no website is set) and other apps read. Standard
     // ENS keys, plus `gwei-page`: a small JSON object with the page's accent colour and extra links.
     const PROFILE_FIELDS = [
       { key: 'avatar', label: 'Avatar', placeholder: 'https://…, ipfs://… or eip155:1/erc721:0x…/id' },
@@ -9142,7 +9141,7 @@
     // The site origin of a top-level .avax name on a gateway domain, or null unless a URL reads it as
     // exactly that one label: the name must be written as ENSIP-15 normalizes it (a URL would map
     // fullwidth letters and the like onto another name) and hold nothing that ends a host ("#", "/", "@"…).
-    // Subnames have no site host: the gateways' certificates cover one level, so a.b.gwei.limo can't load.
+    // Subnames have no site host: the gateways' certificates cover one level, so a.b.ethic.domains can't load.
     function nameSiteOrigin(name, gateway = GWEI_GATEWAY) {
       if (!gateway || !/\.avax$/.test(name || '')) return null;
       const labels = name.slice(0, -5).split('.');
@@ -9201,8 +9200,7 @@
           link.target = '_blank'; link.rel = 'noopener';
           // The post's page is on its name's host, or on the posts host (a subname, or a name a website
           // took), which runs no script but the post page's own, so it only hears replies to its post.
-          post.origins = [nameSiteOrigin(auth.name), nameSiteOrigin(auth.name, 'ethic.domains'),
-          `https://posts.${GWEI_GATEWAY}`, 'https://posts.ethic.domains'].filter(Boolean);
+          post.origins = [nameSiteOrigin(auth.name), `https://posts.${GWEI_GATEWAY}`].filter(Boolean);
         }
         $('replyTitle').replaceChildren('to ', link, auth?.name ? ` by ${auth.name}` : '');
         // Don't let anyone pay for a reply the post page won't show.

@@ -6,12 +6,12 @@
 <title>The .avax yearbook</title>
 <meta name="description" content="Every name on the Decent Name Service, newest first.">
 <meta name="robots" content="noindex">
-<link rel="canonical" href="https://yearbook.gwei.limo/">
+<link rel="canonical" href="https://yearbook.ethic.domains/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Decent Name Service">
 <meta property="og:title" content="The .avax yearbook">
 <meta property="og:description" content="Every name on the Decent Name Service, newest first.">
-<meta property="og:url" content="https://yearbook.gwei.limo/">
+<meta property="og:url" content="https://yearbook.ethic.domains/">
 <meta property="og:image" content="https://ethic.domains/og-card.png">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><rect width='16' height='16' fill='%230a0a0a'/><rect x='3' y='3' width='10' height='2' fill='%23e8e8e0'/><rect x='3' y='3' width='2' height='10' fill='%23e8e8e0'/><rect x='3' y='11' width='10' height='2' fill='%23e8e8e0'/><rect x='11' y='8' width='2' height='5' fill='%23e8e8e0'/><rect x='8' y='8' width='5' height='2' fill='%23e8e8e0'/></svg>" type="image/svg+xml">
@@ -47,7 +47,7 @@ h1 a { color: inherit; text-decoration: none; }
 <div id="names"></div>
 <div id="more"></div>
 <script>
-// The source of https://yearbook.gwei.limo, a website like any other .avax name's: this one file on
+// The source of https://yearbook.ethic.domains, a website like any other .avax name's: this one file on
 // IPFS, reading the gateway's index. To publish a change: add it to IPFS and set the new CID on the name.
 //
 // Every name gets a square: its picture if it set one, else its website's favicon, else its generated
@@ -88,7 +88,7 @@ function markSvg(hex) {
 // differently stays safe.
 function nameHref(label) {
   return /^[a-z0-9-]{1,63}$/.test(label) && label !== 'posts' && label !== 'diff'
-    ? `https://${label}.gwei.limo/` : `https://ethic.domains/#${encodeURIComponent(label)}`;
+    ? `https://${label}.ethic.domains/` : `https://ethic.domains/#${encodeURIComponent(label)}`;
 }
 // A favicon's address, if it is one an <img> may load: links in a site's page are anyone's text.
 function iconUrl(href, base) {
@@ -126,7 +126,7 @@ async function showPicture(pic, urls, icon) {
 // A site's icons, from its own page. Parsed, never run. /favicon.ico is the last resort.
 async function siteIcons(label) {
   if (!/^[a-z0-9-]{1,63}$/.test(label)) return [];
-  const site = `https://${label}.gwei.limo/`;
+  const site = `https://${label}.ethic.domains/`;
   const res = await fetch(site, { signal: AbortSignal.timeout(8000) });
   const doc = new DOMParser().parseFromString(await res.text(), 'text/html');
   const links = [...doc.querySelectorAll('link[rel~="icon" i], link[rel~="apple-touch-icon" i]')].map((l) => l.getAttribute('href'));

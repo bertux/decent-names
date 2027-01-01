@@ -67,7 +67,7 @@ break), `**bold**`, `*italic*`, `~~strike~~`, `` `code` ``, fenced code blocks, 
 `1.` lists, `---`, `[links](url)`, `![images](url)`, bare `https://` links, `<https://…>` links, and
 TeX math as `$…$` and `$$…$$`. Links may be `https`, `http`, `mailto`, `ipfs://`, a `/path` on the
 name's own site or a `#anchor`; a web address written without its scheme (`example.com`) is an `https`
-link, and a `.avax` name (`alice.avax`) is its site on gwei.limo (a subname, `blog.alice.avax`, its
+link, and a `.avax` name (`alice.avax`) is its site on ethic.domains (a subname, `blog.alice.avax`, its
 page on the posts host). Images may be `https`, `ipfs://` or a
 base64 `data:image` URL (png, jpeg, gif, webp or svg+xml).
 
@@ -145,7 +145,7 @@ against any IPFS node. An index that loses its copies gets them back the same wa
 
 ## Replies
 
-A reply is a [calldata-chat](https://ethchat.gwei.limo) message, the protocol ethchat runs on. No
+A reply is a [calldata-chat](https://ethchat.ethic.domains) message, the protocol ethchat runs on. No
 contract and no publisher are involved: the transaction is the reply, and its sender is its author.
 
 - **Room.** A post's room is the calldata-chat room keyed by its `postHash`, written as lowercase
@@ -176,7 +176,7 @@ that link with any text, so the window only fills the text in, uses the name onl
 post's authorizations to credit (it must be one), checks the post takes replies, and sends only when
 Send is pressed there and the wallet confirms. Once the transaction is in a block, the window posts
 `{ "type": "gwei-reply", "hash", "tx", "text" }` to the page that opened it, addressed only to that
-name's origins on gwei.limo and ethic.domains and to the posts host's (whose pages run no script but
+name's origin on ethic.domains and to the posts host's (whose pages run no script but
 the post page's own, so only the post's page hears it), and closes; the post page shows the reply at once, as
 text, if the message came from that window on `https://ethic.domains` and is for its post. That
 addressing only narrows who learns which browser sent a reply: anyone can authorize any post hash on
@@ -231,15 +231,15 @@ A claim that arrives after its blob was checked gets the blob checked again, so 
 can't hide a later real one. A blob no source has any more is rebuilt from a post it should carry
 (the index's copy, or IPFS through the gateways in `IPFS_GATEWAYS`) and checked against its versioned
 hash. Posts carried by a blob, and their blobs, are kept for good. Posts show on a name's page when it has
-no website set, at `https://<name>.gwei.limo/posts/…`, with an Atom feed at `/feed.xml`. A post's page
+no website set, at `https://<name>.ethic.domains/posts/…`, with an Atom feed at `/feed.xml`. A post's page
 shows its replies and a reply box (Replies, above). Post pages themselves never ask for a wallet.
 
 **The posts host.** Every name's pages, subnames at any depth included, are also at
-`https://posts.gwei.limo/<name>.avax/` (the name as ENSIP-15 writes it), with the same paths under it:
+`https://posts.ethic.domains/<name>.avax/` (the name as ENSIP-15 writes it), with the same paths under it:
 a subname has no host of its own, since the certificates cover one level, and a name with a website
 gives its host to the website. A top-level name without a website is sent on to its own host, so a post
 has one address at a time, and a post's address on its own host whose website has no such page is sent
-to the posts host, so a link made before the name set a website keeps working. Recent posts on every name are at `https://posts.gwei.limo/`. Every name
+to the posts host, so a link made before the name set a website keeps working. Recent posts on every name are at `https://posts.ethic.domains/`. Every name
 shares this origin, so it serves only the gateway's own pages, never a website, and sandboxes
 everything that isn't a page (cards, avatars, covers, feeds). Like
 [posts.wei.domains](https://github.com/src-company/wei-names/blob/main/posts/SPEC.md), which it

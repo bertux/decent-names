@@ -10,10 +10,6 @@ routes = [
   { pattern = "*.ethic.domains/*", zone_name = "ethic.domains" },
   # The posts API (posts/SPEC.md) lives on the dapp's own origin; every other apex path stays with the dapp.
   { pattern = "ethic.domains/api/*", zone_name = "ethic.domains" },
-  # gwei.limo: the same name sites under a shorter domain; its apex redirects to ethic.domains.
-  # Needs proxied DNS records for both * and the apex (see README.md).
-  { pattern = "*.gwei.limo/*", zone_name = "gwei.limo" },
-  { pattern = "gwei.limo/*", zone_name = "gwei.limo" },
 ]
 
 [[durable_objects.bindings]]

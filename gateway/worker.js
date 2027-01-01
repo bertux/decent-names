@@ -1,4 +1,4 @@
-// ethic.domains gateway — a Cloudflare Worker that turns `<name>.ethic.domains` (or `<name>.gwei.limo`) into the website
+// ethic.domains gateway — a Cloudflare Worker that turns `<name>.ethic.domains` into the website
 // stored at that name's on-chain records.
 //
 // For each request it: reads the label from the Host, asks the NameNFT contract for the name's
@@ -46,10 +46,9 @@ const PROTOCOLS = {
   ipns: { gateways: IPFS_GATEWAYS, prefix: '/ipns/', header: 'x-ipns-name' },
   swarm: { gateways: SWARM_GATEWAYS, prefix: '/bzz/', header: 'x-swarm-reference' },
 };
-// Name sites live under each of these (<name>.ethic.domains and the shorter <name>.gwei.limo). The
-// dapp and /api/* are on ethic.domains; the gwei.limo apex redirects there.
+// Name sites live under <name>.ethic.domains. The dapp and /api/* live on the ethic.domains apex.
 const DAPP_HOST = 'ethic.domains';
-const NAME_DOMAINS = [DAPP_HOST, 'gwei.limo'];
+const NAME_DOMAINS = [DAPP_HOST];
 // Subdomains that are real services, not gwei names — proxied through so the wildcard route
 // doesn't shadow them.
 const RESERVED = {
@@ -619,7 +618,7 @@ function draftPage(post, given) {
     if (/^[^.]+(?:\.[^.]+)*\.avax$/.test(normalized)) name = normalized;
   } catch (_) { }
   return renderPostPage({
-    name, pageUrl: `https://${POSTS_LABEL}.gwei.limo/${encodeURIComponent(name)}/`, profile: { seed: nameTokenId(name), text: {}, page: {} },
+    name, pageUrl: `https://${POSTS_LABEL}.ethic.domains/${encodeURIComponent(name)}/`, profile: { seed: nameTokenId(name), text: {}, page: {} },
     post: { ...post, hash: '0x' + '0'.repeat(64), time: Math.floor(Date.now() / 1000), onchain: null }, repliesOff: !post.replies,
   });
 }
@@ -1243,7 +1242,7 @@ async function serveNamePages({ name, r, url, path, pageUrl, dappHash, env, cach
   return page(name, `<p><b>${escapeHtml(name)}</b> has no website set.</p><p><a href="https://ethic.domains/#${dappHash}">set one →</a></p>`, 404);
 }
 
-// posts.gwei.limo (and posts.ethic.domains): every name's pages by path, /<name>.avax/, subnames at any
+// posts.ethic.domains: every name's pages by path, /<name>.avax/, subnames at any
 // depth included, as posts.wei.domains serves .wei (wei-names). A subname has no host of its own (the
 // certificates cover one level) and a name with a website gives its host to the website, so this is
 // where their posts are read; a top-level name without one is sent on to its own host. Recent posts are
@@ -1403,7 +1402,7 @@ export default {
     if (request.method === 'GET') {
       const hit = await cache.match(contentKey);
       if (hit) {
-        // A hit comes back with whatever max-age the zone's Browser Cache TTL imposes (gwei.limo's
+        // A hit comes back with whatever max-age the zone's Browser Cache TTL imposes (ethic.domains's
         // 4-hour default turned 300 into 14400), so it is served with the value it was stored for.
         // Immutable IPFS content stays at the edge for a day, but browsers still get CONTENT_TTL.
         const headers = new Headers(hit.headers);

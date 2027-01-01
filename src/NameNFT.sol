@@ -8,7 +8,7 @@ import {SafeTransferLib} from "solady/utils/SafeTransferLib.sol";
 import {ReentrancyGuard} from "soledge/utils/ReentrancyGuard.sol";
 
 /// @title NameNFT
-/// @notice ENS-style naming system for .avax TLD with ERC721 ownership
+/// @notice ENS-style naming system for a configurable TLD with ERC721 ownership
 /// @dev Token ID = uint256(namehash). ENS-compatible resolution.
 ///
 /// Unicode Support:
@@ -60,9 +60,11 @@ contract NameNFT is ERC721, ReentrancyGuard {
                                 CONSTANTS
     //////////////////////////////////////////////////////////////*/
 
-    /// @dev Namehash of "avax" TLD - kept public for off-chain tooling
-    bytes32 public constant DENS_NODE =
-        0x2ba6dc9009f096e718259a7e6e8b474bb304f3ae4f690386b28475f07e63ca9b;
+    /// @dev Namehash of the configured TLD - kept public for off-chain tooling
+    bytes32 public immutable DENS_NODE;
+
+    /// @notice The normalized TLD managed by this contract (e.g. "avax")
+    string public tld;
 
     uint256 constant MAX_LABEL_LENGTH = 255;
     uint256 constant MIN_LABEL_LENGTH = 1;
@@ -102,6 +104,17 @@ contract NameNFT is ERC721, ReentrancyGuard {
     mapping(uint256 => mapping(uint256 => bytes)) internal _contenthash;
     mapping(uint256 => mapping(uint256 => mapping(uint256 => bytes))) internal _coinAddr;
     mapping(uint256 => mapping(uint256 => mapping(string => string))) internal _text;
+
+    /*//////////////////////////////////////////////////////////////
+                               CONSTRUCTOR
+    //////////////////////////////////////////////////////////////*/
+
+    /// @param tld_ The TLD label without a leading dot (e.g. "avax"). Validated and ASCII-lowercased.
+    constructor(string memory tld_) {
+        bytes memory normalized = _validateAndNormalize(bytes(tld_));
+        tld = string(normalized);
+        DENS_NODE = keccak256(abi.encodePacked(bytes32(0), keccak256(normalized)));
+    }
 
     /*//////////////////////////////////////////////////////////////
                              ERC721 METADATA
@@ -161,7 +174,7 @@ contract NameNFT is ERC721, ReentrancyGuard {
         }
 
         string memory fullName = _buildFullName(tokenId);
-        fullName = string.concat(fullName, ".avax");
+        fullName = string.concat(fullName, ".", tld);
         string memory displayName = bytes(fullName).length <= 20
             ? fullName
             : string.concat(_truncateUTF8(fullName, 17), "...");
@@ -348,7 +361,7 @@ contract NameNFT is ERC721, ReentrancyGuard {
     function reverseResolve(address addr) public view returns (string memory) {
         uint256 tokenId = primaryName[addr];
         if (tokenId == 0 || !_isActive(tokenId) || resolve(tokenId) != addr) return "";
-        return string.concat(_buildFullName(tokenId), ".avax");
+        return string.concat(_buildFullName(tokenId), ".", tld);
     }
 
     /*//////////////////////////////////////////////////////////////
@@ -437,28 +450,39 @@ contract NameNFT is ERC721, ReentrancyGuard {
                                LOOKUPS
     //////////////////////////////////////////////////////////////*/
 
-    function computeId(string calldata fullName) public pure returns (uint256) {
+    function computeId(string calldata fullName) public view returns (uint256) {
         return uint256(computeNamehash(fullName));
     }
 
-    /// @notice Compute namehash for a full name (e.g. "sub.name.avax" or "name")
+    /// @notice Compute namehash for a full name (e.g. "sub.name.<tld>" or "name")
     /// @dev This function is intentionally permissive - it lowercases and hashes any input.
     ///      Registration enforces validation: valid UTF-8, no space/control chars/dot.
     ///      Use normalize() to check if a label is valid for registration.
-    function computeNamehash(string calldata fullName) public pure returns (bytes32 node) {
+    function computeNamehash(string calldata fullName) public view returns (bytes32 node) {
         bytes memory b = bytes(fullName);
         if (b.length == 0) return DENS_NODE;
 
         uint256 len = b.length;
 
-        // Strip .avax suffix if present
-        if (
-            len >= 5 && b[len - 5] == 0x2e && (b[len - 4] == 0x61 || b[len - 4] == 0x41)
-                && (b[len - 3] == 0x76 || b[len - 3] == 0x56)
-                && (b[len - 2] == 0x61 || b[len - 2] == 0x41)
-                && (b[len - 1] == 0x78 || b[len - 1] == 0x58)
-        ) {
-            len -= 5;
+        // Strip .<tld> suffix if present (case-insensitive for ASCII)
+        bytes memory tldBytes = bytes(tld);
+        uint256 suffixLen = tldBytes.length + 1;
+        if (len >= suffixLen && b[len - suffixLen] == 0x2e) {
+            bool matches = true;
+            uint256 offset = len - tldBytes.length;
+            unchecked {
+                for (uint256 i; i < tldBytes.length; ++i) {
+                    bytes1 c = b[offset + i];
+                    if (c >= 0x41 && c <= 0x5a) c = bytes1(uint8(c) + 32);
+                    if (c != tldBytes[i]) {
+                        matches = false;
+                        break;
+                    }
+                }
+            }
+            if (matches) {
+                len -= suffixLen;
+            }
         }
 
         if (len == 0) return DENS_NODE;
@@ -564,7 +588,7 @@ contract NameNFT is ERC721, ReentrancyGuard {
     function getFullName(uint256 tokenId) public view returns (string memory) {
         string memory baseName = _buildFullName(tokenId);
         if (bytes(baseName).length == 0) return "";
-        return string.concat(baseName, ".avax");
+        return string.concat(baseName, ".", tld);
     }
 
     /// @notice On-chain normalization (lowercases ASCII only)

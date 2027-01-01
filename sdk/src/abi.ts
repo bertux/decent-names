@@ -1,6 +1,17 @@
 // Generated from src/NameNFT.sol by scripts/generate-abi.mjs. Do not edit by hand.
 export const densAbi = [
   {
+    type: 'constructor',
+    inputs: [
+      {
+        name: 'tld_',
+        type: 'string',
+        internalType: 'string',
+      },
+    ],
+    stateMutability: 'nonpayable',
+  },
+  {
     type: 'function',
     name: 'DENS_NODE',
     inputs: [],
@@ -166,7 +177,7 @@ export const densAbi = [
         internalType: 'uint256',
       },
     ],
-    stateMutability: 'pure',
+    stateMutability: 'view',
   },
   {
     type: 'function',
@@ -185,7 +196,7 @@ export const densAbi = [
         internalType: 'bytes32',
       },
     ],
-    stateMutability: 'pure',
+    stateMutability: 'view',
   },
   {
     type: 'function',
@@ -945,6 +956,19 @@ export const densAbi = [
         internalType: 'string',
       },
     ],
+    outputs: [
+      {
+        name: '',
+        type: 'string',
+        internalType: 'string',
+      },
+    ],
+    stateMutability: 'view',
+  },
+  {
+    type: 'function',
+    name: 'tld',
+    inputs: [],
     outputs: [
       {
         name: '',

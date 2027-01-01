@@ -16,7 +16,7 @@ interface INameNFTFull {
     function ownerOf(uint256 tokenId) external view returns (address);
     function getFee(uint256 length) external view returns (uint256);
     function getPremium(uint256 tokenId) external view returns (uint256);
-    function computeId(string calldata fullName) external pure returns (uint256);
+    function computeId(string calldata fullName) external view returns (uint256);
     function approve(address to, uint256 tokenId) external;
     function setApprovalForAll(address operator, bool approved) external;
     function safeTransferFrom(address from, address to, uint256 tokenId) external;
@@ -58,7 +58,7 @@ contract SubdomainRegistrarTest is Test {
     function setUp() public {
         vm.createSelectFork(vm.rpcUrl("main"));
 
-        nft = new NameNFT();
+        nft = new NameNFT("avax");
         nameNFT = INameNFTFull(address(nft));
         registrar = new SubdomainRegistrar(INameNFT(address(nft)));
 

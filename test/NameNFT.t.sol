@@ -46,7 +46,7 @@ contract NameNFTTest is Test {
     event TextChanged(bytes32 indexed node, string indexed key, string value);
 
     function setUp() public {
-        nft = new NameNFT();
+        nft = new NameNFT("avax");
         vm.deal(alice, 1000 ether);
         vm.deal(bob, 1000 ether);
         vm.deal(carol, 1000 ether);
@@ -103,8 +103,9 @@ contract NameNFTTest is Test {
     }
 
     function test_Constants() public view {
-        // Only DENS_NODE remains public for tooling compatibility
+        // Only DENS_NODE and tld remain public for tooling compatibility
         assertEq(nft.DENS_NODE(), DENS_NODE);
+        assertEq(nft.tld(), "avax");
     }
 
     function test_DENS_NODE_Correctness() public pure {
@@ -117,6 +118,72 @@ contract NameNFTTest is Test {
 
         assertEq(DENS_NODE, expectedDensNode);
         assertEq(DENS_NODE, 0x2ba6dc9009f096e718259a7e6e8b474bb304f3ae4f690386b28475f07e63ca9b);
+    }
+
+    function test_CustomTLD_EndToEnd() public {
+        // Uppercase TLD is normalized on deployment
+        NameNFT normalizedNft = new NameNFT("AVAX");
+        assertEq(normalizedNft.tld(), "avax");
+        assertEq(normalizedNft.DENS_NODE(), DENS_NODE);
+
+        // Deploy the exact same bytecode with a different TLD
+        NameNFT customNft = new NameNFT("decent");
+        bytes32 expectedNode = keccak256(abi.encodePacked(bytes32(0), keccak256("decent")));
+        assertEq(customNft.tld(), "decent");
+        assertEq(customNft.DENS_NODE(), expectedNode);
+
+        // Namehash strips .<tld> case-insensitively and handles bare / empty / subdomain inputs
+        assertEq(customNft.computeNamehash(""), expectedNode);
+        assertEq(customNft.computeNamehash(".decent"), expectedNode);
+        assertEq(customNft.computeNamehash(".DECENT"), expectedNode);
+        bytes32 aliceNode = keccak256(abi.encodePacked(expectedNode, keccak256("alice")));
+        assertEq(customNft.computeNamehash("alice"), aliceNode);
+        assertEq(customNft.computeNamehash("alice.decent"), aliceNode);
+        assertEq(customNft.computeNamehash("ALICE.DECENT"), aliceNode);
+        bytes32 subNode = keccak256(abi.encodePacked(aliceNode, keccak256("sub")));
+        assertEq(customNft.computeNamehash("sub.alice.decent"), subNode);
+
+        // Register, set primary name, check getFullName, reverseResolve, and tokenURI
+        bytes32 secret = keccak256("custom-tld-secret");
+        bytes32 commitment = customNft.makeCommitment("alice", alice, secret);
+        vm.prank(alice);
+        customNft.commit(commitment);
+        vm.warp(block.timestamp + MIN_COMMITMENT_AGE + 1);
+        vm.prank(alice);
+        uint256 tokenId = customNft.reveal{value: DEFAULT_FEE}("alice", secret);
+        assertEq(tokenId, uint256(aliceNode));
+
+        assertEq(customNft.getFullName(tokenId), "alice.decent");
+
+        vm.prank(alice);
+        customNft.setPrimaryName(tokenId);
+        assertEq(customNft.reverseResolve(alice), "alice.decent");
+
+        string memory uri = customNft.tokenURI(tokenId);
+        assertTrue(bytes(uri).length > 0);
+
+        // Subdomain also carries the configured TLD
+        vm.prank(alice);
+        uint256 subId = customNft.registerSubdomain("sub", tokenId);
+        assertEq(subId, uint256(subNode));
+        assertEq(customNft.getFullName(subId), "sub.alice.decent");
+    }
+
+    function test_Constructor_RevertInvalidTLD() public {
+        vm.expectRevert(NameNFT.InvalidLength.selector);
+        new NameNFT("");
+
+        vm.expectRevert(NameNFT.InvalidName.selector);
+        new NameNFT(".avax");
+
+        vm.expectRevert(NameNFT.InvalidName.selector);
+        new NameNFT("a.b");
+
+        vm.expectRevert(NameNFT.InvalidName.selector);
+        new NameNFT("-avax");
+
+        vm.expectRevert(NameNFT.InvalidName.selector);
+        new NameNFT("avax-");
     }
 
     /*//////////////////////////////////////////////////////////////
@@ -1185,7 +1252,7 @@ contract NameNFTReentrancyTest is Test {
     uint256 constant MIN_COMMITMENT_AGE = 60;
 
     function setUp() public {
-        nft = new NameNFT();
+        nft = new NameNFT("avax");
         attacker = new MaliciousReceiver(nft);
         vm.deal(address(attacker), 100 ether);
     }

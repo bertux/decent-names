@@ -14,7 +14,7 @@ interface INameOps {
     function ownerOf(uint256 tokenId) external view returns (address);
     function getFee(uint256 length) external view returns (uint256);
     function getPremium(uint256 tokenId) external view returns (uint256);
-    function computeId(string calldata fullName) external pure returns (uint256);
+    function computeId(string calldata fullName) external view returns (uint256);
     function setApprovalForAll(address operator, bool approved) external;
 }
 
@@ -74,7 +74,7 @@ contract HumanRegistrarTest is Test {
         alice = makeAddr("alice");
         bob = makeAddr("bob");
 
-        nft = new NameNFT();
+        nft = new NameNFT("avax");
         name = INameOps(address(nft));
         registrar = new SubdomainRegistrar(INameNFT(address(nft)));
         mock = new MockZKPassport();

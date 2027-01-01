@@ -7,7 +7,7 @@ import {DeNSUniversalResolver, INameNFT} from "../src/DeNSUniversalResolver.sol"
 
 /// @dev Read surface of the live mainnet NameNFT used by the fork tests.
 interface INameNFTView {
-    function computeId(string calldata fullName) external pure returns (uint256);
+    function computeId(string calldata fullName) external view returns (uint256);
     function addr(bytes32 node) external view returns (address);
     function reverseResolve(address addr) external view returns (string memory);
 }
@@ -31,7 +31,7 @@ contract DeNSUniversalResolverTest is Test {
     string[] gateways;
 
     function setUp() public {
-        nft = new NameNFT();
+        nft = new NameNFT("avax");
         ur = new DeNSUniversalResolver(INameNFT(address(nft)));
 
         alice = makeAddr("alice");

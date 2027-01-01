@@ -5,7 +5,7 @@ import {Script, console} from "forge-std/Script.sol";
 import {HumanRegistrar, IZKPassportVerifier, ISubdomainRegistrar} from "../src/HumanRegistrar.sol";
 
 interface INameOps {
-    function computeId(string calldata fullName) external pure returns (uint256);
+    function computeId(string calldata fullName) external view returns (uint256);
     function setApprovalForAll(address operator, bool approved) external;
 }
 

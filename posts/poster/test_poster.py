@@ -658,7 +658,9 @@ class EndToEnd(unittest.TestCase):
         cls.rpc = gp.Rpc(cls.url)
         accounts = cls.rpc("eth_accounts")
         cls.alice, cls.bob, cls.rival = accounts[0], accounts[1], accounts[2]
-        cls.nft = cls.deploy("NameNFT.sol/NameNFT.json", "")
+        # abi.encode("avax")
+        avax_ctor = "000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000046176617800000000000000000000000000000000000000000000000000000000"
+        cls.nft = cls.deploy("NameNFT.sol/NameNFT.json", avax_ctor)
         cls.posts = cls.deploy("DeNSPosts.sol/DeNSPosts.json", cls.nft[2:].rjust(64, "0"))
         cls.tokens = {who: cls.register(label, who) for label, who in (("alice", cls.alice), ("bobby", cls.bob))}
         cls.api_server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), FakeApi)

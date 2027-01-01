@@ -46,7 +46,7 @@ contract NameNFTTest is Test {
     event TextChanged(bytes32 indexed node, string indexed key, string value);
 
     function setUp() public {
-        nft = new NameNFT("avax");
+        nft = new NameNFT("avax", FEE_LEN1, FEE_LEN2, FEE_LEN3, FEE_LEN4, DEFAULT_FEE);
         vm.deal(alice, 1000 ether);
         vm.deal(bob, 1000 ether);
         vm.deal(carol, 1000 ether);
@@ -122,12 +122,14 @@ contract NameNFTTest is Test {
 
     function test_CustomTLD_EndToEnd() public {
         // Uppercase TLD is normalized on deployment
-        NameNFT normalizedNft = new NameNFT("AVAX");
+        NameNFT normalizedNft =
+            new NameNFT("AVAX", FEE_LEN1, FEE_LEN2, FEE_LEN3, FEE_LEN4, DEFAULT_FEE);
         assertEq(normalizedNft.tld(), "avax");
         assertEq(normalizedNft.DENS_NODE(), DENS_NODE);
 
         // Deploy the exact same bytecode with a different TLD
-        NameNFT customNft = new NameNFT("decent");
+        NameNFT customNft =
+            new NameNFT("decent", FEE_LEN1, FEE_LEN2, FEE_LEN3, FEE_LEN4, DEFAULT_FEE);
         bytes32 expectedNode = keccak256(abi.encodePacked(bytes32(0), keccak256("decent")));
         assertEq(customNft.tld(), "decent");
         assertEq(customNft.DENS_NODE(), expectedNode);
@@ -169,21 +171,59 @@ contract NameNFTTest is Test {
         assertEq(customNft.getFullName(subId), "sub.alice.decent");
     }
 
+    function test_CustomFees_EndToEnd() public {
+        NameNFT customFeeNft =
+            new NameNFT("avax", 10 ether, 5 ether, 2 ether, 1 ether, 0.25 ether);
+
+        assertEq(customFeeNft.getFee(1), 10 ether);
+        assertEq(customFeeNft.getFee(2), 5 ether);
+        assertEq(customFeeNft.getFee(3), 2 ether);
+        assertEq(customFeeNft.getFee(4), 1 ether);
+        assertEq(customFeeNft.getFee(5), 0.25 ether);
+        assertEq(customFeeNft.getFee(255), 0.25 ether);
+
+        bytes32 secret = keccak256("custom-fee-secret");
+        bytes32 commitment = customFeeNft.makeCommitment("abc", alice, secret);
+        vm.prank(alice);
+        customFeeNft.commit(commitment);
+        vm.warp(block.timestamp + MIN_COMMITMENT_AGE + 1);
+
+        // Insufficient fee reverts
+        vm.prank(alice);
+        vm.expectRevert(NameNFT.InsufficientFee.selector);
+        customFeeNft.reveal{value: 2 ether - 1}("abc", secret);
+
+        // Exact 3-byte custom fee succeeds
+        vm.prank(alice);
+        uint256 tokenId = customFeeNft.reveal{value: 2 ether}("abc", secret);
+        assertEq(customFeeNft.ownerOf(tokenId), alice);
+        assertEq(address(customFeeNft).balance, 2 ether);
+
+        // Renewal also uses the custom fee
+        vm.prank(alice);
+        vm.expectRevert(NameNFT.InsufficientFee.selector);
+        customFeeNft.renew{value: 2 ether - 1}(tokenId);
+
+        vm.prank(alice);
+        customFeeNft.renew{value: 2 ether}(tokenId);
+        assertEq(address(customFeeNft).balance, 4 ether);
+    }
+
     function test_Constructor_RevertInvalidTLD() public {
         vm.expectRevert(NameNFT.InvalidLength.selector);
-        new NameNFT("");
+        new NameNFT("", FEE_LEN1, FEE_LEN2, FEE_LEN3, FEE_LEN4, DEFAULT_FEE);
 
         vm.expectRevert(NameNFT.InvalidName.selector);
-        new NameNFT(".avax");
+        new NameNFT(".avax", FEE_LEN1, FEE_LEN2, FEE_LEN3, FEE_LEN4, DEFAULT_FEE);
 
         vm.expectRevert(NameNFT.InvalidName.selector);
-        new NameNFT("a.b");
+        new NameNFT("a.b", FEE_LEN1, FEE_LEN2, FEE_LEN3, FEE_LEN4, DEFAULT_FEE);
 
         vm.expectRevert(NameNFT.InvalidName.selector);
-        new NameNFT("-avax");
+        new NameNFT("-avax", FEE_LEN1, FEE_LEN2, FEE_LEN3, FEE_LEN4, DEFAULT_FEE);
 
         vm.expectRevert(NameNFT.InvalidName.selector);
-        new NameNFT("avax-");
+        new NameNFT("avax-", FEE_LEN1, FEE_LEN2, FEE_LEN3, FEE_LEN4, DEFAULT_FEE);
     }
 
     /*//////////////////////////////////////////////////////////////
@@ -1252,7 +1292,7 @@ contract NameNFTReentrancyTest is Test {
     uint256 constant MIN_COMMITMENT_AGE = 60;
 
     function setUp() public {
-        nft = new NameNFT("avax");
+        nft = new NameNFT("avax", 0.5 ether, 0.1 ether, 0.05 ether, 0.01 ether, 0.0005 ether);
         attacker = new MaliciousReceiver(nft);
         vm.deal(address(attacker), 100 ether);
     }

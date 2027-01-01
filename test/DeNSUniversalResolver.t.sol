@@ -31,7 +31,7 @@ contract DeNSUniversalResolverTest is Test {
     string[] gateways;
 
     function setUp() public {
-        nft = new NameNFT("avax");
+        nft = new NameNFT("avax", 0.5 ether, 0.1 ether, 0.05 ether, 0.01 ether, 0.0005 ether);
         ur = new DeNSUniversalResolver(INameNFT(address(nft)));
 
         alice = makeAddr("alice");

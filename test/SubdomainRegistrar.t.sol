@@ -58,7 +58,7 @@ contract SubdomainRegistrarTest is Test {
     function setUp() public {
         vm.createSelectFork(vm.rpcUrl("main"));
 
-        nft = new NameNFT("avax");
+        nft = new NameNFT("avax", 0.5 ether, 0.1 ether, 0.05 ether, 0.01 ether, 0.0005 ether);
         nameNFT = INameNFTFull(address(nft));
         registrar = new SubdomainRegistrar(INameNFT(address(nft)));
 

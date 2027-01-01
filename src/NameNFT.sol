@@ -74,11 +74,11 @@ contract NameNFT is ERC721, ReentrancyGuard {
     uint256 constant GRACE_PERIOD = 90 days;
     uint256 constant MAX_SUBDOMAIN_DEPTH = 10;
     uint256 constant COIN_TYPE_ETH = 60;
-    uint256 constant FEE_LEN1 = 0.5 ether; // 1-byte labels
-    uint256 constant FEE_LEN2 = 0.1 ether; // 2-byte labels
-    uint256 constant FEE_LEN3 = 0.05 ether; // 3-byte labels
-    uint256 constant FEE_LEN4 = 0.01 ether; // 4-byte labels
-    uint256 constant DEFAULT_FEE = 0.0005 ether; // 5+ byte labels
+    uint256 immutable FEE_LEN1; // 1-byte labels
+    uint256 immutable FEE_LEN2; // 2-byte labels
+    uint256 immutable FEE_LEN3; // 3-byte labels
+    uint256 immutable FEE_LEN4; // 4-byte labels
+    uint256 immutable DEFAULT_FEE; // 5+ byte labels
     uint256 constant MAX_PREMIUM = 100 ether;
     uint256 constant PREMIUM_DECAY_PERIOD = 21 days;
 
@@ -110,10 +110,27 @@ contract NameNFT is ERC721, ReentrancyGuard {
     //////////////////////////////////////////////////////////////*/
 
     /// @param tld_ The TLD label without a leading dot (e.g. "avax"). Validated and ASCII-lowercased.
-    constructor(string memory tld_) {
+    /// @param feeLen1_ Annual registration/renewal fee for 1-byte labels (in wei).
+    /// @param feeLen2_ Annual registration/renewal fee for 2-byte labels (in wei).
+    /// @param feeLen3_ Annual registration/renewal fee for 3-byte labels (in wei).
+    /// @param feeLen4_ Annual registration/renewal fee for 4-byte labels (in wei).
+    /// @param defaultFee_ Annual registration/renewal fee for 5+ byte labels (in wei).
+    constructor(
+        string memory tld_,
+        uint256 feeLen1_,
+        uint256 feeLen2_,
+        uint256 feeLen3_,
+        uint256 feeLen4_,
+        uint256 defaultFee_
+    ) {
         bytes memory normalized = _validateAndNormalize(bytes(tld_));
         tld = string(normalized);
         DENS_NODE = keccak256(abi.encodePacked(bytes32(0), keccak256(normalized)));
+        FEE_LEN1 = feeLen1_;
+        FEE_LEN2 = feeLen2_;
+        FEE_LEN3 = feeLen3_;
+        FEE_LEN4 = feeLen4_;
+        DEFAULT_FEE = defaultFee_;
     }
 
     /*//////////////////////////////////////////////////////////////
@@ -611,7 +628,7 @@ contract NameNFT is ERC721, ReentrancyGuard {
                             FEE MANAGEMENT
     //////////////////////////////////////////////////////////////*/
 
-    function getFee(uint256 length) public pure returns (uint256) {
+    function getFee(uint256 length) public view returns (uint256) {
         if (length == 1) return FEE_LEN1;
         if (length == 2) return FEE_LEN2;
         if (length == 3) return FEE_LEN3;

@@ -56,7 +56,7 @@ contract DeNSIntegrationVotingTest is Test {
     );
 
     function setUp() public {
-        nft = new NameNFT("avax");
+        nft = new NameNFT("avax", 0.5 ether, 0.1 ether, 0.05 ether, 0.01 ether, 0.0005 ether);
         voting = new DeNSIntegrationVoting(IDeNSVotingNameNFT(address(nft)));
         vm.deal(alice, 10_000 ether);
         vm.deal(bob, 10_000 ether);

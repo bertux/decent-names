@@ -8,6 +8,31 @@ export const densAbi = [
         type: 'string',
         internalType: 'string',
       },
+      {
+        name: 'feeLen1_',
+        type: 'uint256',
+        internalType: 'uint256',
+      },
+      {
+        name: 'feeLen2_',
+        type: 'uint256',
+        internalType: 'uint256',
+      },
+      {
+        name: 'feeLen3_',
+        type: 'uint256',
+        internalType: 'uint256',
+      },
+      {
+        name: 'feeLen4_',
+        type: 'uint256',
+        internalType: 'uint256',
+      },
+      {
+        name: 'defaultFee_',
+        type: 'uint256',
+        internalType: 'uint256',
+      },
     ],
     stateMutability: 'nonpayable',
   },
@@ -291,7 +316,7 @@ export const densAbi = [
         internalType: 'uint256',
       },
     ],
-    stateMutability: 'pure',
+    stateMutability: 'view',
   },
   {
     type: 'function',

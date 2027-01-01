@@ -15,17 +15,27 @@ contract Create3FactoryTest is Test {
         factory = new Create3Factory();
     }
 
+    function _nameNftInitCode(string memory tld, uint256 defaultFee)
+        internal
+        pure
+        returns (bytes memory)
+    {
+        return abi.encodePacked(
+            type(NameNFT).creationCode,
+            abi.encode(tld, 0.5 ether, 0.1 ether, 0.05 ether, 0.01 ether, defaultFee)
+        );
+    }
+
     function test_DeployMatchesPredictionAndWorks() public {
         bytes32 salt = keccak256("growecosystems:NameNFT");
         address predicted = factory.getDeployed(alice, salt);
 
         vm.prank(alice);
-        address deployed = factory.deploy(
-            salt, abi.encodePacked(type(NameNFT).creationCode, abi.encode("avax"))
-        );
+        address deployed = factory.deploy(salt, _nameNftInitCode("avax", 0.0005 ether));
 
         assertEq(deployed, predicted);
         assertEq(NameNFT(deployed).tld(), "avax");
+        assertEq(NameNFT(deployed).getFee(5), 0.0005 ether);
     }
 
     function test_SameAddressRegardlessOfConstructorArgs() public {
@@ -33,18 +43,16 @@ contract Create3FactoryTest is Test {
         uint256 snap = vm.snapshotState();
 
         vm.prank(alice);
-        address avaxAddr = factory.deploy(
-            salt, abi.encodePacked(type(NameNFT).creationCode, abi.encode("avax"))
-        );
+        address avaxAddr = factory.deploy(salt, _nameNftInitCode("avax", 0.0005 ether));
         assertEq(NameNFT(avaxAddr).tld(), "avax");
+        assertEq(NameNFT(avaxAddr).getFee(5), 0.0005 ether);
 
         vm.revertToState(snap);
 
         vm.prank(alice);
-        address ethAddr = factory.deploy(
-            salt, abi.encodePacked(type(NameNFT).creationCode, abi.encode("eth"))
-        );
+        address ethAddr = factory.deploy(salt, _nameNftInitCode("eth", 0.002 ether));
         assertEq(NameNFT(ethAddr).tld(), "eth");
+        assertEq(NameNFT(ethAddr).getFee(5), 0.002 ether);
         assertEq(avaxAddr, ethAddr, "CREATE3 address must not depend on constructor args");
     }
 
@@ -52,14 +60,10 @@ contract Create3FactoryTest is Test {
         bytes32 salt = keccak256("growecosystems:NameNFT");
 
         vm.prank(alice);
-        address aliceAddr = factory.deploy(
-            salt, abi.encodePacked(type(NameNFT).creationCode, abi.encode("avax"))
-        );
+        address aliceAddr = factory.deploy(salt, _nameNftInitCode("avax", 0.0005 ether));
 
         vm.prank(bob);
-        address bobAddr = factory.deploy(
-            salt, abi.encodePacked(type(NameNFT).creationCode, abi.encode("avax"))
-        );
+        address bobAddr = factory.deploy(salt, _nameNftInitCode("avax", 0.0005 ether));
 
         assertTrue(aliceAddr != bobAddr, "different senders cannot collide or front-run");
         assertEq(aliceAddr, factory.getDeployed(alice, salt));
@@ -68,7 +72,7 @@ contract Create3FactoryTest is Test {
 
     function test_RevertOnDuplicateSaltForSameSender() public {
         bytes32 salt = keccak256("growecosystems:NameNFT");
-        bytes memory code = abi.encodePacked(type(NameNFT).creationCode, abi.encode("avax"));
+        bytes memory code = _nameNftInitCode("avax", 0.0005 ether);
 
         vm.prank(alice);
         factory.deploy(salt, code);

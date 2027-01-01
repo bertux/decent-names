@@ -74,7 +74,7 @@ contract HumanRegistrarTest is Test {
         alice = makeAddr("alice");
         bob = makeAddr("bob");
 
-        nft = new NameNFT("avax");
+        nft = new NameNFT("avax", 0.5 ether, 0.1 ether, 0.05 ether, 0.01 ether, 0.0005 ether);
         name = INameOps(address(nft));
         registrar = new SubdomainRegistrar(INameNFT(address(nft)));
         mock = new MockZKPassport();

@@ -29,6 +29,7 @@ interface IRegistrarConfig {
 ///         Simulate first (no key, no broadcast):
 ///           forge script script/DeployHumanRegistrar.s.sol --rpc-url fuji --sender <deployer>
 contract DeployHumanRegistrar is Script {
+    bytes32 public constant DEPLOY_SALT = keccak256("growecosystems");
     // zkPassport verifier — same deterministic address on Avalanche mainnet, Fuji and Base.
     address constant VERIFIER = 0x1D000001000EFD9a6371f4d90bB8920D5431c0D8;
     // Decent Name Service on Fuji (NameNFT shares its mainnet address).
@@ -47,7 +48,7 @@ contract DeployHumanRegistrar is Script {
 
         vm.startBroadcast();
 
-        hr = new HumanRegistrar(
+        hr = new HumanRegistrar{salt: DEPLOY_SALT}(
             IZKPassportVerifier(VERIFIER), ISubdomainRegistrar(REGISTRAR), humanId, hrDomain, allowDevMode
         );
 

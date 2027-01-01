@@ -68,7 +68,7 @@ test('IPFS CIDs are the ones Kubo gives: a post by its keccak hash, a blob by it
   // `ipfs add --cid-version=1 --raw-leaves` of its blob.
   const post = encodePost({ title: 'Mirrored', body: 'A post kept on IPFS.' });
   assert.equal(postCid(postHash(post)), 'bafkrwiedsdpoohpoxcmuqpr37c7cjfxktbwyera5s47yon7lznqbd3ls5y');
-  assert.equal(await blobCid(encodeBlob([post])), 'bafkreiccs2wl7aagsxbm63cbs6cbepjfc6r33eznmrqdxdttk4jc2fh4fi');
+  assert.equal(await blobCid(encodeBlob([post])), 'bafkreibbbubwhjswtxxaex6snlb4a2yh4efndkdx66ipq2y44zs5knqrve');
   // donnoh.avax's first post on mainnet, from its PostAuthorized event alone.
   assert.equal(postCid('0x634cd7f83ccd7f1ee41766f919a1e43db9f099686aef408df0f460ac580d9830'), 'bafkrwiddjtl7qpgnp4poif3g7em2dzb5xhyjs2dk55ai34humcwfqdmyga');
 });

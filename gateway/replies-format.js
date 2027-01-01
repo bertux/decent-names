@@ -46,12 +46,12 @@ export function replyText(call, room) {
   return decodeReply(call.input);
 }
 
-// Whether a post takes replies. The name's `gwei-replies` text record decides first: space-separated
+// Whether a post takes replies. The name's `dens-replies` text record decides first: space-separated
 // `<post id>:on` or `:off` entries, where the post id is the 12 hex digits after 0x (as in its URL),
 // set by the name's current owner, the last entry for a post winning. Then the post itself: only
 // `"replies": true` takes them. Replies are opt-in, so posts written before they existed, or by a
 // publisher that doesn't know them, don't.
-export const REPLIES_RECORD = 'gwei-replies';
+export const REPLIES_RECORD = 'dens-replies';
 export function repliesOn(postHash, postReplies, record) {
   const id = postHash.slice(2, 14).toLowerCase();
   let setting = null;

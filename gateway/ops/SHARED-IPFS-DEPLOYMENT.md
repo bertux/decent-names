@@ -59,7 +59,7 @@ Initial shared path: bb14611e-6d24-4041-a728-7340f5660a30.
 Final upload (with immutable cache retention): e8b30740-b480-4f62-ade3-935bf5bec41a.
 Check deployments before rollback. The nginx original was backed up to
 /root/service-backups/dens-shared-ipfs-20260907/test-chat.conf on rpi.
-Source worktree: /Users/donnoh/hobby/gwei-gateway-fallback.
+Source worktree: /Users/donnoh/hobby/dens-gateway-fallback.
 
 Final version e8b30740-b480-4f62-ade3-935bf5bec41a was deployed at 100%.
 67 final tests passed. Three fresh-query browser visits to the live chat each

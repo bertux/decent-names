@@ -49,7 +49,7 @@ SEL_DELIVERED = "e495f1d4"  # delivered(bytes32) -> bool
 FIELD_ELEMENTS = 4096
 BLOB_BYTES = FIELD_ELEMENTS * 32
 PAYLOAD_BYTES = FIELD_ELEMENTS * 31
-MAGIC = b"gwei\x01"
+MAGIC = b"dens\x01"
 MAX_POST_BYTES = PAYLOAD_BYTES - len(MAGIC) - 3
 BLOB_GAS = 131072
 GWEI = 10**9
@@ -109,7 +109,7 @@ def _rlp_length(length: int, offset: int) -> bytes:
 
 # --- formats (gateway/posts-format.js) -------------------------------------------------------------
 def encode_blob(posts: list) -> bytes:
-    """Posts → one blob in the "gwei" v1 container. A post's own blob is encode_blob([post])."""
+    """Posts → one blob in the "dens" v1 container. A post's own blob is encode_blob([post])."""
     payload = bytearray(MAGIC)
     for post in posts:
         if not 0 < len(post) <= MAX_POST_BYTES:
@@ -501,12 +501,12 @@ class Poster:
         gas = gas_limit(n)
         caps = fee_caps(paid, gas, n, base_fee, tip, blob_base_fee)
         if caps is None:
-            self.alert("underpaid", "gwei poster waiting", f"{n} blobs hold {paid} wei, not enough headroom at current prices")
+            self.alert("underpaid", "DeNS poster waiting", f"{n} blobs hold {paid} wei, not enough headroom at current prices")
             return None
         max_fee, max_blob_fee = caps
         balance = int(self.rpc("eth_getBalance", self.signer.address, "latest"), 16)
         if balance < worst_case(gas, max_fee, max_blob_fee, n):
-            self.alert("balance", "gwei poster needs ETH",
+            self.alert("balance", "DeNS poster needs ETH",
                        f"{self.signer.address} has {balance} wei, a batch needs {worst_case(gas, max_fee, max_blob_fee, n)} up front")
             return None
         nonce = int(self.rpc("eth_getTransactionCount", self.signer.address, "latest"), 16)
@@ -568,7 +568,7 @@ class Poster:
             for vh in json.loads(hashes_json):
                 self.pin(vh)
         else:
-            self.alert("reverted", "gwei poster transaction reverted", tx_hash)
+            self.alert("reverted", "DeNS poster transaction reverted", tx_hash)
 
     def reconcile(self, head):
         """Settle sent transactions. Returns True while one is still pending."""
@@ -598,7 +598,7 @@ class Poster:
                 self.db.execute("UPDATE txs SET status = 'dropped' WHERE hash = ?", (tx_hash,))
                 for vh in json.loads(hashes_json):
                     self.db.execute("UPDATE jobs SET status = 'new' WHERE blob = ? AND status = 'sent'", (vh,))
-            self.alert("dropped", "gwei poster nonce used elsewhere", f"nonce {nonce} was used by a transaction it did not send")
+            self.alert("dropped", "DeNS poster nonce used elsewhere", f"nonce {nonce} was used by a transaction it did not send")
             return False
         tx_hash, _, hashes_json, tip, max_fee, max_blob_fee, gas, paid, sent_block, replacements = same_nonce[-1]
         tip, max_fee, max_blob_fee, paid = int(tip), int(max_fee), int(max_blob_fee), int(paid)
@@ -614,7 +614,7 @@ class Poster:
             row = self.db.execute("SELECT payers FROM jobs WHERE blob = ?", (vh,)).fetchone()
             safe += self.safe_paid(vh, json.loads(row[0]) if row else [], chain_time) or 0
         if worst_case(gas, max_fee, max_blob_fee, len(hashes)) > safe:
-            self.alert("deadline", "gwei poster transaction near its refund deadline",
+            self.alert("deadline", "DeNS poster transaction near its refund deadline",
                        f"{tx_hash} is still pending and its fees are about to become refundable; not resending it", every=86400)
             return True
         blobs = [bytes(self.db.execute("SELECT bytes FROM blobs WHERE vh = ?", (vh,)).fetchone()[0]) for vh in hashes]
@@ -625,7 +625,7 @@ class Poster:
         bump = (2 * tip, max(2 * max_fee, 2 * base_fee + 2 * tip), max(2 * max_blob_fee, 2 * blob_base_fee))
         if (not priced_out and waited < REPLACE_STALE_BLOCKS) or worst_case(gas, bump[1], bump[2], len(blobs)) > safe:
             if priced_out:
-                self.alert("stuck", "gwei poster waiting for fees to fall",
+                self.alert("stuck", "DeNS poster waiting for fees to fall",
                            f"{tx_hash} is priced out and a replacement would cost more than its blobs hold", every=86400)
             elif head - self.rebroadcasts.get(tx_hash, sent_block) >= REBROADCAST_AFTER_BLOCKS:
                 # Nodes may drop a waiting transaction from their pool; resend the identical bytes.
@@ -651,7 +651,7 @@ class Poster:
 
     # IPFS copies
     def ipfs_add(self, data: bytes) -> str:
-        boundary = "gwei" + secrets.token_hex(8)
+        boundary = "dens" + secrets.token_hex(8)
         body = (f"--{boundary}\r\nContent-Disposition: form-data; name=\"file\"; filename=\"blob\"\r\n"
                 "Content-Type: application/octet-stream\r\n\r\n").encode() + data + f"\r\n--{boundary}--\r\n".encode()
         _, raw = http(f"{self.ipfs_api}/api/v0/add?pin=true&cid-version=1&raw-leaves=true&quieter=true", body,
@@ -778,7 +778,7 @@ def main(argv):
             failures += 1
             log.warning("step failed: %s", error)
             if failures >= 30:
-                poster.alert("failing", "gwei poster failing", f"{failures} failed steps in a row, last: {error}")
+                poster.alert("failing", "DeNS poster failing", f"{failures} failed steps in a row, last: {error}")
         time.sleep(interval)
 
 

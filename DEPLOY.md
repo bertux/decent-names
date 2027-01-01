@@ -5,8 +5,8 @@ and the dapp from that commit and checks that the live sites serve it.
 
 | Part | Where it runs | How it ships | How to see what's live |
 |---|---|---|---|
-| Gateway (`gateway/`) | Cloudflare Worker `gwei-gateway` on `*.ethic.domains`, `ethic.domains/api/*` | `deploy.yml` after CI on main | `https://ethic.domains/api/version` |
-| Dapp (`dapp/`, `Dockerfile`) | Railway service `gwei-dapp` (nginx, `dapp/nginx.conf.template`), `ethic.domains` | `deploy.yml` after CI on main | `https://ethic.domains/version.txt` |
+| Gateway (`gateway/`) | Cloudflare Worker `dens-gateway` on `*.ethic.domains`, `ethic.domains/api/*` | `deploy.yml` after CI on main | `https://ethic.domains/api/version` |
+| Dapp (`dapp/`, `Dockerfile`) | Railway service `dens-dapp` (nginx, `dapp/nginx.conf.template`), `ethic.domains` | `deploy.yml` after CI on main | `https://ethic.domains/version.txt` |
 | Publisher (`posts/poster/`) | Docker on eth-node | `posts/poster/deploy.sh`, by hand | `dens_poster.py status` on eth-node |
 | Mirror (`mirror/`) on our node | Docker on eth-node, against its Kubo | `mirror/deploy-eth-node.sh`, by hand | `docker logs dens-mirror` on eth-node |
 | Mirror image | `ghcr.io/bertux/dens-mirror` | the `mirror` job in `ci.yml`, on main | GHCR |

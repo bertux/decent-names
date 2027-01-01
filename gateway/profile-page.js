@@ -7,9 +7,9 @@ import { hexToBytes } from './web3-auto.js';
 export const MULTICALL3 = '0xcA11bde05977b3631167028862bE2a173976CA11';
 const SEL_AGGREGATE3 = '82ad56cb'; // aggregate3((address,bool,bytes)[])
 // ENS text-record keys shown on the page, in display order after the name.
-// `header` is the ENS banner-image key; `gwei-page` is this page's own record: a small JSON object
+// `header` is the ENS banner-image key; `dens-page` is this page's own record: a small JSON object
 // with an accent `color` and a `links` list (set from the dapp's profile editor).
-export const PROFILE_TEXT_KEYS = ['display', 'description', 'avatar', 'url', 'com.twitter', 'com.github', 'org.telegram', 'org.signal', 'email', 'header', 'gwei-page', 'gwei-replies'];
+export const PROFILE_TEXT_KEYS = ['display', 'description', 'avatar', 'url', 'com.twitter', 'com.github', 'org.telegram', 'org.signal', 'email', 'header', 'dens-page', 'dens-replies'];
 
 const pad32 = (h) => h.padStart(64, '0');
 export const escapeHtml = (s) =>
@@ -71,7 +71,7 @@ function decodeString(r) {
   return new TextDecoder().decode(hexToBytes(r.data.slice((at + 32) * 2, (at + 32 + length) * 2))).trim();
 }
 const clip = (s, max) => (s.length > max ? s.slice(0, max - 1) + '…' : s);
-const WHOLE_RECORD_MAX = { avatar: 200000, header: 200000, 'gwei-page': 65536, 'gwei-replies': 65536 };
+const WHOLE_RECORD_MAX = { avatar: 200000, header: 200000, 'dens-page': 65536, 'dens-replies': 65536 };
 
 // What registering a name would cost, asked in the same Multicall3 call after the text records so a
 // name nobody holds can show its price: isAvailable(label, 0), getFee(label bytes), getPremium(id).
@@ -113,14 +113,14 @@ export function profileFromResults(results) {
   PROFILE_TEXT_KEYS.forEach((key, i) => {
     const value = decodeString(results[3 + i]);
     // Records that are data, not text to show, are kept whole up to a limit and dropped past it: cut, they
-    // break (an inline avatar or banner, often a long SVG data URI for on-chain NFT art; gwei-page's JSON;
-    // gwei-replies' settings). avatarUrl() and parseGweiPage() check what they get anyway.
+    // break (an inline avatar or banner, often a long SVG data URI for on-chain NFT art; dens-page's JSON;
+    // dens-replies' settings). avatarUrl() and parseDeNSPage() check what they get anyway.
     const whole = WHOLE_RECORD_MAX[key];
     if (value) text[key] = whole ? (value.length <= whole ? value : '') : clip(value, key === 'description' ? 500 : 300);
   });
   const expires = decodeUint(results[2]);
-  const page = parseGweiPage(text['gwei-page']);
-  delete text['gwei-page'];
+  const page = parseDeNSPage(text['dens-page']);
+  delete text['dens-page'];
   return {
     registered: true,
     address,
@@ -131,10 +131,10 @@ export function profileFromResults(results) {
   };
 }
 
-// The `gwei-page` record: { "color": "#rrggbb", "links": ["https://…", …] }. Anything else in it, or
+// The `dens-page` record: { "color": "#rrggbb", "links": ["https://…", …] }. Anything else in it, or
 // anything malformed, is ignored; links are validated again when rendered.
 export const PAGE_MAX_LINKS = 8;
-export function parseGweiPage(value) {
+export function parseDeNSPage(value) {
   let raw;
   try {
     raw = JSON.parse(value || '');
@@ -334,7 +334,7 @@ export async function avatarPng(seedHex, size = 256, accent) {
   }
   return encodePng(size, size, raw);
 }
-export const AVATAR_PNG_PATH = '/.well-known/gwei-avatar.png';
+export const AVATAR_PNG_PATH = '/.well-known/dens-avatar.png';
 
 // --- badges -----------------------------------------------------------------------------------------
 // The share card's name types, plus what makes a name stand out.
@@ -424,13 +424,13 @@ const STYLE = ':root{--bg:#fff;--fg:#000;--muted:#666;--quote:#333;--panel:#f5f5
 // page there): the cookie's domain is the last two labels of the page's host.
 // This is the only script these pages run (besides SITE_CHECK_SCRIPT below); the CSP allows exactly
 // this text, by hash.
-export const THEME_SCRIPT = "(()=>{const r=document.documentElement,m=document.cookie.match(/(?:^|; )gwei-theme=(dark|light)/);" +
+export const THEME_SCRIPT = "(()=>{const r=document.documentElement,m=document.cookie.match(/(?:^|; )dens-theme=(dark|light)/);" +
   "r.classList.add('js');if(m)r.classList.add(m[1]);document.addEventListener('click',(e)=>{" +
   "if(!e.target.closest||!e.target.closest('.theme-toggle'))return;" +
   "const dark=r.classList.contains('dark')||(!r.classList.contains('light')&&matchMedia('(prefers-color-scheme:dark)').matches),next=dark?'light':'dark';" +
   "r.classList.remove('dark','light');r.classList.add(next);" +
-  "document.cookie='gwei-theme='+next+';domain='+location.hostname.split('.').slice(-2).join('.')+';path=/;max-age=31536000;samesite=lax;secure'})})()";
-export const THEME_SCRIPT_HASH = "'sha256-QSbCQDQ4kljhA7vttnh5J+kRtdviwGQcubS+uAk0zO0='";
+  "document.cookie='dens-theme='+next+';domain='+location.hostname.split('.').slice(-2).join('.')+';path=/;max-age=31536000;samesite=lax;secure'})})()";
+export const THEME_SCRIPT_HASH = "'sha256-huFz/NJSIUBSIP/eT51hHWkJDJEh7QYH6/dvOLZJw3Q='";
 // On the profile that stands in for a website that didn't load: ask for the page again every 10 s, for
 // 5 minutes, and open the site as soon as it answers.
 export const SITE_CHECK_SCRIPT = '(()=>{let n=0;const t=setInterval(async()=>{if(++n>30)return clearInterval(t);' +
@@ -470,9 +470,9 @@ export function metaTags({ title, description, url, image, imageWidth, imageHeig
 // Every page's preview image is a 1200x630 card that share-card.js draws from one of these. Its URL
 // carries a hash of what the card shows (?v=), so a records change gives previews a new image to
 // fetch, and the Worker keys its cache of drawn cards on the same hash.
-export const CARD_PATH = '/.well-known/gwei-card.png';
-export const POST_CARD_PATH = /^\/\.well-known\/gwei-card\/([0-9a-f]{12})\.png$/;
-export const postCardPath = (hash) => `/.well-known/gwei-card/${hash.slice(2, 14)}.png`;
+export const CARD_PATH = '/.well-known/dens-card.png';
+export const POST_CARD_PATH = /^\/\.well-known\/dens-card\/([0-9a-f]{12})\.png$/;
+export const postCardPath = (hash) => `/.well-known/dens-card/${hash.slice(2, 14)}.png`;
 export const POST_COVER_PATH = /^\/posts\/([0-9a-f]{12})\/cover$/; // a cover stored in the post (post-page.js)
 const CARD_DESIGN = 2; // bump with any change to how cards look, so caches and previews refresh
 

@@ -60,7 +60,6 @@
     "viem": "^2.45.2"
   },
   "keywords": [
-    "gwei",
     "dens",
     "decent-name-service",
     "avalanche",

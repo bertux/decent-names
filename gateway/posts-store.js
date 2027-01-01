@@ -386,7 +386,7 @@ export class PostStore {
   // post archive, a reply found later (a room catching up) always comes after every `seq` handed out
   // before, so reading on from the last `seq` sees each once. Each carries its post (title, first
   // authorizing name, page) and `shown`: whether that post takes replies now (its own field, then that
-  // name's gwei-replies record; null when the record couldn't be read). Nothing is filtered.
+  // name's dens-replies record; null when the record couldn't be read). Nothing is filtered.
   async replyArchive(after = 0, limit = 50) {
     const rows = this.rows(
       `SELECT r.rowid AS seq, r.tx, r.block, r.ts, r.sender, r.text, m.hash, c.title, ${REPLIES_ON} AS replies_on ` +

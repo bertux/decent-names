@@ -4,7 +4,7 @@
 
 # Decent Name Service (DeNS)
 
-A simple, ownerless namespace on Avalanche named after **gwei** — the unit Avalanche gas is priced in.
+A simple, ownerless namespace on Avalanche for `.avax` names (**Decent Name Service**).
 
 DeNS is an ownerless, neutral fork of [wei-names](https://github.com/z0r0z/wei-names). It keeps everything that made wei-names good and removes the two things that made it un-neutral:
 
@@ -70,8 +70,8 @@ Token IDs are computed as `uint256(namehash)`, following the ENS namehash algori
 
 ```
 namehash("") = bytes32(0)
-namehash("gwei") = keccak256(abi.encodePacked(namehash(""), keccak256("gwei")))
-namehash("alice.avax") = keccak256(abi.encodePacked(namehash("gwei"), keccak256("alice")))
+namehash("avax") = keccak256(abi.encodePacked(namehash(""), keccak256("avax")))
+namehash("alice.avax") = keccak256(abi.encodePacked(namehash("avax"), keccak256("alice")))
 namehash("sub.alice.avax") = keccak256(abi.encodePacked(namehash("alice.avax"), keccak256("sub")))
 ```
 
@@ -473,7 +473,7 @@ function supportsInterface(bytes4 interfaceId) view returns (bool)
 
 // ERC-721 read functions
 function name() pure returns (string)             // "Decent Name Service"
-function symbol() pure returns (string)           // "GWEI"
+function symbol() pure returns (string)           // "DENS"
 function tokenURI(uint256 tokenId) view returns (string)
 function ownerOf(uint256 tokenId) view returns (address)
 function balanceOf(address owner) view returns (uint256)

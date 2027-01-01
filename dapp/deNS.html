@@ -6,7 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>Decent Name Service · .avax names on Avalanche</title>
   <meta name="description"
-    content="The ownerless and unruggable ENS alternative on Avalanche. Register and manage .avax names, a simple namespace named after gwei, the unit Avalanche gas is priced in. A fork of wei-names.">
+    content="The ownerless and unruggable ENS alternative on Avalanche. Register and manage .avax names, a simple, ownerless namespace on Avalanche. A fork of wei-names.">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Decent Name Service">
   <meta property="og:title" content="Decent Name Service · .avax names on Avalanche">
@@ -29,10 +29,10 @@
   <link rel="icon" href="/favicon.ico" sizes="32x32">
   <script>
     // Dark mode: apply the saved choice, else the system preference, before first paint (no flash). The
-    // choice is a `gwei-theme` cookie on ethic.domains, shared with every <name>.ethic.domains page; the
+    // choice is a `dens-theme` cookie on ethic.domains, shared with every <name>.ethic.domains page; the
     // older localStorage flag still counts when there is no cookie.
-    try { var m = document.cookie.match(/(?:^|; )gwei-theme=(dark|light)/), d = m ? m[1] : ({ '1': 'dark', '0': 'light' })[localStorage.getItem('dark')]; if (d === 'dark' || (!d && matchMedia('(prefers-color-scheme:dark)').matches)) document.documentElement.classList.add('dark') } catch (_) { }
-    function toggleDark() { var on = document.documentElement.classList.toggle('dark'); try { localStorage.setItem('dark', on ? '1' : '0'); document.cookie = 'gwei-theme=' + (on ? 'dark' : 'light') + ';domain=ethic.domains;path=/;max-age=31536000;samesite=lax;secure' } catch (_) { } }
+    try { var m = document.cookie.match(/(?:^|; )dens-theme=(dark|light)/), d = m ? m[1] : ({ '1': 'dark', '0': 'light' })[localStorage.getItem('dark')]; if (d === 'dark' || (!d && matchMedia('(prefers-color-scheme:dark)').matches)) document.documentElement.classList.add('dark') } catch (_) { }
+    function toggleDark() { var on = document.documentElement.classList.toggle('dark'); try { localStorage.setItem('dark', on ? '1' : '0'); document.cookie = 'dens-theme=' + (on ? 'dark' : 'light') + ';domain=ethic.domains;path=/;max-age=31536000;samesite=lax;secure' } catch (_) { } }
   </script>
   <link rel="icon"
     href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><rect width='16' height='16' fill='%230a0a0a'/><rect x='3' y='3' width='10' height='2' fill='%23e8e8e0'/><rect x='3' y='3' width='2' height='10' fill='%23e8e8e0'/><rect x='3' y='11' width='10' height='2' fill='%23e8e8e0'/><rect x='11' y='8' width='2' height='5' fill='%23e8e8e0'/><rect x='8' y='8' width='5' height='2' fill='%23e8e8e0'/></svg>"
@@ -3106,7 +3106,7 @@
     <button id="commitBtn" onclick="doCommit()" disabled>Commit</button>
     <div id="status" class="status" aria-live="polite"></div>
     <div style="font-size:11px;color:var(--fg-muted);margin-top:16px;letter-spacing:0.05em;">a simple namespace on
-      avalanche named after gwei, the unit avalanche gas is priced in</div>
+      avalanche · decent name service</div>
   </div>
 
   <!-- Send ETH -->
@@ -3787,10 +3787,10 @@
     ]
   },
   {
-    "id": "gwei-ensv1-record-editor",
-    "name": "GWEI and ENSv1 record editor",
+    "id": "dens-ensv1-record-editor",
+    "name": "DeNS and ENSv1 record editor",
     "category": "name management",
-    "description": "A static page for renewing `.gwei` (and ENSv1 `.eth`) names, editing their records, and setting your primary name. No server, and your wallet is its only connection to Ethereum.",
+    "description": "A static page for renewing `.avax` (and ENSv1 `.eth`) names, editing their records, and setting your primary name. No server, and your wallet is its only connection to Ethereum.",
     "logo": "data:image/svg+xml;base64,PHN2ZyB2aWV3Qm94PSIwIDAgMzIgMzIiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PHJlY3Qgd2lkdGg9IjMyIiBoZWlnaHQ9IjMyIiByeD0iNyIgZmlsbD0iIzFmMjkzNyIvPjxwYXRoIGQ9Ik04IDExaDlNOCAxNmg3TTggMjFoNSIgc3Ryb2tlPSIjZjRmMGU2IiBzdHJva2Utd2lkdGg9IjIiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjxwYXRoIGQ9Ik0xNiAyM2wxLTQgNy03IDMgMy03IDd6IiBmaWxsPSIjZjJjMTRlIi8+PC9zdmc+",
     "links": [
       {
@@ -3924,7 +3924,7 @@
     }
 
     function integrationOrderCacheKey() {
-      return `gwei_voting_order_${CHAIN_ID}_${VOTING_CONTRACT.toLowerCase()}`;
+      return `dens_voting_order_${CHAIN_ID}_${VOTING_CONTRACT.toLowerCase()}`;
     }
 
     function restoreIntegrationOrder() {
@@ -4143,7 +4143,7 @@
         enabled: true
       }
     };
-    const NET_STORAGE_KEY = 'gwei_network';
+    const NET_STORAGE_KEY = 'dens_network';
     // The page is Avalanche only. Fuji's configuration stays above for development and tests; a visitor
     // who once picked it (the choice used to be kept here) is back on mainnet.
     function pickActiveNetwork() {
@@ -4179,7 +4179,7 @@
     }
     function customRpcUrl() {
       try {
-        const url = localStorage.getItem('gwei_rpc') || '';
+        const url = localStorage.getItem('dens_rpc') || '';
         return rpcUrlAllowed(url) ? url : null;
       } catch (e) {
         return null;
@@ -4279,7 +4279,7 @@
       const sec = document.getElementById('statsSection');
       if (!sec || CHAIN_ID !== 43114) return;
       // The scan's old local cache, which could run to megabytes.
-      try { localStorage.removeItem('gwei_stats_' + CHAIN_ID); } catch (e) { }
+      try { localStorage.removeItem('dens_stats_' + CHAIN_ID); } catch (e) { }
       sec.style.display = ''; // reveal the section with its loading line immediately, before any await
       await nearViewport(sec);
       let stats = null;
@@ -4317,9 +4317,9 @@
           listEl.innerHTML = '';
           for (const label of sites) {
             const a = document.createElement('a');
-            a.href = 'https://' + encodeURIComponent(label) + '.' + GWEI_GATEWAY;
+            a.href = 'https://' + encodeURIComponent(label) + '.' + DENS_GATEWAY;
             a.target = '_blank'; a.rel = 'noopener';
-            a.textContent = label + '.' + GWEI_GATEWAY;
+            a.textContent = label + '.' + DENS_GATEWAY;
             listEl.appendChild(a);
           }
           sitesEl.style.display = '';
@@ -4458,7 +4458,7 @@
     // read RPCs throttle getLogs), cached in localStorage so reloads only scan new blocks.
     // Best-effort — if the log query fails, the label is left unchanged.
     const ZK_CLAIM_TOPIC = '0xbe83f1294333749b7a1d29ed13640d6754be3f262455473ce8776175b12f67ea'; // HumanNameClaimed
-    const ZK_COUNT_KEY = 'gwei_zkcount_' + CHAIN_ID;
+    const ZK_COUNT_KEY = 'dens_zkcount_' + CHAIN_ID;
     async function updateZkMintedCount() {
       const cta = document.getElementById('zkCta');
       if (!cta || !zkEnabled() || !STATS_RPCS.length || !NET.humanRegistrarBlock) return;
@@ -4660,7 +4660,7 @@
     if (window.zkpReady === true) updateZkClaimEnabled();
 
     // Gateway for .avax websites: name.ethic.domains. URL pattern: https://name.ethic.domains (not name.avax.ethic.domains)
-    const GWEI_GATEWAY = 'ethic.domains';
+    const DENS_GATEWAY = 'ethic.domains';
 
     // --- web3:// websites (ERC-6821 contentcontract) ------------------------------
     // A name can serve its site straight out of a smart contract instead of IPFS or Swarm. That pointer
@@ -4729,7 +4729,7 @@
     const MAX_COMMIT_AGE = 86400;
     // Pending commitments are stored per chain, so a Fuji commit never shows (or gets cancelled)
     // on mainnet. The unsuffixed key is where they lived before.
-    const LEGACY_STORAGE_KEY = 'gwei_pending_commits';
+    const LEGACY_STORAGE_KEY = 'dens_pending_commits';
     const STORAGE_KEY = LEGACY_STORAGE_KEY + '_' + CHAIN_ID;
 
     // Entries saved under the old key don't say which chain they belong to. Keep them under mainnet
@@ -4898,14 +4898,14 @@
       msg.textContent = '';
       try {
         await testRpcUrl(url);
-        localStorage.setItem('gwei_rpc', url);
+        localStorage.setItem('dens_rpc', url);
         location.reload();
       } catch (e) {
         msg.textContent = /^That RPC/.test(e.message || '') ? e.message : 'Couldn’t reach that RPC.';
       }
     }
     function resetRpcSettings() {
-      try { localStorage.removeItem('gwei_rpc'); } catch (e) { }
+      try { localStorage.removeItem('dens_rpc'); } catch (e) { }
       location.reload();
     }
     if (customRpcUrl() && $('rpcLink')) $('rpcLink').textContent = 'RPC: yours';
@@ -5478,7 +5478,7 @@
 
     async function loadVotingBallots() {
       const deployBlock = Number(VOTING_DEPLOY_BLOCK);
-      const cacheKey = `gwei_voting_ballots_${CHAIN_ID}_${String(VOTING_CONTRACT).toLowerCase()}`;
+      const cacheKey = `dens_voting_ballots_${CHAIN_ID}_${String(VOTING_CONTRACT).toLowerCase()}`;
       const { latest, stableHead } = await loadVotingHeads(deployBlock);
       let cache = {
         version: VOTING_BALLOT_CACHE_VERSION,
@@ -5706,7 +5706,7 @@
 
     async function loadOwnedVotingTokenIds(address) {
       const deployBlock = Number(NET.deployBlock);
-      const cacheKey = `gwei_voting_owned_${CHAIN_ID}_${address.toLowerCase()}`;
+      const cacheKey = `dens_voting_owned_${CHAIN_ID}_${address.toLowerCase()}`;
       // Blockscout maintains current ERC-721 ownership and usually answers in one
       // small request. Fetch it alongside the exact proof block; finalized-history
       // work is deferred unless the onchain balance proof rejects the response.
@@ -5795,7 +5795,7 @@
 
     function votingDraftStorageKey() {
       if (!connectedAddress) return null;
-      return `gwei_voting_draft_${CHAIN_ID}_${VOTING_CONTRACT.toLowerCase()}_${connectedAddress.toLowerCase()}`;
+      return `dens_voting_draft_${CHAIN_ID}_${VOTING_CONTRACT.toLowerCase()}_${connectedAddress.toLowerCase()}`;
     }
 
     function votingBaselineFingerprint() {
@@ -6953,7 +6953,7 @@
     }
 
     // "donnoh.avax" and "donnoh.AVAX" mean the name "donnoh".
-    function stripGweiSuffix(input) {
+    function stripAvaxSuffix(input) {
       return String(input || '').trim().replace(/\.avax$/i, '');
     }
 
@@ -7195,7 +7195,7 @@
       }
 
       // Top-level name lookup ("donnoh.avax" is the name "donnoh")
-      const label = stripGweiSuffix(raw);
+      const label = stripAvaxSuffix(raw);
       const name = normalizeLabel(label);
       // A name ENSIP-15 (or the registry's hyphen rule) rejects is never offered for registration.
       // If the registry itself would accept its bytes it may still exist on-chain, so look it up for
@@ -7305,7 +7305,7 @@
 
     async function doCommit() {
       if (!signer) { showStatus('Connect your wallet to register', ''); toggleWallet(); return; }
-      const name = normalizeLabel(stripGweiSuffix($('nameInput').value));
+      const name = normalizeLabel(stripAvaxSuffix($('nameInput').value));
       if (!name || loadPending()) return;
 
       // Disable immediately to prevent double-clicks
@@ -8013,7 +8013,7 @@
       closeModal(document.getElementById('shareModal'));
     }
     function shareCardBlob() { return new Promise((res) => document.getElementById('shareCanvas').toBlob(res, 'image/png')); }
-    function shareCardFilename() { return (shareState.name || 'gwei').replace(/\./g, '-') + '.png'; }
+    function shareCardFilename() { return (shareState.name || 'dens').replace(/\./g, '-') + '.png'; }
     async function shareSaveCard() {
       const blob = await shareCardBlob(); if (!blob) return;
       const url = URL.createObjectURL(blob);
@@ -8154,21 +8154,21 @@
         currentContentContract = contentContract;
         if (hasContenthash) {
           const cid = decodeContenthash(contentHash);
-          if (GWEI_GATEWAY) {
-            const gatewayUrl = `https://${name}.${GWEI_GATEWAY}`;
+          if (DENS_GATEWAY) {
+            const gatewayUrl = `https://${name}.${DENS_GATEWAY}`;
             infoHtml += `<div><span>Website:</span><a href="${escapeHtml(gatewayUrl)}" target="_blank" rel="noopener" style="color:inherit;">${escapeHtml(gatewayUrl)}</a></div>`;
           }
           if (cid) {
             const short = cid.slice(0, 16) + '...' + cid.slice(-6);
             infoHtml += `<div><span>Content:</span><a href="https://ipfs.io/ipfs/${escapeHtml(cid)}" target="_blank" rel="noopener" style="color:inherit;font-family:monospace;font-size:11px;">${escapeHtml(short)}</a></div>`;
-          } else if (!GWEI_GATEWAY) {
+          } else if (!DENS_GATEWAY) {
             infoHtml += `<div><span>Content:</span><span style="opacity:0.6;font-family:monospace;font-size:11px;">${contentHash.slice(0, 18)}...</span></div>`;
           }
         }
         if (contentContract) {
           // The gateway serves contenthash first, so flag a contract that's currently shadowed by one.
-          if (GWEI_GATEWAY && !hasContenthash) {
-            const gatewayUrl = `https://${name}.${GWEI_GATEWAY}`;
+          if (DENS_GATEWAY && !hasContenthash) {
+            const gatewayUrl = `https://${name}.${DENS_GATEWAY}`;
             infoHtml += `<div><span>Website:</span><a href="${escapeHtml(gatewayUrl)}" target="_blank" rel="noopener" style="color:inherit;">${escapeHtml(gatewayUrl)}</a></div>`;
           }
           const addr = contentContract.address;
@@ -8204,7 +8204,7 @@
         for (const [key, val] of Object.entries(textRecords)) {
           const label = textLabels[key] || key;
           const escaped = escapeHtml(val);
-          if (key === GWEI_PAGE_KEY) {
+          if (key === DENS_PAGE_KEY) {
             infoHtml += '<div><span>Page style:</span>set</div>';
           } else if (key === 'avatar' || key === 'header') {
             const short = val.length > 48 ? val.slice(0, 30) + '…' + val.slice(-12) : val;
@@ -8288,7 +8288,7 @@
 
     // ── Edit profile ──
     // The records a name's page (<name>.ethic.domains, while no website is set) and other apps read. Standard
-    // ENS keys, plus `gwei-page`: a small JSON object with the page's accent colour and extra links.
+    // ENS keys, plus `dens-page`: a small JSON object with the page's accent colour and extra links.
     const PROFILE_FIELDS = [
       { key: 'avatar', label: 'Avatar', placeholder: 'https://…, ipfs://… or eip155:1/erc721:0x…/id' },
       { key: 'display', label: 'Display name', placeholder: 'Alice' },
@@ -8301,25 +8301,25 @@
       { key: 'email', label: 'Email', placeholder: 'you@example.com' },
       { key: 'header', label: 'Banner image', placeholder: 'wide image: https://…, ipfs://… or NFT', page: true },
     ];
-    const GWEI_PAGE_KEY = 'gwei-page';
-    const PROFILE_KEYS = [...PROFILE_FIELDS.map((f) => f.key), GWEI_PAGE_KEY];
+    const DENS_PAGE_KEY = 'dens-page';
+    const PROFILE_KEYS = [...PROFILE_FIELDS.map((f) => f.key), DENS_PAGE_KEY];
     const PROFILE_MAX_LINKS = 8;
     // Signal usernames: 3-32 letters, digits or _ (not starting with a digit), a dot, then two or more digits.
     const SIGNAL_USERNAME = /^[a-z_][a-z0-9_]{2,31}\.(?!00$)(?:\d{2}|[1-9]\d{2,8})$/i;
     const profileFieldId = (key) => 'pf-' + key.replace(/[^a-z0-9]/gi, '-');
 
-    // Parse the `gwei-page` record, keeping any properties this page doesn't know about.
-    function parseGweiPage(value) {
+    // Parse the `dens-page` record, keeping any properties this page doesn't know about.
+    function parseDeNSPage(value) {
       try {
         const raw = JSON.parse(value || '');
         if (raw && typeof raw === 'object' && !Array.isArray(raw)) return raw;
       } catch (e) { }
       return {};
     }
-    // The new `gwei-page` value ('' clears it): the existing object with colour and links replaced in
+    // The new `dens-page` value ('' clears it): the existing object with colour and links replaced in
     // place, so an unchanged record serializes the same way.
-    function buildGweiPage(existing, color, linksText) {
-      const page = { ...parseGweiPage(existing) };
+    function buildDeNSPage(existing, color, linksText) {
+      const page = { ...parseDeNSPage(existing) };
       if (/^#[0-9a-f]{6}$/i.test(color || '')) page.color = color.toLowerCase();
       else delete page.color;
       const links = String(linksText || '').split('\n').map((l) => l.trim()).filter(Boolean).slice(0, PROFILE_MAX_LINKS);
@@ -8327,13 +8327,13 @@
       else delete page.links;
       return Object.keys(page).length ? JSON.stringify(page) : '';
     }
-    // [key, value] pairs that differ from what's on-chain ('' means clear). `gwei-page` is compared by
+    // [key, value] pairs that differ from what's on-chain ('' means clear). `dens-page` is compared by
     // content, so spacing or key order alone never costs a transaction.
     const sortKeys = (v) => Array.isArray(v) ? v.map(sortKeys)
       : v && typeof v === 'object' ? Object.fromEntries(Object.keys(v).sort().map((k) => [k, sortKeys(v[k])])) : v;
     function profileChanges(current, next) {
-      const canonical = (value) => JSON.stringify(sortKeys(parseGweiPage(value)));
-      const same = (key) => key === GWEI_PAGE_KEY
+      const canonical = (value) => JSON.stringify(sortKeys(parseDeNSPage(value)));
+      const same = (key) => key === DENS_PAGE_KEY
         ? canonical(next[key]) === canonical(current[key])
         : (next[key] || '') === (current[key] || '');
       return Object.keys(next).filter((key) => !same(key)).map((key) => [key, next[key] || '']);
@@ -8354,7 +8354,7 @@
         next[f.key] = v;
       }
       const color = $('pfColorOn')?.checked ? $('pfColor').value : '';
-      next[GWEI_PAGE_KEY] = buildGweiPage(currentTextRecords[GWEI_PAGE_KEY], color, $('pfLinks')?.value);
+      next[DENS_PAGE_KEY] = buildDeNSPage(currentTextRecords[DENS_PAGE_KEY], color, $('pfLinks')?.value);
       return next;
     }
     function previewProfileAvatar() {
@@ -8446,7 +8446,7 @@
 
     function profileFormHtml() {
       const r = currentTextRecords || {};
-      const page = parseGweiPage(r[GWEI_PAGE_KEY]);
+      const page = parseDeNSPage(r[DENS_PAGE_KEY]);
       const color = /^#[0-9a-f]{6}$/i.test(page.color || '') ? page.color : '';
       const field = (f) => {
         const id = profileFieldId(f.key);
@@ -8456,7 +8456,7 @@
           : `<input type="text" id="${id}" value="${value}" placeholder="${escapeHtml(f.placeholder)}" autocapitalize="off" autocorrect="off" spellcheck="false"${f.key === 'avatar' ? ' oninput="previewProfileAvatar()"' : ''}>`;
         return `<label for="${id}">${f.label}</label>${input}` + (f.key === 'avatar' ? '<img id="pfAvatarPreview" class="profile-avatar-preview" alt="">' : '');
       };
-      const pageUrl = GWEI_GATEWAY && currentTokenName ? `https://${currentTokenName}.${GWEI_GATEWAY}` : null;
+      const pageUrl = DENS_GATEWAY && currentTokenName ? `https://${currentTokenName}.${DENS_GATEWAY}` : null;
       return (pageUrl
         ? `<div class="profile-hint">Shown on <a href="${escapeHtml(pageUrl)}" target="_blank" rel="noopener">${escapeHtml(pageUrl.replace('https://', ''))}</a> while no website is set, and readable by other apps. Leave a field empty to clear it.</div>`
         : '<div class="profile-hint">Readable by other apps. Leave a field empty to clear it.</div>') +
@@ -8480,10 +8480,10 @@
     const POST_FEE_GAS = 54500n; // the publisher's expected gas for a one-blob publish() (dens_poster.expected_gas(1))
     const BLOB_GAS = 131072n;
     // A post's own blob, byte for byte as the gateway and publisher build it (gateway/posts-format.js):
-    // "gwei", version 1, a 3-byte length and the post, zero-padded, 31 bytes per 32-byte field element.
+    // "dens", version 1, a 3-byte length and the post, zero-padded, 31 bytes per 32-byte field element.
     function postBlobFrom(bytes) {
       const payload = new Uint8Array(4096 * 31);
-      payload.set([0x67, 0x77, 0x65, 0x69, 1, bytes.length >> 16, (bytes.length >> 8) & 0xff, bytes.length & 0xff], 0);
+      payload.set([0x64, 0x65, 0x6e, 0x73, 1, bytes.length >> 16, (bytes.length >> 8) & 0xff, bytes.length & 0xff], 0);
       payload.set(bytes, 8);
       const blob = new Uint8Array(131072);
       for (let i = 0; i < 4096; i++) blob.set(payload.subarray(i * 31, i * 31 + 31), i * 32 + 1);
@@ -8580,7 +8580,7 @@
     }
 
     // Drafts: the text, its pictures and the cover, per name, in this browser only.
-    const postDraftKey = (tokenId) => `gwei_post_draft_${CHAIN_ID}_${tokenHexOf(tokenId)}`;
+    const postDraftKey = (tokenId) => `dens_post_draft_${CHAIN_ID}_${tokenHexOf(tokenId)}`;
     function savePostDraft() {
       if (!postEditorToken || !$('ppBody')) return;
       const draft = { title: $('ppTitle').value, body: $('ppBody').value, images: [...postImages], cover: postCover, seq: postImageSeq };
@@ -8852,7 +8852,7 @@
 
     // Posts this browser paid to publish and that may not have been delivered yet, so their fee can be
     // taken back after the refund delay: { hash, blob, publisher, title } per name and chain.
-    const paidPostsKey = (tokenId) => `gwei_paid_posts_${CHAIN_ID}_${tokenHexOf(tokenId)}`;
+    const paidPostsKey = (tokenId) => `dens_paid_posts_${CHAIN_ID}_${tokenHexOf(tokenId)}`;
     function paidPosts(tokenId) {
       try { return JSON.parse(localStorage.getItem(paidPostsKey(tokenId)) || '[]'); } catch (e) { return []; }
     }
@@ -9070,8 +9070,8 @@
     // ── Replies (gateway/replies-format.js, posts/SPEC.md "Replies"): a reply is a calldata-chat message, a
     // 1-wei transaction from the replier's own wallet to the post's room with 0x01 + the text as its input.
     // Replies are opt-in: a post takes them if it says "replies": true, or if its author turns them on with
-    // the name's gwei-replies record, which wins over the post. ──
-    const REPLIES_RECORD = 'gwei-replies';
+    // the name's dens-replies record, which wins over the post. ──
+    const REPLIES_RECORD = 'dens-replies';
     const REPLY_MAX_BYTES = 1024;
     async function replyRoomFor(hash) {
       const digest = new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(hash.toLowerCase())));
@@ -9142,7 +9142,7 @@
     // exactly that one label: the name must be written as ENSIP-15 normalizes it (a URL would map
     // fullwidth letters and the like onto another name) and hold nothing that ends a host ("#", "/", "@"…).
     // Subnames have no site host: the gateways' certificates cover one level, so a.b.ethic.domains can't load.
-    function nameSiteOrigin(name, gateway = GWEI_GATEWAY) {
+    function nameSiteOrigin(name, gateway = DENS_GATEWAY) {
       if (!gateway || !/\.avax$/.test(name || '')) return null;
       const labels = name.slice(0, -5).split('.');
       try {
@@ -9162,7 +9162,7 @@
       const origin = !hasWebsite && !/^(?:posts|diff)\.avax$/.test(name || '') && nameSiteOrigin(name);
       if (origin) return origin + '/';
       try {
-        if (GWEI_GATEWAY && /\.avax$/.test(name || '') && name !== '.avax' && ethers.ensNormalize(name) === name) return `https://posts.${GWEI_GATEWAY}/${encodeURIComponent(name)}/`;
+        if (DENS_GATEWAY && /\.avax$/.test(name || '') && name !== '.avax' && ethers.ensNormalize(name) === name) return `https://posts.${DENS_GATEWAY}/${encodeURIComponent(name)}/`;
       } catch (e) { }
       return null;
     }
@@ -9200,7 +9200,7 @@
           link.target = '_blank'; link.rel = 'noopener';
           // The post's page is on its name's host, or on the posts host (a subname, or a name a website
           // took), which runs no script but the post page's own, so it only hears replies to its post.
-          post.origins = [nameSiteOrigin(auth.name), `https://posts.${GWEI_GATEWAY}`].filter(Boolean);
+          post.origins = [nameSiteOrigin(auth.name), `https://posts.${DENS_GATEWAY}`].filter(Boolean);
         }
         $('replyTitle').replaceChildren('to ', link, auth?.name ? ` by ${auth.name}` : '');
         // Don't let anyone pay for a reply the post page won't show.
@@ -9276,7 +9276,7 @@
         // origins hear it, so another site that opened this window can't tie the reply to this browser.
         if (window.opener && !window.opener.closed && post.origins.length) {
           for (const origin of post.origins) {
-            try { window.opener.postMessage({ type: 'gwei-reply', hash: post.hash, tx: tx.hash, text }, origin); } catch (e) { }
+            try { window.opener.postMessage({ type: 'dens-reply', hash: post.hash, tx: tx.hash, text }, origin); } catch (e) { }
           }
           $('replyMeta').textContent = 'Reply sent. This window closes by itself.';
           setTimeout(() => window.close(), 1500);
@@ -9350,7 +9350,7 @@
         <div style="font-size:11px;color:var(--fg-muted);margin-bottom:8px;">Host a website at ${escapeHtml(currentTokenName)}.avax — paste an IPFS CID, an IPNS name, a Swarm bzz:// reference, or a web3:// contract URL.</div>
         <input type="text" id="contentHash" placeholder="bafy… (IPFS), ipns://k51… (IPNS), bzz://…, or web3://0x…:1/" oninput="scheduleContentCheck()">
         <div id="contentCheck"></div>
-        ${GWEI_GATEWAY ? `<div style="font-size:11px;color:var(--fg-muted);margin-top:4px;">Visit via: <a href="https://${escapeHtml(currentTokenName)}.${GWEI_GATEWAY}" target="_blank" rel="noopener" style="color:inherit;">${escapeHtml(currentTokenName)}.${GWEI_GATEWAY}</a></div>` : ''}
+        ${DENS_GATEWAY ? `<div style="font-size:11px;color:var(--fg-muted);margin-top:4px;">Visit via: <a href="https://${escapeHtml(currentTokenName)}.${DENS_GATEWAY}" target="_blank" rel="noopener" style="color:inherit;">${escapeHtml(currentTokenName)}.${DENS_GATEWAY}</a></div>` : ''}
         <button onclick="doSetContent()">Set Website</button>
         <button class="secondary" onclick="$('manageForm').classList.remove('show')">Cancel</button>
       `;
@@ -10069,7 +10069,7 @@
         showStatus(
           shadowed
             ? 'Contract set, but this name still has a contenthash, which the gateway serves first. Use Remove contenthash to switch.'
-            : 'Website set!' + (GWEI_GATEWAY ? ' Visit ' + tokenName + '.' + GWEI_GATEWAY : ''),
+            : 'Website set!' + (DENS_GATEWAY ? ' Visit ' + tokenName + '.' + DENS_GATEWAY : ''),
           shadowed ? '' : 'success',
           tx.hash,
         );
@@ -10120,7 +10120,7 @@
         await waitForTx(tx);
         showStatus(
           'Contenthash removed, the contract serves this name now.' +
-          (GWEI_GATEWAY ? ' Visit ' + tokenName + '.' + GWEI_GATEWAY : ''),
+          (DENS_GATEWAY ? ' Visit ' + tokenName + '.' + DENS_GATEWAY : ''),
           'success',
           tx.hash,
         );
@@ -11444,7 +11444,7 @@
       if (replyPost) { replyPost = null; document.body.classList.remove('reply-mode'); $('replyPanel').hidden = true; }
       if (hash) {
         let name = '';
-        try { name = stripGweiSuffix(decodeURIComponent(hash)); } catch (e) { name = ''; } // malformed escape: no name
+        try { name = stripAvaxSuffix(decodeURIComponent(hash)); } catch (e) { name = ''; } // malformed escape: no name
         if (name) {
           $('nameInput').value = name;
           checkName();

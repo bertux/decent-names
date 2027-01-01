@@ -138,9 +138,9 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - run: docker build --build-arg RAILWAY_GIT_COMMIT_SHA=$GITHUB_SHA -t gwei-dapp .
+      - run: docker build --build-arg RAILWAY_GIT_COMMIT_SHA=$GITHUB_SHA -t dens-dapp .
       - run: |
-          docker run -d --name dapp -p 8080:8080 gwei-dapp
+          docker run -d --name dapp -p 8080:8080 dens-dapp
           for i in $(seq 1 30); do curl -fsS -o /dev/null http://localhost:8080/ && break; sleep 1; done
       - run: scripts/check-dapp-image.sh http://localhost:8080 "$GITHUB_SHA"
       - if: failure()

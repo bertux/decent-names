@@ -19,7 +19,6 @@
     "prepack": "npm run build && node dist/dens-mirror.mjs --help > /dev/null"
   },
   "keywords": [
-    "gwei",
     "dens",
     "ipfs",
     "avalanche",

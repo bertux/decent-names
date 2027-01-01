@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { inflateSync } from 'node:zlib';
 import {
-  PROFILE_TEXT_KEYS, avatarPng, avatarSvg, avatarUrl, decodeAggregate3, encodeAggregate3, nftAvatarRef, parseGweiPage,
+  PROFILE_TEXT_KEYS, avatarPng, avatarSvg, avatarUrl, decodeAggregate3, encodeAggregate3, nftAvatarRef, parseDeNSPage,
   profileFromResults, renderProfile, renderUnregistered, THEME_SCRIPT,
 } from './profile-page.js';
 
@@ -81,7 +81,7 @@ test('the profile page escapes records and only links to safe URLs', () => {
   assert.match(html, /<span>Expires<\/span>2029-06-25/);
   assert.match(html, /<meta property="og:title" content="alice\.avax">/);
   // The preview is the drawn card, not the avatar (its JPEGs and SVGs can't be drawn into it).
-  assert.match(html, /<meta property="og:image" content="https:\/\/alice\.ethic\.domains\/\.well-known\/gwei-card\.png\?v=[0-9a-f]{8}">/);
+  assert.match(html, /<meta property="og:image" content="https:\/\/alice\.ethic\.domains\/\.well-known\/dens-card\.png\?v=[0-9a-f]{8}">/);
   assert.match(html, /href="https:\/\/ethic\.domains\/#alice">View on ethic\.domains/);
 
   for (const bad of ['javascript:alert(1)', 'data:text/html,hi', 'http//nope']) {
@@ -92,7 +92,7 @@ test('the profile page escapes records and only links to safe URLs', () => {
     assert.doesNotMatch(out, /class="avatar"/, bad);
   }
   const plain = renderProfile({ name: 'x.avax', dappHash: 'x', pageUrl: 'https://x.ethic.domains/', profile: profileFromResults(results()) });
-  assert.match(plain, /og:image" content="https:\/\/x\.ethic\.domains\/\.well-known\/gwei-card\.png\?v=/, 'a name without an avatar gets a card too');
+  assert.match(plain, /og:image" content="https:\/\/x\.ethic\.domains\/\.well-known\/dens-card\.png\?v=/, 'a name without an avatar gets a card too');
   assert.match(plain, /x\.avax on the Decent Name Service/);
   assert.doesNotMatch(plain, /<span>Owner<\/span>/, 'owner hidden when it is the resolved address');
 });
@@ -103,7 +103,7 @@ test('the unregistered page links to registration, has a preview card and stays 
   assert.match(html, /href="https:\/\/ethic\.domains\/#nobody">Register it/);
   assert.match(html, /<meta name="robots" content="noindex">/);
   assert.match(html, /<meta property="og:title" content="nobody\.avax">/);
-  assert.match(html, /<meta property="og:image" content="https:\/\/nobody\.ethic\.domains\/\.well-known\/gwei-card\.png\?v=[0-9a-f]{8}">/);
+  assert.match(html, /<meta property="og:image" content="https:\/\/nobody\.ethic\.domains\/\.well-known\/dens-card\.png\?v=[0-9a-f]{8}">/);
   assert.match(html, /<meta property="og:image:alt" content="nobody\.avax isn&#39;t registered">/);
   assert.match(html, /<meta name="twitter:card" content="summary_large_image">/);
 });
@@ -179,29 +179,29 @@ test('badges mark proof-of-humanity and free names, short, number and emoji name
   assert.deepEqual(badges('vitalik.avax'), []);
 });
 
-test('gwei-page: accent colour and links are parsed defensively', () => {
-  assert.deepEqual(parseGweiPage('{"color":"#175640","links":["https://a.example"," b.example ",""]}'),
+test('dens-page: accent colour and links are parsed defensively', () => {
+  assert.deepEqual(parseDeNSPage('{"color":"#175640","links":["https://a.example"," b.example ",""]}'),
     { color: '#175640', links: ['https://a.example', 'b.example'] });
-  assert.deepEqual(parseGweiPage('{"color":"red","links":"nope","extra":1}'), null);
-  assert.equal(parseGweiPage('not json'), null);
-  assert.equal(parseGweiPage('[1,2]'), null);
-  assert.equal(parseGweiPage(JSON.stringify({ links: Array.from({ length: 20 }, (_, i) => `https://${i}.example`) })).links.length, 8);
+  assert.deepEqual(parseDeNSPage('{"color":"red","links":"nope","extra":1}'), null);
+  assert.equal(parseDeNSPage('not json'), null);
+  assert.equal(parseDeNSPage('[1,2]'), null);
+  assert.equal(parseDeNSPage(JSON.stringify({ links: Array.from({ length: 20 }, (_, i) => `https://${i}.example`) })).links.length, 8);
 });
 
-test('records that are data stay whole: a long inline avatar and banner, and a long gwei-page', () => {
+test('records that are data stay whole: a long inline avatar and banner, and a long dens-page', () => {
   // geek.avax's records: on-chain NFT art as SVG data URIs, 4,970 and 2,546 characters long.
   const avatar = 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTAwJSIgaGVpZ2h0PSIxMDAlIiB2aWV3Qm94PSIwIDAgMTIwMCAxMjAwIiB2ZXJzaW9uPSIxLjIiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PGltYWdlIHdpZHRoPSIxMjAwIiBoZWlnaHQ9IjEyMDAiIGhyZWY9ImRhdGE6aW1hZ2Uvc3ZnK3htbDtiYXNlNjQsUEhOMlp5QjNhV1IwYUQwaU1USXdNQ0lnYUdWcFoyaDBQU0l4TWpBd0lpQjJhV1YzUW05NFBTSXdJREFnTVRJd01DQXhNakF3SWlCMlpYSnphVzl1UFNJeExqSWlJSGh0Ykc1elBTSm9kSFJ3T2k4dmQzZDNMbmN6TG05eVp5OHlNREF3TDNOMlp5SWdjM1I1YkdVOUltSmhZMnRuY205MWJtUXRZMjlzYjNJNmRISmhibk53WVhKbGJuUTdZbUZqYTJkeWIzVnVaQzFwYldGblpUcDFjbXdvWkdGMFlUcHBiV0ZuWlM5d2JtYzdZbUZ6WlRZMExHbFdRazlTZHpCTFIyZHZRVUZCUVU1VFZXaEZWV2RCUVVGRFFVRkJRVUZuUTBGWlFVRkJRbnBsYm5Jd1FVRkJRVUZZVGxOU01FbEJjbk0wWXpaUlFVRkJRbkJLVWtWR1ZWZEpXSFIzVVVWQ1FVRkJRV2RwUkM5eU1qVkpVVUZGUVVGQlJIWkNhRUZuUVVGR1NFRmhRMGxCUVVGQlFVVnNSbFJyVTNWUmJVTkRLU3gxY213b1pHRjBZVHBwYldGblpTOXdibWM3WW1GelpUWTBMR2xXUWs5U2R6QkxSMmR2UVVGQlFVNVRWV2hGVldkQlFVRkRRVUZCUVVGblFWRk5RVUZCUWtwMFQya3pRVUZCUVVKc1FrMVdSVlpJWTBWNkx5OHZLMlpzUzBwRVFVRkJRVUZZVWxOVWJFMUJVVTlpV1ZwblFVRkJSRGxLVWtWR1ZXVkdOakYzVEVWT1ozcEJWVUpqUkRkaldWUnZjVXR1U1hGS1dXOVpRWGR0V1VGWmVqSmpjMVZJVDBJeldYQXljR0poUzA5SGQyMVdaRU13V2twSWVWUjVLMlJhYUhSd1lsSTBTSFZPV0RoYVpIaEZaVmN6ZHl0TGQwRkJRVUZDU2xKVk5VVnlhMHBuWjJjOVBTa3NkWEpzS0dSaGRHRTZhVzFoWjJVdmNHNW5PMkpoYzJVMk5DeHBWa0pQVW5jd1MwZG5iMEZCUVVGT1UxVm9SVlZuUVVGQlEwRkJRVUZCWjBKQlRVRkJRVU5DVmtkbVNFRkJRVUZITVVKTlZrVldTR05GZDJsSlJGRkJRVUZCVkVWU09EWk9NWEJXTHk4dkx5OHZMeTlXWmpsSFVXMTBabmhtTUdKQlFVRkJRVmhTVTFSc1RVRlJUMkpaV21kQlFVRkZlRXBTUlVaVlpVRkdha2RRV2tGVFFXdE5Sa2RHT0ZwWFRtcFpNRVpDU1VkRlJVWlVRVkpDU0VkQ2FFUk9UVkZEYVhOVlJrRlJVME5CVEdsRVZHbEdVa0Z5UTJoU2NFSkNTWGRCVjJGblpXTkxSMUZOU1VGYWFTOVJVbWRWYlVsRVJ6QlJaemhCTWtSalVXOXFNMHAwWm05QlFVRkJRVk5WVms5U1N6VkRXVWxKUFNrc2RYSnNLR1JoZEdFNmFXMWhaMlV2Y0c1bk8ySmhjMlUyTkN4cFZrSlBVbmN3UzBkbmIwRkJRVUZPVTFWb1JWVm5RVUZCUTBGQlFVRkJaME5CVFVGQlFVSkZjRWx5UjBGQlFVRkJXRTVUVWpCSlFYSnpOR00yVVVGQlFVSktVVlJHVWtZdkx5OHZRVUZFTDBGQlFVRllPRE5yU0ZsRFZTdG1LekJQTWxGSU5WRkJRVUZCV2pCVmF6VlVRVkF2THk4dkx5OWxibTVuTDJkQlFVRkpWa3BTUlVaVlQwa3pWbXRxUlZkM1EwRkpVWGRJZUM5c1kzVkpjemcyYlU1cE1VUkdNM2xIZVVWbk9ISmxlVXRHV0VaamIzVkRjM0ZVVFdsQmJtZEdPRzluT1ZOUWVuWm5RWE5RY2xwQmEwRlhZM1UzVVU1UFVEZ3ZWWE52VUVkT1VEZ3dkVkZGUkVFcmVFaENWRVpXUVVOTmNWWmFTbVJ5YkRKa1VVYzBhR1ZUZVhsVVMwbFBTM0JQUWxST2NUSnZVMkZ0UVdSQ1MzQktkMWt3Wm1SWk1VRXpaa2hHT1VGUFZHZGxaMGxXZHpRME9VVlJjME5OZFdFMWQyZEZRVUZCUVVGVFZWWlBVa3MxUTFsSlNUMHBMSFZ5YkNoa1lYUmhPbWx0WVdkbEwzQnVaenRpWVhObE5qUXNhVlpDVDFKM01FdEhaMjlCUVVGQlRsTlZhRVZWWjBGQlFVTkJRVUZCUVdkRFFVMUJRVUZDUlhCSmNrZEJRVUZDVVZaQ1RWWkZXQzh2THpoQlFVRkVaak01T1hGaGJXOXhTMmx3WmxnME9XUlpjRUptV1VrNVoxZzBPVlpXVmxaaldrcEhlWElyUW1WWldrSmhXalZPV21GS1RtSmFXa3BoV25CS1kxcGFTbGxoU2xKdVlscDBiMkUxY2tWNlpuQmFXalZQZW5KMEszVklXWFJxVjFsNkx5OHZPR1pJZURsa1dYQkhhRXhKVW1OWk5VY3djbVFyZFhSbFQzaHpaVVp2WWtwMGJXSndlVWxHYjBwclIxbEtTVk5GWnpoS1ZuaHRZalY1YzNWUFUweEdiMGw2VGtkRlFVRkJTVEpOUjBKMVIwbEtXV0ZhVW5WWk5XRjRjMDlDYWxkdmVHdFhTWGcwUmpST1psaFpOV2RZYnpSNlRXMUxUa1JZVjJGR1dVNXBXRWt4Y1VkSlN6RnhkREJ6U0RGTFkwUklWbGhTTTNodVluQjFNWEU1TlVkU2ExazBTekVyZEhSMVQzZHpLMFl5Ukc1VFJVWTBTWE5MZVdzeVRWZEdja1J1VGk5R05FdHRTRmwxUVVkSlZFTk1ielpKU2pRd01FNUhTMWhJYjNBMlNVbHlSSHBtYnpSTU1rczFURFJyTlV0V05EWktNVEExU2taak5rcEdZM2hOVkVVMlRXMVNTMUZJVFc5S2FVc3hTMjlXV1ZKWWRrUkxiMVpvUjI5S05XVlliR3BYV1RaelJUUlNhRmhaTkVGQlFWQkJNRkI1VUVadlMxWkVTRlV6VERFdlJXSm9XVzVCUVVGQlFWaFNVMVJzVFVGUlQySlpXbWRCUVVGVU9VcFNSVVpWWlVZM1ZqQnFWMkZLUkVWTlVVOUdLM05zTVdONlkzYzVlazE1T0hwTmVrMWxVRGhFVkVGVlpIcFhaMUJ6UlhKbWNqQXJRbTVtZG5ab2RrZzRUVFYwWmpkWWNtRk1jRkl3WjJ4cmRHWTFiRTk2WWs1aGRFNVlWa0pMZG14bVJETnlOMkZxWmpsa1JEZGtSbkJqY1ZkWU9WaDFTbVpHY0ZKT1VGTXdWMU4xTVhOUWVrWlBRV1p0YzNJNGVFNVFjWEEwZEM5NVJsRkJSbHBPTjFoS2NqVlhTbkZ1U0VKcVoweE5XV0ZGVlc1V1ZXVldTMlJqV1VWUlFqaDVTbEl6TUhoVlpsSm1SV05WVFVJNGRsUjFWVXg0YTJGclIwVjRiakJHV0VGbE5EUlVjMEl3UlRSSk0wZFVTa0pWYzBGVVVWVk5aMk5YVWxOTWQwMVlSa2RCT0Zobk9HVnVURGRxWjNvck1HeHdWRUZKYm5ZeGJVMVplVVZhY2xVemRGQmpURGxxSzBWUGVscGlVMlZKTWxRM1FubEpMM012TWs5RGJtSmFNbm9yVVRWeVpuWlpSbFpCUTBGS1NGbEpPVEZaVDBWRlowWlFPWG81UlV4QllVTnFPVEY2VUdOd1ZuSk5NV2RsY1dkRFpYYzBlRGs0VWtsemFYTkNhWGg1WkdWMlkxcDVkVlowUTFGdlExRk9ORkoyZFZocUx6TlljeXM0VGtoRFNubzFZbHB0Wm5SWFNuZEVTbGRGWlRGNUsxa3lVV2RCUVVGQlFWTlZWazlTU3pWRFdVbEpQU2tzZFhKc0tHUmhkR0U2YVcxaFoyVXZjRzVuTzJKaGMyVTJOQ3hwVmtKUFVuY3dTMGRuYjBGQlFVRk9VMVZvUlZWblFVRkJRMEZCUVVGQlowTkJUVUZCUVVKRmNFbHlSMEZCUVVGRU1VSk5Wa1ZWZGtSWE0yWktiRmhtU20xcVprcHVkbVpLY0Vvd1pXTllTa0ZCUVVGUk1HeEZVVlpTTkRKeU0wNU5VVzlCU1VGNFJEQldjVGt2Tld0R2JIbDVSM1JCVkRZeGRuaHhWRVp6VUZnMFNIUlJSMlJuVHl0cFowbFJhMlJXUTFkc1p6WktUalpqUkRsUmQyUXhOWGx6Tm1wQlprRlBVV1JqVkRkdldrSlJUa2hqVjA1WGQzZEJRVUZCUWtwU1ZUVkZjbXRLWjJkblBUMHBPMkpoWTJ0bmNtOTFibVF0Y21Wd1pXRjBPbTV2TFhKbGNHVmhkRHRpWVdOclozSnZkVzVrTFhOcGVtVTZZMjl1ZEdGcGJqdGlZV05yWjNKdmRXNWtMWEJ2YzJsMGFXOXVPbU5sYm5SbGNqdHBiV0ZuWlMxeVpXNWtaWEpwYm1jNkxYZGxZbXRwZEMxdmNIUnBiV2w2WlMxamIyNTBjbUZ6ZERzdGJYTXRhVzUwWlhKd2IyeGhkR2x2YmkxdGIyUmxPbTVsWVhKbGMzUXRibVZwWjJoaWIzSTdhVzFoWjJVdGNtVnVaR1Z5YVc1bk9pMXRiM290WTNKcGMzQXRaV1JuWlhNN2FXMWhaMlV0Y21WdVpHVnlhVzVuT25CcGVHVnNZWFJsWkRzaVBqd3ZjM1puUGc9PSI+PC9pbWFnZT48L3N2Zz4=';
   const header = 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA3MiAyNCIgaGVpZ2h0PSIzNjAiIHdpZHRoPSIxMDgwIiBzdHlsZT0iaW1hZ2UtcmVuZGVyaW5nOnBpeGVsYXRlZDt3aWR0aDoxMDAlO2hlaWdodDphdXRvO2JhY2tncm91bmQtY29sb3I6YmxhY2s7IiBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJ4TWF4WU1pbiBtZWV0Ij48aW1hZ2UgeD0iMCIgeT0iMCIgd2lkdGg9IjcyIiBoZWlnaHQ9IjI0IiBocmVmPSJkYXRhOmltYWdlL3BuZztiYXNlNjQsaVZCT1J3MEtHZ29BQUFBTlNVaEVVZ0FBQUVnQUFBQVlDQVlBQUFCWlk3dXdBQUFBQ1hCSVdYTUFBQXNUQUFBTEV3QjNuYXlPQUFBQWFVbEVRVlI0bk8zV29RMkFRQXlHVWJiRFlwZ0F5eFlFeVJnb0JtRUtaaWtUTktjdVYvSEU1NXVYWDNTNnR6V1VONDArb0hxQVdrRHZzWWZ5QUxXQXZ1Y0s1UUZxQVkyZWNQVUFBUUxVRjJqMEkxWTlRSUFBOVFVNmx6bVVCd2dRSUVDQUNnY0lFS0N1L1JxQ1J4bjFwODkwQUFBQUFFbEZUa1N1UW1DQyIvPjxpbWFnZSB4PSIxNiIgeT0iLTgiIHdpZHRoPSI0MCIgaGVpZ2h0PSI0MCIgaHJlZj0iZGF0YTppbWFnZS9wbmc7YmFzZTY0LGlWQk9SdzBLR2dvQUFBQU5TVWhFVWdBQUFDZ0FBQUFvQ0FZQUFBQ00vcmh0QUFBQUNYQklXWE1BQUFzVEFBQUxFd0IzbmF5T0FBQUFyMGxFUVZSNG5PM1VNUTVBUUJDRllZZHhCNTFPOUhxbkVkZHhBZ2NSbmVnZGdHSlVFZ1dMTmJOdk5wbVgvUDFYdlNTeGdiZE5EYmxTaVlKaGZXRkJvRnc0RVNRM2poVXBoV05CcmtORklWS044MEtHeG4xQ29uQ3ZrYXFCUzFlU2hnd29Ba1NqSHBGb1VQekF1YzFKVXdZMElMckxMMFNqbkxnb2dHT2RrWVp1Z1JxUVRsd1VRQ1R5RlE2Ri9JUUxqZlRDSGV1TGxDVDdoWk5Hc3VDa2tLdzRicVFJamdNcUR2UEJRbEMyMDNaUHpMOWhubDJYbFFBQUFBQkpSVTVFcmtKZ2dnPT0iLz48aW1hZ2UgeD0iMCIgeT0iMCIgd2lkdGg9IjcyIiBoZWlnaHQ9IjI0IiBocmVmPSJkYXRhOmltYWdlL3BuZztiYXNlNjQsaVZCT1J3MEtHZ29BQUFBTlNVaEVVZ0FBQUVnQUFBQVlDQVlBQUFCWlk3dXdBQUFBQ1hCSVdYTUFBQXNUQUFBTEV3QjNuYXlPQUFBQlJFbEVRVlI0bk8yVlRRN0NRQWlGNTRER1k1aTRjdWZLbmVmeDk0STFzOEJNYUdFZURMVnRIQkxTcWkwOFBoaE1xVnUzYnQyNmRmc3JlejNmUS9hbGRhek96cGZyUUhDMkRHa1cvZnZkZnNpQVN0OGlxRnhIOXJCR1UwQU9ad3JTMmtIeFdzemFLY0NVUzREV0RrcXFoZXZOZnI4OXh0bzFLQlpnVXdscm9LUjNXaUNqdW11NXZ4cGF3U0RURk8xV0tLaitISnZmdzhFandhQ3h0TmdSVTQvb0ZzOG92OUk5bXRnREJmRklNQWdvOXc2eUpFYjljRHlOcnR3UlRZaFcrcjQyNFUyQVVHaFRoUktFU0VlQklkTWRNa0VlS0MydVFmRkFSSjRQbnlETCtOTm45UGhZaTBPUG1hWTFTZDBpNFdVQjBtKy9oR3lGMVJvN2FkMmpCT1hpOU93RVNhaG5jalN2TlZacnNuakVhaTh2NFZwUkxWUEdyOGkwd1R1SWQ2VldpQVRhdTFpUkphN2w5VFFrZTBJZW1uTXErTCtVTlMrZmpCSThid0ovRDlsUkh3V3NyS1NiNnpiMEFBQUFBRWxGVGtTdVFtQ0MiLz48aW1hZ2UgeD0iMjQiIHk9IjQiIHdpZHRoPSIyNCIgaGVpZ2h0PSIyNCIgaHJlZj0iZGF0YTppbWFnZS9wbmc7YmFzZTY0LGlWQk9SdzBLR2dvQUFBQU5TVWhFVWdBQUFCZ0FBQUFZQ0FZQUFBRGdkejM0QUFBQUNYQklXWE1BQUFzVEFBQUxFd0IzbmF5T0FBQUFkMGxFUVZSNG5HTmdHQVdqWUJRTWMvQTJQUFkvTHZ5cHNmVS9SWVkrRjlZRVkyUURKKzk3L2YvQTkzOXdEQUlVR1k2T1FYTG9sb0F3VVQ1YUp5aVAwMkJpTWNIZ2cxbGliMjhQVWdER3hCaU1yaDZ2SmMxODRtQ0YvdjcrWUJyRWgyRmN2a1JXanlTR0YveEh3c1FBVXRXUGdsRXdtQUFBQy9QZGUzRGZ1MlFBQUFBQVNVVk9SSzVDWUlJPSIvPjwvc3ZnPg==';
   const links = Array.from({ length: 8 }, (_, i) => `https://example.com/a-fairly-long-link-to-somewhere/${i}`);
   const profile = profileFromResults(results({
     text: {
-      avatar, header, 'gwei-page': JSON.stringify({ color: '#402370', links }), display: 'x'.repeat(400),
+      avatar, header, 'dens-page': JSON.stringify({ color: '#402370', links }), display: 'x'.repeat(400),
     }
   }));
   profile.seed = 'ab'.repeat(32);
   assert.equal(profile.text.avatar, avatar);
   assert.equal(profile.text.header, header);
-  assert.deepEqual(profile.page.links, links, 'a gwei-page past 300 characters still parses');
+  assert.deepEqual(profile.page.links, links, 'a dens-page past 300 characters still parses');
   assert.equal(profile.text.display.length, 300, 'text to show is still clipped');
   const html = renderProfile({ name: 'geek.avax', dappHash: 'geek', pageUrl: 'https://geek.ethic.domains/', profile });
   assert.ok(html.includes(`<img class="banner" src="${header}"`), 'the banner is the whole data URI');
@@ -210,15 +210,15 @@ test('records that are data stay whole: a long inline avatar and banner, and a l
   assert.equal(profileFromResults(results({ text: { avatar: huge } })).text.avatar, '', 'past the limit it is dropped, not cut');
 });
 
-test('gwei-page shapes the profile: accent button and avatar, link list, banner, edit link', () => {
+test('dens-page shapes the profile: accent button and avatar, link list, banner, edit link', () => {
   const profile = profileFromResults(results({
     text: {
-      'gwei-page': JSON.stringify({ color: '#f0e68c', links: ['warpcast.com/alice', 'javascript:alert(1)', 'https://alice.blog/'] }),
+      'dens-page': JSON.stringify({ color: '#f0e68c', links: ['warpcast.com/alice', 'javascript:alert(1)', 'https://alice.blog/'] }),
       header: 'https://img.example/banner.png',
     }
   }));
   profile.seed = 'ab'.repeat(32);
-  assert.equal(profile.text['gwei-page'], undefined, 'the raw record is not rendered as text');
+  assert.equal(profile.text['dens-page'], undefined, 'the raw record is not rendered as text');
   const html = renderProfile({ name: 'alice.avax', dappHash: 'alice', pageUrl: 'https://alice.ethic.domains/', profile });
   assert.match(html, /class="btn" style="background:#f0e68c;border-color:#f0e68c;color:#000"/, 'dark text on a light accent');
   assert.match(html, /<rect width="180" height="180" fill="#f0e68c"\/>/, 'generated avatar uses the accent');
@@ -227,7 +227,7 @@ test('gwei-page shapes the profile: accent button and avatar, link list, banner,
   assert.match(html, /<img class="banner" src="https:\/\/img\.example\/banner\.png"/);
   assert.match(html, /<a href="https:\/\/ethic\.domains\/#alice">edit this profile<\/a>/);
 
-  const dark = profileFromResults(results({ text: { 'gwei-page': '{"color":"#402370"}' } }));
+  const dark = profileFromResults(results({ text: { 'dens-page': '{"color":"#402370"}' } }));
   assert.match(renderProfile({ name: 'x.avax', dappHash: 'x', pageUrl: 'https://x.ethic.domains/', profile: dark }), /color:#fff"/);
 });
 
@@ -259,20 +259,20 @@ test('the theme switch: one hash-pinned script, shared cookie, system theme by d
     };
     runInNewContext(THEME_SCRIPT, { document, location: { hostname }, matchMedia: () => ({ matches: false }) });
     click({ target: { closest: () => ({}) } });
-    assert.equal(document.cookie, `gwei-theme=dark;domain=${domain};path=/;max-age=31536000;samesite=lax;secure`, hostname);
+    assert.equal(document.cookie, `dens-theme=dark;domain=${domain};path=/;max-age=31536000;samesite=lax;secure`, hostname);
   }
 });
 
 test('name pages use the name’s avatar as their favicon', async () => {
   const { faviconLinks, renderUnregistered } = await import('./profile-page.js');
   assert.equal(faviconLinks({ seed: 'ab'.repeat(32), text: {} }),
-    '<link rel="icon" type="image/png" href="/.well-known/gwei-avatar.png"><link rel="apple-touch-icon" href="/.well-known/gwei-avatar.png">');
+    '<link rel="icon" type="image/png" href="/.well-known/dens-avatar.png"><link rel="apple-touch-icon" href="/.well-known/dens-avatar.png">');
   assert.equal(faviconLinks({ seed: 'ab'.repeat(32), text: { avatar: 'ipfs://bafybeif4fkci4bylob5wmge5mwavvzuk6mjjq6cj2f46egyuqt5on5e644/me.png' } }),
     '<link rel="icon" href="https://ipfs.filebase.io/ipfs/bafybeif4fkci4bylob5wmge5mwavvzuk6mjjq6cj2f46egyuqt5on5e644/me.png">');
   assert.equal(faviconLinks({ seed: 'ab'.repeat(32), avatarImage: 'https://nft.example/a.png?x="y"', text: {} }), '<link rel="icon" href="https://nft.example/a.png?x=%22y%22">');
-  assert.equal(faviconLinks({ seed: 'ab'.repeat(32), text: { avatar: 'javascript:alert(1)' } }).includes('gwei-avatar.png'), true, 'unsafe avatars fall back to the generated one');
+  assert.equal(faviconLinks({ seed: 'ab'.repeat(32), text: { avatar: 'javascript:alert(1)' } }).includes('dens-avatar.png'), true, 'unsafe avatars fall back to the generated one');
   const profile = renderProfile({ name: 'alice.avax', dappHash: 'alice', pageUrl: 'https://alice.ethic.domains/', profile: { seed: 'ab'.repeat(32), text: {}, address: '0x' + '1'.repeat(40) } });
-  assert.match(profile, /<link rel="icon" type="image\/png" href="\/\.well-known\/gwei-avatar\.png">/);
+  assert.match(profile, /<link rel="icon" type="image\/png" href="\/\.well-known\/dens-avatar\.png">/);
   assert.doesNotMatch(profile, /ethic\.domains\/favicon\.ico/);
   assert.match(renderUnregistered({ name: 'nobody.avax', dappHash: 'nobody' }), /<link rel="icon" href="https:\/\/ethic\.domains\/favicon\.ico">/);
 });
@@ -287,7 +287,7 @@ test('preview tags: a large card on the page’s own host, alt text, and escaped
     const t = tags(html);
     assert.equal(t['og:url'], `https://${host}/`);
     assert.match(html, new RegExp(`<link rel="canonical" href="https://${host.replace(/\./g, '\\.')}/">`));
-    assert.match(t['og:image'], new RegExp(`^https://${host.replace(/\./g, '\\.')}/\\.well-known/gwei-card\\.png\\?v=[0-9a-f]{8}$`));
+    assert.match(t['og:image'], new RegExp(`^https://${host.replace(/\./g, '\\.')}/\\.well-known/dens-card\\.png\\?v=[0-9a-f]{8}$`));
     assert.equal(t['twitter:image'], t['og:image']);
     assert.equal(t['twitter:card'], 'summary_large_image');
     assert.deepEqual([t['og:image:width'], t['og:image:height'], t['og:image:type']], ['1200', '630', 'image/png']);
@@ -304,7 +304,7 @@ test('preview tags: a large card on the page’s own host, alt text, and escaped
   const t = tags(html);
   assert.equal(t['og:type'], 'article');
   assert.equal(t['og:title'], 'Blobs &quot;&gt;&lt;script&gt;alert(1)&lt;/script&gt;&lt;meta x=&#39; · alice.avax', 'the post and its author');
-  assert.match(t['og:image'], /^https:\/\/alice\.ethic\.domains\/\.well-known\/gwei-card\/a1a1a1a1a1a1\.png\?v=[0-9a-f]{8}$/);
+  assert.match(t['og:image'], /^https:\/\/alice\.ethic\.domains\/\.well-known\/dens-card\/a1a1a1a1a1a1\.png\?v=[0-9a-f]{8}$/);
   assert.equal(t['twitter:card'], 'summary_large_image');
   assert.match(t['og:image:alt'], /, a post by alice\.avax$/);
   assert.doesNotMatch(html, /<script>alert|<meta x=/);

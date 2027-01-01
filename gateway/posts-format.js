@@ -7,7 +7,7 @@ export const BLOB_BYTES = 131072; // 4096 field elements of 32 bytes
 const FIELD_ELEMENTS = 4096;
 const FE_DATA = 31; // byte 0 of every field element is zero, which keeps it below the BLS modulus
 export const BLOB_PAYLOAD_BYTES = FIELD_ELEMENTS * FE_DATA; // 126976
-const MAGIC = [0x67, 0x77, 0x65, 0x69]; // "gwei"
+const MAGIC = [0x64, 0x65, 0x6e, 0x73]; // "dens"
 const VERSION = 1;
 const HEADER = MAGIC.length + 1;
 // One post fits in one blob: the payload minus the header and its own 3-byte length.

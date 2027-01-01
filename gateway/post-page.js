@@ -131,7 +131,7 @@ function senderLink(r, site) {
 // The reply box. A post page is on its name's own host, where the owner's website takes over whenever
 // they set one, so a wallet connected here would stay connected to whatever the owner puts here later.
 // This script never touches a wallet: Reply opens ethic.domains (#reply/<hash>/<name>/<text>) in a small window,
-// where the reply is sent, and that window posts back { type: 'gwei-reply', hash, tx, text } so the reply
+// where the reply is sent, and that window posts back { type: 'dens-reply', hash, tx, text } so the reply
 // shows here at once. The script finds its form as the element just before it, so nothing a post's
 // markup adds can stand in for it, and shows what it is told only as text.
 export const REPLY_SCRIPT = "(()=>{const f=document.currentScript.previousElementSibling,h=f&&f.dataset.hash,k=f&&f.dataset.name;" +
@@ -140,8 +140,8 @@ export const REPLY_SCRIPT = "(()=>{const f=document.currentScript.previousElemen
   "let w=null;const fit=()=>{const n=e.encode(t.value).length;b.disabled=!t.value.trim()||n>1024;" +
   "s.textContent=n>1024?'That is '+n+' bytes. A reply fits 1,024.':''};t.addEventListener('input',fit);fit();" +
   "b.addEventListener('click',()=>{const u=app+'/#reply/'+h+'/'+encodeURIComponent(k||'')+'/'+encodeURIComponent(t.value);" +
-  "w=window.open(u,'gwei-reply','popup,width=520,height=760');if(!w){location.href=u;return}s.textContent='Send it from the ethic.domains window.'});" +
-  "addEventListener('message',(m)=>{const d=m.data;if(m.origin!==app||!w||m.source!==w||!d||d.type!=='gwei-reply'||d.hash!==h||" +
+  "w=window.open(u,'dens-reply','popup,width=520,height=760');if(!w){location.href=u;return}s.textContent='Send it from the ethic.domains window.'});" +
+  "addEventListener('message',(m)=>{const d=m.data;if(m.origin!==app||!w||m.source!==w||!d||d.type!=='dens-reply'||d.hash!==h||" +
   "typeof d.tx!=='string'||!/^0x[0-9a-f]{64}$/.test(d.tx)||typeof d.text!=='string'||e.encode(d.text).length>1024)return;" +
   "let l=f.previousElementSibling;while(l&&!l.classList.contains('replies'))l=l.previousElementSibling;if(!l)return;" +
   "const n=l.nextElementSibling;if(n&&n.classList.contains('no-replies'))n.remove();" +
@@ -149,7 +149,7 @@ export const REPLY_SCRIPT = "(()=>{const f=document.currentScript.previousElemen
   "r.className='reply';hd.className='reply-head';y.textContent='You';a.className='reply-date';a.href='https://snowtrace.io/tx/'+d.tx;a.rel='noopener';a.textContent='just now';" +
   "x.className='reply-text';x.textContent=d.text;hd.append(y,a);r.append(hd,x);l.append(r);t.value='';fit();" +
   "s.textContent='Sent. It shows here for everyone within a couple of minutes.'})})()";
-export const REPLY_SCRIPT_HASH = "'sha256-b7DFl6sKqhMhucEM9PpNx+/jcDB5777uoGSlXhPFPYk='";
+export const REPLY_SCRIPT_HASH = "'sha256-BKdDjGEuYIEeE6zjGUt6D0H0FuNu5Stbou1MyKwOfkA='";
 export const POST_CSP = `default-src 'none'; script-src ${THEME_SCRIPT_HASH} ${REPLY_SCRIPT_HASH}; img-src https: data:; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; frame-ancestors 'self'`;
 
 function replyForm(post, name) {
@@ -220,7 +220,7 @@ export function renderFeed({ name, pageUrl, posts }) {
   const updated = posts.length ? Math.max(...posts.map((p) => p.time)) : 0;
   const entries = posts.map((p) => {
     const link = new URL(postPath(p.hash, p.title).slice(1), pageUrl).href;
-    return `<entry><title>${xml(p.title)}</title><link href="${xml(link)}"/><id>urn:gwei-post:${p.hash}</id>` +
+    return `<entry><title>${xml(p.title)}</title><link href="${xml(link)}"/><id>urn:dens-post:${p.hash}</id>` +
       `<updated>${iso(p.time)}</updated><content type="html">${xml(renderMarkdown(p.body || '', { base: basePath(pageUrl) }))}</content></entry>`;
   }).join('');
   return '<?xml version="1.0" encoding="utf-8"?><feed xmlns="http://www.w3.org/2005/Atom">' +

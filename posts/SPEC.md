@@ -98,7 +98,7 @@ A blob is 4096 field elements of 32 bytes. The first byte of each field element 
 31 carry data, giving a 126,976-byte payload:
 
 ```
-"gwei" (4 bytes) | version 0x01 | length (3 bytes, big-endian) | post bytes | length | post bytes | … | 0x000000 or end
+"dens" (4 bytes) | version 0x01 | length (3 bytes, big-endian) | post bytes | length | post bytes | … | 0x000000 or end
 ```
 
 **A post's blob** is the container holding just that post, zero-padded: this is the blob an
@@ -162,7 +162,7 @@ contract and no publisher are involved: the transaction is the reply, and its se
   A sender with none shows as their address.
 - **On or off.** Replies are opt-in: a post takes them only if its bytes say `"replies": true`, so posts
   written before replies existed, or by a publisher that doesn't know them, take none. The name's
-  `gwei-replies` text record decides first: space-separated `<post id>:on` or `<post id>:off` entries
+  `dens-replies` text record decides first: space-separated `<post id>:on` or `<post id>:off` entries
   (the post id is the 12 hex digits after `0x`, as in its URL; the last entry for a post wins), so an
   owner can turn an old post on, or change their mind, without a new post. It is a display choice:
   replies sent to the room stay on Avalanche, and the gateway's API lists them all. A post that takes
@@ -175,7 +175,7 @@ Reply opens `https://ethic.domains/#reply/<hash>/<name>/<text>` in a small windo
 that link with any text, so the window only fills the text in, uses the name only to pick which of the
 post's authorizations to credit (it must be one), checks the post takes replies, and sends only when
 Send is pressed there and the wallet confirms. Once the transaction is in a block, the window posts
-`{ "type": "gwei-reply", "hash", "tx", "text" }` to the page that opened it, addressed only to that
+`{ "type": "dens-reply", "hash", "tx", "text" }` to the page that opened it, addressed only to that
 name's origin on ethic.domains and to the posts host's (whose pages run no script but
 the post page's own, so only the post's page hears it), and closes; the post page shows the reply at once, as
 text, if the message came from that window on `https://ethic.domains` and is for its post. That

@@ -1,4 +1,4 @@
-// Deploys one commit of the dapp (Railway service gwei-dapp, production) and waits until Railway
+// Deploys one commit of the dapp (Railway service dens-dapp, production) and waits until Railway
 // reports it live. CI runs this after the tests pass on main; it also works by hand.
 //
 //   RAILWAY_TOKEN=<project token> node scripts/railway-deploy.mjs <commit-sha>
@@ -6,7 +6,7 @@
 // RAILWAY_TOKEN is a project token for the decent-names project's production environment. A personal
 // API token works too, as RAILWAY_API_TOKEN.
 
-const SERVICE = '04084c71-f9b0-462f-8e97-9f3243c08026'; // gwei-dapp
+const SERVICE = '04084c71-f9b0-462f-8e97-9f3243c08026'; // dens-dapp
 const ENVIRONMENT = 'f1dcfbb5-c394-41b1-bfe5-c672ba61e2f6'; // production
 const TIMEOUT_MS = 15 * 60 * 1000;
 const DONE = new Set(['SUCCESS']);

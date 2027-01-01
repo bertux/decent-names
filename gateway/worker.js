@@ -52,7 +52,7 @@ const NAME_DOMAINS = [DAPP_HOST];
 // Subdomains that are real services, not DeNS names — proxied through so the wildcard route
 // doesn't shadow them.
 const RESERVED = {
-  diff: 'https://gwei-diff-production.up.railway.app',
+  diff: 'https://dens-diff-production.up.railway.app',
 };
 
 // How long resolved records / content stay cached at the edge. Contenthash edits become visible
@@ -71,10 +71,10 @@ const MODE_TTL = 86400;      // contract → resolve mode (seconds)
 // A drawn link-preview card is keyed on a hash of what it shows, so it never goes stale; records
 // changes reach new cards within RESOLVE_TTL, like everything else.
 const CARD_TTL = 86400;
-const CACHE_BASE = 'https://gwei-cache.internal'; // synthetic keys for the resolution cache
+const CACHE_BASE = 'https://dens-cache.internal'; // synthetic keys for the resolution cache
 // A cached contract response keeps the cache-control visitors get here, since a cache hit's own
 // cache-control can be rewritten by the zone (see the content cache below). Never sent to visitors.
-const STORED_CACHE_CONTROL = 'x-gwei-cache-control';
+const STORED_CACHE_CONTROL = 'x-dens-cache-control';
 
 const SEL_COMPUTEID = 'fb021939'; // computeId(string)
 const SEL_CONTENTHASH = 'cb323d76'; // contenthash(uint256)
@@ -747,12 +747,12 @@ async function cardResponse(card, url, cache, ctx) {
 
 // Transient failures (RPC, a busy broker, unreachable storage) usually clear within seconds, so these
 // pages reload themselves up to three times a minute instead of leaving the visitor to refresh.
-export const RETRY_JS = '(()=>{try{const k="gwei-retry:"+location.href,now=Date.now(),' +
+export const RETRY_JS = '(()=>{try{const k="dens-retry:"+location.href,now=Date.now(),' +
   't=JSON.parse(sessionStorage.getItem(k)||"[]").filter((x)=>now-x<60000);if(t.length>=3)return;' +
   't.push(now);sessionStorage.setItem(k,JSON.stringify(t));' +
   'document.body.insertAdjacentHTML("beforeend","<p>Retrying automatically…</p>");' +
   'setTimeout(()=>location.reload(),1000+t.length*1500)}catch(_){}})()';
-export const RETRY_SCRIPT_HASH = "'sha256-h0Dbeovm/dziApofKbVskhV8OXsKTGeXSpMztHHi2Iw='";
+export const RETRY_SCRIPT_HASH = "'sha256-u+HR/a9i9kmJQGCGq2EpZIV/+mDg6KquvT5Loz9jBxk='";
 const RETRY_SCRIPT = `<script>${RETRY_JS}</script>`;
 function transientPage(title, message, status) {
   const response = page(title, `<p>${message}</p>${RETRY_SCRIPT}`, status, 'no-store');
@@ -1183,7 +1183,7 @@ async function serveWeb3(ref, name, url, cache, ctx, route) {
   headers.set('x-dens-name', encodeURIComponent(name));
   headers.set('x-web3-contract', `${chain.short}:${ref.address}`);
   headers.set('x-web3-resolve-mode', mode);
-  if (ref.viaAddress) headers.set('x-gwei-site-from', 'address');
+  if (ref.viaAddress) headers.set('x-dens-site-from', 'address');
   // These statuses are defined to carry no body; handing one to Response() throws.
   const empty = status === 204 || status === 205 || status === 304;
   return new Response(empty ? null : body, { status, headers: harden(headers) });
@@ -1370,7 +1370,7 @@ export default {
       if (error instanceof RpcOverloadedError) return busyPage(name);
       throw error;
     }
-    if (r.error) return rpcFailedPage('gwei gateway');
+    if (r.error) return rpcFailedPage('DeNS gateway');
     if (r.state === 'none') {
       const dappHash = encodeURIComponent(decodedSub);
       const pageUrl = `https://${host}/`;
@@ -1567,7 +1567,7 @@ async function notifyFailures(env, { checked, failures }) {
         tags: 'warning',
         // Low: a fallback endpoint failing is worth a look, not a buzz, and it repeats daily.
         priority: 'low',
-        'user-agent': 'gwei-gateway health check (ethic.domains)',
+        'user-agent': 'dens-gateway health check (ethic.domains)',
       },
       body: `${failures.length} of ${checked} endpoints failed the daily check:\n${failures.join('\n')}\n\n` +
         'Public endpoints that stop answering Worker traffic should be replaced (gateway/rpc-config.js, IPFS_GATEWAYS).',

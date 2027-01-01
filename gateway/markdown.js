@@ -25,8 +25,8 @@ export function linkUrl(value) {
   if (ipfs) return `https://ipfs.filebase.io/ipfs/${ipfs[1]}${ipfs[2] || ''}`;
   // A .avax name ([my site](alice.avax)) is its site: .avax isn't a DNS name, ethic.domains serves it. A
   // subname has no host of its own (the certificates cover one level): its page is on the posts host.
-  const gwei = /^([a-z0-9-]{1,63})\.avax((?:[/?#][^\s"'<>]*)?)$/i.exec(v);
-  if (gwei) return `https://${gwei[1].toLowerCase()}.ethic.domains${gwei[2] || '/'}`;
+  const dens = /^([a-z0-9-]{1,63})\.avax((?:[/?#][^\s"'<>]*)?)$/i.exec(v);
+  if (dens) return `https://${dens[1].toLowerCase()}.ethic.domains${dens[2] || '/'}`;
   const sub = /^((?:[a-z0-9-]{1,63}\.)+[a-z0-9-]{1,63})\.avax((?:[/?#][^\s"'<>]*)?)$/i.exec(v);
   if (sub) return `https://posts.ethic.domains/${sub[1].toLowerCase()}.avax${sub[2] && sub[2][0] === '/' ? sub[2] : '/' + (sub[2] || '')}`;
   // Any other name ending in .avax is no DNS name either: no link.

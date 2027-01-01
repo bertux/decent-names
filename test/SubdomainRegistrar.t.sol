@@ -36,7 +36,7 @@ interface IERC20 {
 
 /// @title SubdomainRegistrar Fork Tests
 /// @notice Tests SubdomainRegistrar against the Decent Name Service (NameNFT) on a mainnet fork.
-///         gwei isn't deployed on mainnet yet, so the parent NameNFT is deployed fresh and
+///         DeNS isn't deployed on mainnet yet, so the parent NameNFT is deployed fresh and
 ///         injected into the registrar via constructor; everything else — including real
 ///         mainnet USDC for the ERC20 fee / gating tests — is unchanged from upstream.
 ///         Covers escrow mode, flash mode, ETH/ERC20 fees, gating, withdrawals, and all

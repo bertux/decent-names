@@ -15,7 +15,7 @@ description: Use when resolving, registering, or integrating .avax names, the De
 - **You need no wallet or library to open a website.** `https://<name>.ethic.domains` serves a name's website over plain HTTPS. Just fetch the URL.
 - **Names expire.** 365-day registration plus 90-day grace. During grace and after, resolver reads return empty, and `resolve()` returns the zero address. Don't cache resolutions forever.
 - **A transfer keeps the records.** A name's address and text records stay as the last owner left them. See Gotchas before paying a name.
-- **Fees depend on label length.** Don't assume a flat fee: read `getFee(labelByteLength)`. Domain registration, premium, and renewal fees are transferred immediately to the Safe vault (`0x88715A25CB8B2f4A6b6B0a4Bf1E2f4B700dd6484`) to cover maintenance costs.
+- **Fees depend on label length.** Don't assume a flat fee: read `getFee(labelByteLength)` (or `getFlowRate(labelByteLength)` when `isStreamingEnabled()` is `true`). On Superfluid-enabled chains, owners stream `SUPER_TOKEN` directly to the Safe vault (`0x88715A25CB8B2f4A6b6B0a4Bf1E2f4B700dd6484`) via `CFAv1Forwarder` (`0xcfA132E353cB4E398080B9700609bb008eceB125`) and domains expire immediately when their stream stops (call `release(tokenId)` to drop one domain); on other chains, upfront native fees are transferred immediately to the Safe vault to cover maintenance costs.
 
 ## Contracts (Avalanche mainnet)
 

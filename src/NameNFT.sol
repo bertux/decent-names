@@ -7,6 +7,17 @@ import {LibString} from "solady/utils/LibString.sol";
 import {SafeTransferLib} from "solady/utils/SafeTransferLib.sol";
 import {ReentrancyGuard} from "soledge/utils/ReentrancyGuard.sol";
 
+/// @notice Minimal Superfluid CFAv1Forwarder interface (deployed at 0xcfA132E353cB4E398080B9700609bb008eceB125).
+interface ICFAv1Forwarder {
+    function getFlowrate(address token, address sender, address receiver)
+        external
+        view
+        returns (int96 flowrate);
+    function setFlowrateFrom(address token, address sender, address receiver, int96 flowrate)
+        external
+        returns (bool);
+}
+
 /// @title NameNFT
 /// @notice ENS-style naming system for a configurable TLD with ERC721 ownership
 /// @dev Token ID = uint256(namehash). ENS-compatible resolution.
@@ -37,6 +48,9 @@ contract NameNFT is ERC721, ReentrancyGuard {
     error CommitmentTooOld();
     error AlreadyRegistered();
     error CommitmentNotFound();
+    error StreamingModeActive();
+    error InsufficientFlowRate();
+    error InvalidSuperfluidConfig();
 
     /*//////////////////////////////////////////////////////////////
                                  EVENTS
@@ -47,6 +61,7 @@ contract NameNFT is ERC721, ReentrancyGuard {
     );
     event SubdomainRegistered(uint256 indexed tokenId, uint256 indexed parentId, string label);
     event NameRenewed(uint256 indexed tokenId, uint256 newExpiresAt);
+    event NameReleased(uint256 indexed tokenId, address indexed owner);
     event PrimaryNameSet(address indexed addr, uint256 indexed tokenId);
     event Committed(bytes32 indexed commitment, address indexed committer);
 
@@ -65,6 +80,12 @@ contract NameNFT is ERC721, ReentrancyGuard {
 
     /// @notice Safe vault receiving all domain registration, premium, and renewal fees
     address public constant FEE_VAULT = 0x88715A25CB8B2f4A6b6B0a4Bf1E2f4B700dd6484;
+
+    /// @notice Superfluid CFAv1Forwarder (address(0) on chains without Superfluid)
+    ICFAv1Forwarder public immutable CFA_FORWARDER;
+
+    /// @notice SuperToken streamed directly by domain owners to FEE_VAULT (address(0) for upfront native fees)
+    address public immutable SUPER_TOKEN;
 
     /// @notice The normalized TLD managed by this contract (e.g. "avax")
     string public tld;
@@ -101,6 +122,7 @@ contract NameNFT is ERC721, ReentrancyGuard {
     mapping(uint256 => uint256) public recordVersion;
     mapping(bytes32 => uint256) public commitments;
     mapping(address => uint256) public primaryName;
+    mapping(address => int96) public requiredFlowRate;
 
     // Versioned resolver data
     mapping(uint256 => mapping(uint256 => address)) internal _resolvedAddress;
@@ -118,14 +140,21 @@ contract NameNFT is ERC721, ReentrancyGuard {
     /// @param feeLen3_ Annual registration/renewal fee for 3-byte labels (in wei).
     /// @param feeLen4_ Annual registration/renewal fee for 4-byte labels (in wei).
     /// @param defaultFee_ Annual registration/renewal fee for 5+ byte labels (in wei).
+    /// @param cfaForwarder_ Superfluid CFAv1Forwarder address (address(0) when Superfluid is disabled).
+    /// @param superToken_ SuperToken streamed to FEE_VAULT (address(0) to use upfront native fee transfers).
     constructor(
         string memory tld_,
         uint256 feeLen1_,
         uint256 feeLen2_,
         uint256 feeLen3_,
         uint256 feeLen4_,
-        uint256 defaultFee_
+        uint256 defaultFee_,
+        address cfaForwarder_,
+        address superToken_
     ) {
+        if (superToken_ != address(0) && cfaForwarder_ == address(0)) {
+            revert InvalidSuperfluidConfig();
+        }
         bytes memory normalized = _validateAndNormalize(bytes(tld_));
         tld = string(normalized);
         DENS_NODE = keccak256(abi.encodePacked(bytes32(0), keccak256(normalized)));
@@ -134,6 +163,8 @@ contract NameNFT is ERC721, ReentrancyGuard {
         FEE_LEN3 = feeLen3_;
         FEE_LEN4 = feeLen4_;
         DEFAULT_FEE = defaultFee_;
+        CFA_FORWARDER = ICFAv1Forwarder(cfaForwarder_);
+        SUPER_TOKEN = superToken_;
     }
 
     /*//////////////////////////////////////////////////////////////
@@ -148,8 +179,9 @@ contract NameNFT is ERC721, ReentrancyGuard {
         return "DENS";
     }
 
-    /// @dev Blocks transfers of inactive tokens, but allows mint (from==0) and burn (to==0)
-    /// This matches ENS behavior: expired names cannot be traded
+    /// @dev Blocks transfers of inactive tokens, but allows mint (from==0) and burn (to==0).
+    ///      On Superfluid chains, updates `requiredFlowRate` for top-level domains and enforces
+    ///      that the recipient streams at least their new total required flow rate to `FEE_VAULT`.
     function _beforeTokenTransfer(address from, address to, uint256 tokenId)
         internal
         virtual
@@ -158,6 +190,24 @@ contract NameNFT is ERC721, ReentrancyGuard {
         // Allow mint and burn, block transfers of inactive tokens
         if (from != address(0) && to != address(0)) {
             if (!_isActive(tokenId)) revert Expired();
+        }
+
+        if (SUPER_TOKEN != address(0) && from != to) {
+            NameRecord storage record = records[tokenId];
+            if (record.parent == 0) {
+                int96 rate = getFlowRate(bytes(record.label).length);
+                if (from != address(0)) {
+                    requiredFlowRate[from] -= rate;
+                }
+                if (to != address(0)) {
+                    int96 newRequired = requiredFlowRate[to] + rate;
+                    requiredFlowRate[to] = newRequired;
+                    _ensureFlowRate(to, newRequired);
+                }
+                if (from != address(0) && to != address(0)) {
+                    _tryReduceFlowRate(from, requiredFlowRate[from]);
+                }
+            }
         }
     }
 
@@ -199,15 +249,19 @@ contract NameNFT is ERC721, ReentrancyGuard {
             ? fullName
             : string.concat(_truncateUTF8(fullName, 17), "...");
 
-        // Build attributes with expiry info for marketplace compatibility
+        // Build attributes with expiry/billing info for marketplace compatibility
         string memory attributes;
         if (record.parent == 0) {
-            // Top-level name: show expiry
-            attributes = string.concat(
-                ',"attributes":[{"trait_type":"Expires","display_type":"date","value":',
-                uint256(record.expiresAt).toString(),
-                "}]"
-            );
+            if (SUPER_TOKEN != address(0)) {
+                attributes = ',"attributes":[{"trait_type":"Billing","value":"Superfluid Stream"}]';
+            } else {
+                // Top-level name: show expiry
+                attributes = string.concat(
+                    ',"attributes":[{"trait_type":"Expires","display_type":"date","value":',
+                    uint256(record.expiresAt).toString(),
+                    "}]"
+                );
+            }
         } else {
             // Subdomain: no direct expiry
             attributes = ',"attributes":[{"trait_type":"Type","value":"Subdomain"}]';
@@ -265,14 +319,16 @@ contract NameNFT is ERC721, ReentrancyGuard {
         nonReentrant
         returns (uint256 tokenId)
     {
-        uint256 fee = getFee(bytes(label).length);
         bytes memory normalized = _validateAndNormalize(bytes(label));
-
         tokenId = uint256(keccak256(abi.encodePacked(DENS_NODE, keccak256(normalized))));
-        uint256 premium = getPremium(tokenId);
-        uint256 total = fee + premium;
 
-        if (msg.value < total) revert InsufficientFee();
+        uint256 total;
+        if (SUPER_TOKEN == address(0)) {
+            uint256 fee = getFee(bytes(label).length);
+            uint256 premium = getPremium(tokenId);
+            total = fee + premium;
+            if (msg.value < total) revert InsufficientFee();
+        }
 
         bytes32 commitment = keccak256(abi.encode(normalized, msg.sender, secret));
         uint256 committedAt = commitments[commitment];
@@ -321,6 +377,7 @@ contract NameNFT is ERC721, ReentrancyGuard {
     //////////////////////////////////////////////////////////////*/
 
     function renew(uint256 tokenId) public payable nonReentrant {
+        if (SUPER_TOKEN != address(0)) revert StreamingModeActive();
         NameRecord storage record = records[tokenId];
         if (bytes(record.label).length == 0) revert TokenDoesNotExist();
         if (record.parent != 0) revert Unauthorized();
@@ -343,12 +400,41 @@ contract NameNFT is ERC721, ReentrancyGuard {
         }
     }
 
+    /// @notice Voluntarily release a top-level domain, burning the NFT and freeing the label.
+    /// @dev On Superfluid chains, decrements `requiredFlowRate[msg.sender]` (even if the stream is
+    ///      currently underfunded) and best-effort lowers the stream if NameNFT has operator permission.
+    function release(uint256 tokenId) external nonReentrant {
+        NameRecord storage record = records[tokenId];
+        if (bytes(record.label).length == 0) revert TokenDoesNotExist();
+        if (record.parent != 0) revert Unauthorized();
+        if (ownerOf(tokenId) != msg.sender) revert Unauthorized();
+
+        _burn(tokenId);
+        if (primaryName[msg.sender] == tokenId) delete primaryName[msg.sender];
+        recordVersion[tokenId]++;
+        record.epoch++;
+        record.label = "";
+        record.expiresAt = 0;
+
+        emit NameReleased(tokenId, msg.sender);
+
+        if (SUPER_TOKEN != address(0)) {
+            _tryReduceFlowRate(msg.sender, requiredFlowRate[msg.sender]);
+        }
+    }
+
     function isExpired(uint256 tokenId) public view returns (bool) {
-        uint64 exp = records[tokenId].expiresAt;
+        NameRecord storage record = records[tokenId];
+        if (SUPER_TOKEN != address(0)) {
+            if (bytes(record.label).length == 0 || record.parent != 0) return false;
+            return !_isActive(tokenId);
+        }
+        uint64 exp = record.expiresAt;
         return exp != 0 && block.timestamp > exp + GRACE_PERIOD;
     }
 
     function inGracePeriod(uint256 tokenId) public view returns (bool) {
+        if (SUPER_TOKEN != address(0)) return false;
         uint64 exp = records[tokenId].expiresAt;
         return exp != 0 && block.timestamp > exp && block.timestamp <= exp + GRACE_PERIOD;
     }
@@ -637,6 +723,10 @@ contract NameNFT is ERC721, ReentrancyGuard {
                             FEE MANAGEMENT
     //////////////////////////////////////////////////////////////*/
 
+    function isStreamingEnabled() public view returns (bool) {
+        return SUPER_TOKEN != address(0);
+    }
+
     function getFee(uint256 length) public view returns (uint256) {
         if (length == 1) return FEE_LEN1;
         if (length == 2) return FEE_LEN2;
@@ -645,7 +735,16 @@ contract NameNFT is ERC721, ReentrancyGuard {
         return DEFAULT_FEE;
     }
 
+    /// @notice Required Superfluid flow rate (wei/sec) for a top-level label of `length` UTF-8 bytes.
+    function getFlowRate(uint256 length) public view returns (int96) {
+        uint256 fee = getFee(length);
+        if (fee == 0) return 0;
+        uint256 rate = (fee + REGISTRATION_PERIOD - 1) / REGISTRATION_PERIOD;
+        return int96(int256(rate));
+    }
+
     function getPremium(uint256 tokenId) public view returns (uint256) {
+        if (SUPER_TOKEN != address(0)) return 0;
         NameRecord storage record = records[tokenId];
         if (bytes(record.label).length == 0 || record.parent != 0) return 0;
 
@@ -677,19 +776,23 @@ contract NameNFT is ERC721, ReentrancyGuard {
         }
 
         NameRecord storage existing = records[tokenId];
-        uint64 newEpoch = 1;
+        uint64 newEpoch = existing.epoch + 1;
 
         if (bytes(existing.label).length > 0) {
             if (parentId == 0) {
-                // Top-level: must be expired past grace
-                if (block.timestamp <= existing.expiresAt + GRACE_PERIOD) {
-                    revert AlreadyRegistered();
+                if (SUPER_TOKEN != address(0)) {
+                    // Streaming mode: expired as soon as the owner's stream drops below requiredFlowRate
+                    if (_isActive(tokenId)) revert AlreadyRegistered();
+                } else {
+                    // Upfront mode: must be expired past grace
+                    if (block.timestamp <= existing.expiresAt + GRACE_PERIOD) {
+                        revert AlreadyRegistered();
+                    }
                 }
             }
             // Subdomain overwrites: parent owner can always reclaim (checked above)
             // Stale subdomains can also be overwritten by new parent owner
 
-            newEpoch = existing.epoch + 1;
             address oldOwner = ownerOf(tokenId); // Safe: _burn allows burning inactive tokens
             _burn(tokenId);
             if (primaryName[oldOwner] == tokenId) delete primaryName[oldOwner];
@@ -699,7 +802,9 @@ contract NameNFT is ERC721, ReentrancyGuard {
         records[tokenId] = NameRecord({
             label: string(normalized),
             parent: parentId,
-            expiresAt: parentId == 0 ? uint64(block.timestamp + REGISTRATION_PERIOD) : 0,
+            expiresAt: (parentId == 0 && SUPER_TOKEN == address(0))
+                ? uint64(block.timestamp + REGISTRATION_PERIOD)
+                : 0,
             epoch: newEpoch,
             parentEpoch: parentId == 0 ? 0 : records[parentId].epoch
         });
@@ -861,9 +966,36 @@ contract NameNFT is ERC721, ReentrancyGuard {
             if (record.parentEpoch != records[record.parent].epoch) return false;
             return _isActiveWithDepth(record.parent, depth + 1);
         }
+        if (SUPER_TOKEN != address(0)) {
+            address currentOwner = ownerOf(tokenId);
+            return CFA_FORWARDER.getFlowrate(SUPER_TOKEN, currentOwner, FEE_VAULT)
+                >= requiredFlowRate[currentOwner];
+        }
         // ENS-like: active only until expiresAt (not through grace)
         // Grace period is for renewal only, not transfers/resolver writes
         return block.timestamp <= record.expiresAt;
+    }
+
+    function _ensureFlowRate(address account, int96 minRequired) internal {
+        if (minRequired <= 0) return;
+        if (CFA_FORWARDER.getFlowrate(SUPER_TOKEN, account, FEE_VAULT) >= minRequired) return;
+
+        try CFA_FORWARDER.setFlowrateFrom(SUPER_TOKEN, account, FEE_VAULT, minRequired) returns (
+            bool ok
+        ) {
+            if (!ok || CFA_FORWARDER.getFlowrate(SUPER_TOKEN, account, FEE_VAULT) < minRequired) {
+                revert InsufficientFlowRate();
+            }
+        } catch {
+            revert InsufficientFlowRate();
+        }
+    }
+
+    function _tryReduceFlowRate(address account, int96 newRequired) internal {
+        int96 current = CFA_FORWARDER.getFlowrate(SUPER_TOKEN, account, FEE_VAULT);
+        if (current <= newRequired) return;
+        try CFA_FORWARDER.setFlowrateFrom(SUPER_TOKEN, account, FEE_VAULT, newRequired) {}
+        catch {}
     }
 
     function _buildFullName(uint256 tokenId) internal view returns (string memory) {

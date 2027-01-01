@@ -22,7 +22,9 @@ contract Create3FactoryTest is Test {
     {
         return abi.encodePacked(
             type(NameNFT).creationCode,
-            abi.encode(tld, 0.5 ether, 0.1 ether, 0.05 ether, 0.01 ether, defaultFee)
+            abi.encode(
+                tld, 0.5 ether, 0.1 ether, 0.05 ether, 0.01 ether, defaultFee, address(0), address(0)
+            )
         );
     }
 

@@ -9,7 +9,7 @@ A simple, ownerless namespace on Avalanche for `.avax` names (**Decent Name Serv
 DeNS is an ownerless, non-upgradeable fork of [wei-names](https://github.com/z0r0z/wei-names) designed for sustainable public infrastructure:
 
 - **No owner.** wei-names has an `Ownable` admin who can change fees and withdraw funds arbitrarily. DeNS has **no owner, no admin, and no upgrade path** — the rules and fee schedule are fixed at deployment.
-- **Fees fund maintenance via a Safe vault.** Registration, expiry premium, and renewal fees use a fixed, immutable length-based schedule (shorter names cost more to deter squatting) and are transferred immediately on payment to the Safe vault (`0x88715A25CB8B2f4A6b6B0a4Bf1E2f4B700dd6484`) to cover ongoing maintenance costs (gateway, RPC, and infrastructure). The contract itself holds no balance and has no `withdraw()` function.
+- **Fees fund maintenance via a Safe vault (Superfluid streaming or direct transfer).** Registration and renewal fees use a fixed, immutable length-based schedule (shorter names cost more to deter squatting) routed to the Safe vault (`0x88715A25CB8B2f4A6b6B0a4Bf1E2f4B700dd6484`) to cover ongoing maintenance costs (gateway, RPC, and infrastructure). On Superfluid-supported EVM chains (`SUPER_TOKEN != address(0)`), owners stream SuperTokens directly to the Safe vault via `CFAv1Forwarder` (`0xcfA132E353cB4E398080B9700609bb008eceB125`) and domains expire immediately if their stream stops; on other chains (`SUPER_TOKEN == address(0)`), upfront native fees are forwarded immediately on payment. The contract itself holds no balance and has no `withdraw()` function.
 
 The result is transparent, immutable naming infrastructure with fixed rules nobody can change and predictable maintenance funding.
 
@@ -22,7 +22,7 @@ The result is transparent, immutable naming infrastructure with fixed rules nobo
 | `DeNSUniversalResolver.sol` | [`0xD658…1564`](https://snowtrace.io/address/0xD658131FFB6D732335d37f199374289F1b31564F) | [`0xD658…1564`](https://testnet.snowtrace.io/address/0xD658131FFB6D732335d37f199374289F1b31564F) |
 | `HumanRegistrar.sol` | [`0xA428…330A`](https://snowtrace.io/address/0xA4283D56f523d05bBd46e483f7861d6D10Cb330A) | [`0xAA6C…E870`](https://testnet.snowtrace.io/address/0xAA6C81c54ecA32e1949b9Ff80eAC21D03261E870) |
 
-`NameNFT`'s constructor takes `(tld_, feeLen1_, feeLen2_, feeLen3_, feeLen4_, defaultFee_)`; `SubdomainRegistrar`'s constructor takes the deployed `NameNFT` address. Deployments use `CREATE3` via `Create3Factory` (itself deployed via Safe Singleton Factory).
+`NameNFT`'s constructor takes `(tld_, feeLen1_, feeLen2_, feeLen3_, feeLen4_, defaultFee_, cfaForwarder_, superToken_)`; `SubdomainRegistrar`'s constructor takes the deployed `NameNFT` address. Deployments use `CREATE3` via `Create3Factory` (itself deployed via Safe Singleton Factory).
 
 **Dapp:** [`ethic.domains`](https://ethic.domains) — source at `dapp/deNS.html` (a single self-contained, network-aware HTML file).
 
@@ -110,7 +110,9 @@ All fee parameters are `constant`. There are no admin-settable fee variables, so
 |---|---|---|
 | `DENS_NODE` | `namehash(tld)` (`0x2ba6...ca9b` for `"avax"`) | Immutable namehash of the configured TLD |
 | `tld` | `"avax"` (default) | Normalized TLD label set at deployment |
-| `FEE_VAULT` | `0x88715A25CB8B2f4A6b6B0a4Bf1E2f4B700dd6484` | Safe vault receiving all domain fees for maintenance costs |
+| `FEE_VAULT` | `0x88715A25CB8B2f4A6b6B0a4Bf1E2f4B700dd6484` | Safe vault receiving all domain fees (streamed or transferred) for maintenance costs |
+| `CFA_FORWARDER` | `0xcfA132E353cB4E398080B9700609bb008eceB125` (or `address(0)`) | Immutable Superfluid `CFAv1Forwarder` address on Superfluid-enabled chains |
+| `SUPER_TOKEN` | Chain native SuperToken (or `address(0)`) | Immutable SuperToken streamed to `FEE_VAULT` (`address(0)` = upfront native transfers) |
 | `MAX_LABEL_LENGTH` | 255 bytes | Maximum label byte length |
 | `MIN_LABEL_LENGTH` | 1 byte | Minimum label byte length |
 | `MIN_COMMITMENT_AGE` | 60 seconds | Minimum wait before reveal |
@@ -131,7 +133,7 @@ All fee parameters are `constant`. There are no admin-settable fee variables, so
 
 ## Constructor
 
-`NameNFT` takes `(string memory tld_, uint256 feeLen1_, uint256 feeLen2_, uint256 feeLen3_, uint256 feeLen4_, uint256 defaultFee_)` so the exact same contract source can be deployed for any TLD and native-token fee schedule. There is **no owner** to initialize and no privileged deployer state — `tld`, `DENS_NODE`, and all five fee tiers are fixed permanently at deployment.
+`NameNFT` takes `(string memory tld_, uint256 feeLen1_, uint256 feeLen2_, uint256 feeLen3_, uint256 feeLen4_, uint256 defaultFee_, address cfaForwarder_, address superToken_)` so the exact same contract source can be deployed for any TLD, native-token fee schedule, and optional Superfluid streaming mode (`superToken_ != address(0)`). There is **no owner** to initialize and no privileged deployer state — all parameters are fixed permanently at deployment.
 
 ---
 
@@ -219,11 +221,14 @@ The fee is keyed on `bytes(label).length` (UTF-8 byte length, not character coun
 Key differences from wei-names:
 
 - **The schedule cannot change after deployment.** Every tier is an `immutable` set in the constructor. There is no `setDefaultFee`, no `setLengthFees`, and no contract owner.
-- **Fees go directly to the Safe vault for maintenance costs.** On every `reveal()` and `renew()`, the exact fee (plus any expiry premium on `reveal()`) is transferred immediately to the Safe vault at `0x88715A25CB8B2f4A6b6B0a4Bf1E2f4B700dd6484` (`FEE_VAULT`) to fund ongoing maintenance costs (infrastructure, gateway, RPC, and upkeep), and any overpayment is refunded to `msg.sender`. The contract itself holds no balance and has no `withdraw()` function.
+- **Fees go directly to the Safe vault for maintenance costs.**
+  - **Superfluid-enabled chains (`SUPER_TOKEN != address(0)`):** Domain owners stream `SUPER_TOKEN` directly to `FEE_VAULT` (`0x88715A25CB8B2f4A6b6B0a4Bf1E2f4B700dd6484`) at an aggregate flow rate of at least `requiredFlowRate[owner]` (sum of `getFlowRate(length) = ceil(getFee(length) / 365 days)` across all top-level domains held by `owner`). On `reveal()` or transfer, `NameNFT` accepts an already-sufficient stream or automatically adjusts it via `CFAv1Forwarder.setFlowrateFrom` if the user granted flow-operator permission (`CFAv1Forwarder.grantPermissions(SUPER_TOKEN, address(NameNFT))`). If an owner's stream stops or drops below `requiredFlowRate[owner]`, their domains immediately stop resolving and become available for re-registration. Owners can call `release(tokenId)` to drop a single domain cleanly and lower their `requiredFlowRate` (and stream, if operator permission is granted).
+  - **Non-Superfluid chains (`SUPER_TOKEN == address(0)`):** On every `reveal()` and `renew()`, the exact fee (plus any expiry premium on `reveal()`) is transferred immediately to `FEE_VAULT` (`0x88715A25CB8B2f4A6b6B0a4Bf1E2f4B700dd6484`) to fund ongoing maintenance costs, and any overpayment is refunded to `msg.sender`.
+  - In both modes, the contract itself holds no balance and has no `withdraw()` function.
 
 ### Renewal Fee
 
-Renewal costs the same length-based fee as registration. No premium is charged on renewal. Renewal fees are forwarded immediately to the Safe vault (`FEE_VAULT`) for maintenance costs in the same way.
+On non-Superfluid chains, renewal costs the same length-based fee as registration (no premium) and is forwarded immediately to `FEE_VAULT`. On Superfluid-enabled chains, domains stay active continuously while the owner's stream runs (`renew()` reverts with `StreamingModeActive()`).
 
 ---
 

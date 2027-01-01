@@ -93,7 +93,9 @@ abstract contract DeNSPostsBase is Test {
     event PostRemoved(uint256 indexed tokenId, bytes32 indexed postHash, address indexed author);
 
     function setUp() public virtual {
-        nft = new NameNFT("avax", 0.5 ether, 0.1 ether, 0.05 ether, 0.01 ether, 0.0005 ether);
+        nft = new NameNFT(
+            "avax", 0.5 ether, 0.1 ether, 0.05 ether, 0.01 ether, 0.0005 ether, address(0), address(0)
+        );
         posts = new DeNSPosts(IDeNSPostsNameNFT(address(nft)));
         vm.deal(alice, 100 ether);
         vm.deal(bob, 100 ether);

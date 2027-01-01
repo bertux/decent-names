@@ -33,8 +33,31 @@ export const densAbi = [
         type: 'uint256',
         internalType: 'uint256',
       },
+      {
+        name: 'cfaForwarder_',
+        type: 'address',
+        internalType: 'address',
+      },
+      {
+        name: 'superToken_',
+        type: 'address',
+        internalType: 'address',
+      },
     ],
     stateMutability: 'nonpayable',
+  },
+  {
+    type: 'function',
+    name: 'CFA_FORWARDER',
+    inputs: [],
+    outputs: [
+      {
+        name: '',
+        type: 'address',
+        internalType: 'contract ICFAv1Forwarder',
+      },
+    ],
+    stateMutability: 'view',
   },
   {
     type: 'function',
@@ -52,6 +75,19 @@ export const densAbi = [
   {
     type: 'function',
     name: 'FEE_VAULT',
+    inputs: [],
+    outputs: [
+      {
+        name: '',
+        type: 'address',
+        internalType: 'address',
+      },
+    ],
+    stateMutability: 'view',
+  },
+  {
+    type: 'function',
+    name: 'SUPER_TOKEN',
     inputs: [],
     outputs: [
       {
@@ -333,6 +369,25 @@ export const densAbi = [
   },
   {
     type: 'function',
+    name: 'getFlowRate',
+    inputs: [
+      {
+        name: 'length',
+        type: 'uint256',
+        internalType: 'uint256',
+      },
+    ],
+    outputs: [
+      {
+        name: '',
+        type: 'int96',
+        internalType: 'int96',
+      },
+    ],
+    stateMutability: 'view',
+  },
+  {
+    type: 'function',
     name: 'getFullName',
     inputs: [
       {
@@ -465,6 +520,19 @@ export const densAbi = [
         internalType: 'uint256',
       },
     ],
+    outputs: [
+      {
+        name: '',
+        type: 'bool',
+        internalType: 'bool',
+      },
+    ],
+    stateMutability: 'view',
+  },
+  {
+    type: 'function',
+    name: 'isStreamingEnabled',
+    inputs: [],
     outputs: [
       {
         name: '',
@@ -686,6 +754,19 @@ export const densAbi = [
   },
   {
     type: 'function',
+    name: 'release',
+    inputs: [
+      {
+        name: 'tokenId',
+        type: 'uint256',
+        internalType: 'uint256',
+      },
+    ],
+    outputs: [],
+    stateMutability: 'nonpayable',
+  },
+  {
+    type: 'function',
     name: 'renew',
     inputs: [
       {
@@ -696,6 +777,25 @@ export const densAbi = [
     ],
     outputs: [],
     stateMutability: 'payable',
+  },
+  {
+    type: 'function',
+    name: 'requiredFlowRate',
+    inputs: [
+      {
+        name: '',
+        type: 'address',
+        internalType: 'address',
+      },
+    ],
+    outputs: [
+      {
+        name: '',
+        type: 'int96',
+        internalType: 'int96',
+      },
+    ],
+    stateMutability: 'view',
   },
   {
     type: 'function',
@@ -1223,6 +1323,25 @@ export const densAbi = [
   },
   {
     type: 'event',
+    name: 'NameReleased',
+    inputs: [
+      {
+        name: 'tokenId',
+        type: 'uint256',
+        indexed: true,
+        internalType: 'uint256',
+      },
+      {
+        name: 'owner',
+        type: 'address',
+        indexed: true,
+        internalType: 'address',
+      },
+    ],
+    anonymous: false,
+  },
+  {
+    type: 'event',
     name: 'NameRenewed',
     inputs: [
       {
@@ -1386,12 +1505,22 @@ export const densAbi = [
   },
   {
     type: 'error',
+    name: 'InsufficientFlowRate',
+    inputs: [],
+  },
+  {
+    type: 'error',
     name: 'InvalidLength',
     inputs: [],
   },
   {
     type: 'error',
     name: 'InvalidName',
+    inputs: [],
+  },
+  {
+    type: 'error',
+    name: 'InvalidSuperfluidConfig',
     inputs: [],
   },
   {
@@ -1407,6 +1536,11 @@ export const densAbi = [
   {
     type: 'error',
     name: 'Reentrancy',
+    inputs: [],
+  },
+  {
+    type: 'error',
+    name: 'StreamingModeActive',
     inputs: [],
   },
   {

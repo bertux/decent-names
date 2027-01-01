@@ -1,8 +1,10 @@
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.30;
 
-import {Script, console} from "forge-std/Script.sol";
+import {console} from "forge-std/Script.sol";
+import {Create3Factory} from "../src/Create3Factory.sol";
 import {HumanRegistrar, IZKPassportVerifier, ISubdomainRegistrar} from "../src/HumanRegistrar.sol";
+import {Create3Deployer} from "./Create3Deployer.sol";
 
 interface INameOps {
     function computeId(string calldata fullName) external view returns (uint256);
@@ -28,8 +30,7 @@ interface IRegistrarConfig {
 ///           forge script script/DeployHumanRegistrar.s.sol --rpc-url fuji --account <keystore> --password-file <file> --broadcast --verify
 ///         Simulate first (no key, no broadcast):
 ///           forge script script/DeployHumanRegistrar.s.sol --rpc-url fuji --sender <deployer>
-contract DeployHumanRegistrar is Script {
-    bytes32 public constant DEPLOY_SALT = keccak256("growecosystems");
+contract DeployHumanRegistrar is Create3Deployer {
     // zkPassport verifier — same deterministic address on Avalanche mainnet, Fuji and Base.
     address constant VERIFIER = 0x1D000001000EFD9a6371f4d90bB8920D5431c0D8;
     // Decent Name Service on Fuji (NameNFT shares its mainnet address).
@@ -48,8 +49,22 @@ contract DeployHumanRegistrar is Script {
 
         vm.startBroadcast();
 
-        hr = new HumanRegistrar{salt: DEPLOY_SALT}(
-            IZKPassportVerifier(VERIFIER), ISubdomainRegistrar(REGISTRAR), humanId, hrDomain, allowDevMode
+        Create3Factory factory = _ensureFactory();
+        hr = HumanRegistrar(
+            _deployCreate3(
+                factory,
+                "HumanRegistrar",
+                abi.encodePacked(
+                    type(HumanRegistrar).creationCode,
+                    abi.encode(
+                        IZKPassportVerifier(VERIFIER),
+                        ISubdomainRegistrar(REGISTRAR),
+                        humanId,
+                        hrDomain,
+                        allowDevMode
+                    )
+                )
+            )
         );
 
         if (!deployOnly) {
@@ -64,6 +79,7 @@ contract DeployHumanRegistrar is Script {
 
         vm.stopBroadcast();
 
+        console.log("Create3Factory    :", address(factory));
         console.log("HumanRegistrar    :", address(hr));
         console.log("domain            :", hrDomain);
         console.log("allowDevMode      :", allowDevMode);

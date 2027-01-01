@@ -1,8 +1,10 @@
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.30;
 
-import {Script, console} from "forge-std/Script.sol";
+import {console} from "forge-std/Script.sol";
+import {Create3Factory} from "../src/Create3Factory.sol";
 import {DeNSPosts, IDeNSPostsNameNFT} from "../src/DeNSPosts.sol";
+import {Create3Deployer} from "./Create3Deployer.sol";
 
 /// @notice Deploys the ownerless, storage-free DeNS posts event log.
 /// @dev NameNFT lives at the same address on Avalanche mainnet and Fuji.
@@ -10,13 +12,12 @@ import {DeNSPosts, IDeNSPostsNameNFT} from "../src/DeNSPosts.sol";
 /// Usage:
 ///   forge script script/DeployDeNSPosts.s.sol --rpc-url fuji --account <account> --broadcast --verify
 ///   forge script script/DeployDeNSPosts.s.sol --rpc-url main --account <account> --broadcast --verify
-contract DeployDeNSPosts is Script {
+contract DeployDeNSPosts is Create3Deployer {
     error UnsupportedChain(uint256 chainId);
     error UnexpectedNameNftCodehash(bytes32 actual, bytes32 expected);
 
     uint256 internal constant AVALANCHE = 43114;
     uint256 internal constant FUJI = 43113;
-    bytes32 public constant DEPLOY_SALT = keccak256("growecosystems");
     address public constant NAME_NFT = 0x9D51D507BC7264d4fE8Ad1cf7Fe191933A0a81d6;
     bytes32 internal constant AVALANCHE_NAME_NFT_CODEHASH =
         0xb0e20c7e72a371b06d4456cc5056ea06ab2366da03f8cf49698a1f956e60b068;
@@ -44,9 +45,17 @@ contract DeployDeNSPosts is Script {
         validateDeploymentTarget();
 
         vm.startBroadcast();
-        posts = new DeNSPosts{salt: DEPLOY_SALT}(IDeNSPostsNameNFT(NAME_NFT));
+        Create3Factory factory = _ensureFactory();
+        posts = DeNSPosts(
+            _deployCreate3(
+                factory,
+                "DeNSPosts",
+                abi.encodePacked(type(DeNSPosts).creationCode, abi.encode(IDeNSPostsNameNFT(NAME_NFT)))
+            )
+        );
         vm.stopBroadcast();
 
+        console.log("Create3Factory:", address(factory));
         console.log("DeNSPosts:", address(posts));
         console.log("posts authorized against NameNFT:", address(posts.dens()));
     }

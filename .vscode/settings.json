@@ -1,0 +1,12 @@
+{
+    "wake.compiler.solc.remappings": [
+        "@solady/=lib/solady/",
+        "@soledge/=lib/soledge/",
+        "@forge/=lib/forge-std/src/",
+        "lib/solady/:forge-std/=lib/solady/test/utils/forge-std/",
+        "lib/soledge/:forge-std/=lib/soledge/test/utils/forge-std/",
+        "forge-std/=lib/forge-std/src/",
+        "solady/=lib/solady/src/",
+        "soledge/=lib/soledge/src/"
+    ]
+}

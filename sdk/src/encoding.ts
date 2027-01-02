@@ -263,13 +263,13 @@ export function decodeString(data: string): string | null {
 
 // --- web3:// pointers (ERC-6821 `contentcontract`) ---------------------------
 //
-// A `.gwei` name can host its website in a smart contract instead of on IPFS or Swarm. That pointer
+// A `.avax` name can host its website in a smart contract instead of on IPFS or Swarm. That pointer
 // lives in the `contentcontract` text record as an ERC-3770 chain-specific address, which is what
 // ERC-6821 specifies for resolving a name to a web3:// contract.
 
 /** Chains a `contentcontract` record may name, by ERC-3770 short name. */
-export const WEB3_CHAINS: Record<string, number> = { eth: 1, sep: 11155111 }
-const CHAIN_SHORT: Record<number, string> = { 1: 'eth', 11155111: 'sep' }
+export const WEB3_CHAINS: Record<string, number> = { avax: 43114, fuji: 43113 }
+const CHAIN_SHORT: Record<number, string> = { 43114: 'avax', 43113: 'fuji' }
 
 export interface Web3Pointer {
   chainId: number
@@ -304,7 +304,7 @@ export function parseWeb3Url(input: string): Web3Pointer | null {
   if (!/^0x[0-9a-fA-F]{40}$/.test(address)) {
     throw new Error('web3:// URL must name a contract address (0x + 40 hex characters).')
   }
-  let chainId = 1
+  let chainId = 43114
   if (chain !== undefined) {
     if (!/^\d+$/.test(chain)) throw new Error(`Unsupported chain "${chain}" in web3:// URL.`)
     chainId = Number(chain)
@@ -316,7 +316,7 @@ export function parseWeb3Url(input: string): Web3Pointer | null {
   return { chainId, address: address.toLowerCase() as `0x${string}` }
 }
 
-/** Format a pointer as the ERC-3770 string stored in `contentcontract` (e.g. `eth:0x…`). */
+/** Format a pointer as the ERC-3770 string stored in `contentcontract` (e.g. `avax:0x…`). */
 export function formatContentContract(pointer: Web3Pointer): string {
   const short = CHAIN_SHORT[pointer.chainId]
   if (!short) throw new Error(`Unsupported chain ${pointer.chainId}.`)
@@ -327,13 +327,13 @@ export function formatContentContract(pointer: Web3Pointer): string {
 }
 
 /**
- * Parse a stored `contentcontract` record. Accepts an ERC-3770 address (`eth:0x…`) or a bare
+ * Parse a stored `contentcontract` record. Accepts an ERC-3770 address (`avax:0x…`) or a bare
  * address, which ERC-6821 reads as mainnet. Returns null for an unset or unusable record.
  */
 export function parseContentContract(record: string | null | undefined): Web3Pointer | null {
   const m = /^(?:([a-z0-9-]+):)?(0x[0-9a-fA-F]{40})$/.exec((record ?? '').trim())
   if (!m) return null
-  const chainId = m[1] ? WEB3_CHAINS[m[1].toLowerCase()] : 1
+  const chainId = m[1] ? WEB3_CHAINS[m[1].toLowerCase()] : 43114
   if (!chainId) return null
   return { chainId, address: m[2].toLowerCase() as `0x${string}` }
 }

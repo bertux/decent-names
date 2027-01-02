@@ -1,5 +1,5 @@
 // Builds card-font.js, the pixel font the link-preview cards are drawn with (share-card.js): a subset
-// of GNU Unifont (SIL OFL 1.1, see card-font.LICENSE) covering the scripts .gwei names and bios are
+// of GNU Unifont (SIL OFL 1.1, see card-font.LICENSE) covering the scripts .avax names and bios are
 // likely to use, emoji included. Run it by hand when the subset changes; nothing fetches it at build
 // or deploy time.
 //

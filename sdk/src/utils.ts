@@ -1,37 +1,37 @@
 /**
- * Check if a string is a .gwei name.
+ * Check if a string is a .avax name.
  */
-export function isGwei(value: string): boolean {
+export function isAvax(value: string): boolean {
   if (!value || typeof value !== 'string') return false
-  return value.toLowerCase().endsWith('.gwei')
+  return value.toLowerCase().endsWith('.avax')
 }
 
 /**
- * Check if a string is a valid Ethereum address.
+ * Check if a string is a valid Avalanche address.
  */
 export function isAddress(value: string): boolean {
   return /^0x[a-fA-F0-9]{40}$/.test(value)
 }
 
 /**
- * Normalize a .gwei name: lowercase, trim, ensure .gwei suffix.
- * Returns the full name with .gwei suffix.
+ * Normalize a .avax name: lowercase, trim, ensure .avax suffix.
+ * Returns the full name with .avax suffix.
  */
 export function normalizeName(name: string): string {
   let normalized = name.toLowerCase().trim()
-  if (!normalized.endsWith('.gwei')) {
-    normalized += '.gwei'
+  if (!normalized.endsWith('.avax')) {
+    normalized += '.avax'
   }
   return normalized
 }
 
 /**
- * Extract the label from a .gwei name.
- * e.g. "alice.gwei" → "alice"
+ * Extract the label from a .avax name.
+ * e.g. "alice.avax" → "alice"
  */
 export function parseLabel(name: string): string {
   const normalized = name.toLowerCase().trim()
-  if (normalized.endsWith('.gwei')) {
+  if (normalized.endsWith('.avax')) {
     return normalized.slice(0, -5)
   }
   return normalized

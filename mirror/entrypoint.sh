@@ -1,6 +1,6 @@
 #!/bin/bash
 # The Docker image's entry point: start the container's IPFS node (set up on first run), wait for its
-# API, then run gwei-mirror against it. Arguments go to gwei-mirror. If either process stops, so does
+# API, then run dens-mirror against it. Arguments go to dens-mirror. If either process stops, so does
 # the container, and Docker's restart policy brings both back.
 set -euo pipefail
 if [ ! -f "$IPFS_PATH/config" ]; then
@@ -17,7 +17,7 @@ for _ in $(seq 1 120); do
   kill -0 "$daemon" 2> /dev/null || { echo "the IPFS node failed to start" >&2; exit 1; }
   sleep 1
 done
-node /app/mirror/gwei-mirror.mjs --ipfs http://127.0.0.1:5001 "$@" &
+node /app/mirror/dens-mirror.mjs --ipfs http://127.0.0.1:5001 "$@" &
 mirror=$!
 trap 'kill -TERM "$daemon" "$mirror" 2> /dev/null' TERM INT
 status=0

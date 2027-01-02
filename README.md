@@ -1,45 +1,45 @@
 <p align="center">
-  <img src="./gns-icon.svg" alt="GNS" width="64" height="64">
+  <img src="./dens-icon.svg" alt="DeNS" width="64" height="64">
 </p>
 
-# Gwei Name Service (GNS)
+# Decent Name Service (DeNS)
 
-A simple, ownerless namespace on Ethereum named after **gwei** — the unit Ethereum gas is priced in.
+A simple, ownerless namespace on Avalanche for `.avax` names (**Decent Name Service**).
 
-GNS is an ownerless, neutral fork of [wei-names](https://github.com/z0r0z/wei-names). It keeps everything that made wei-names good and removes the two things that made it un-neutral:
+DeNS is an ownerless, neutral fork of [wei-names](https://github.com/z0r0z/wei-names). It keeps everything that made wei-names good and removes the two things that made it un-neutral:
 
-- **No owner.** wei-names has an `Ownable` admin who can change fees and withdraw the contract's ETH. GNS has **no owner, no admin, and no upgrade path** — there is nothing to rug.
-- **Fees are burned, not collected.** Registration/renewal still cost a *fixed*, length-based fee (the same anti-squat schedule wei-names uses — shorter names cost more), but that ETH is **locked in the contract forever** — there is no `withdraw()`, so nobody profits. Like the EIP-1559 base fee, every `.gwei` registration simply burns ETH.
+- **No owner.** wei-names has an `Ownable` admin who can change fees and withdraw the contract's ETH. DeNS has **no owner, no admin, and no upgrade path** — there is nothing to rug.
+- **Fees are burned, not collected.** Registration/renewal still cost a *fixed*, length-based fee (the same anti-squat schedule wei-names uses — shorter names cost more), but that ETH is **locked in the contract forever** — there is no `withdraw()`, so nobody profits. Like the EIP-1559 base fee, every `.avax` registration simply burns ETH.
 
 The result is a neutral public good: fixed rules nobody can change, and money nobody can extract.
 
-**Status:** live + verified on **Ethereum mainnet and Sepolia**. The core contracts share addresses across both networks; `HumanRegistrar` has a network-specific address.
+**Status:** live + verified on **Avalanche mainnet and Fuji**. The core contracts share addresses across both networks; `HumanRegistrar` has a network-specific address.
 
-| Contract | Mainnet | Sepolia |
+| Contract | Mainnet | Fuji |
 |---|---|---|
-| `NameNFT.sol` | [`0x9D51…81d6`](https://etherscan.io/address/0x9D51D507BC7264d4fE8Ad1cf7Fe191933A0a81d6) | [`0x9D51…81d6`](https://sepolia.etherscan.io/address/0x9D51D507BC7264d4fE8Ad1cf7Fe191933A0a81d6) |
-| `SubdomainRegistrar.sol` | [`0xc1D5…3f3c`](https://etherscan.io/address/0xc1D5245bfd98dDB7E73B33209B346b4FC0E03f3c) | [`0xc1D5…3f3c`](https://sepolia.etherscan.io/address/0xc1D5245bfd98dDB7E73B33209B346b4FC0E03f3c) |
-| `GnsUniversalResolver.sol` | [`0xD658…1564`](https://etherscan.io/address/0xD658131FFB6D732335d37f199374289F1b31564F) | [`0xD658…1564`](https://sepolia.etherscan.io/address/0xD658131FFB6D732335d37f199374289F1b31564F) |
-| `HumanRegistrar.sol` | [`0xA428…330A`](https://etherscan.io/address/0xA4283D56f523d05bBd46e483f7861d6D10Cb330A) | [`0xAA6C…E870`](https://sepolia.etherscan.io/address/0xAA6C81c54ecA32e1949b9Ff80eAC21D03261E870) |
+| `NameNFT.sol` | [`0x9D51…81d6`](https://snowtrace.io/address/0x9D51D507BC7264d4fE8Ad1cf7Fe191933A0a81d6) | [`0x9D51…81d6`](https://testnet.snowtrace.io/address/0x9D51D507BC7264d4fE8Ad1cf7Fe191933A0a81d6) |
+| `SubdomainRegistrar.sol` | [`0xc1D5…3f3c`](https://snowtrace.io/address/0xc1D5245bfd98dDB7E73B33209B346b4FC0E03f3c) | [`0xc1D5…3f3c`](https://testnet.snowtrace.io/address/0xc1D5245bfd98dDB7E73B33209B346b4FC0E03f3c) |
+| `DeNSUniversalResolver.sol` | [`0xD658…1564`](https://snowtrace.io/address/0xD658131FFB6D732335d37f199374289F1b31564F) | [`0xD658…1564`](https://testnet.snowtrace.io/address/0xD658131FFB6D732335d37f199374289F1b31564F) |
+| `HumanRegistrar.sol` | [`0xA428…330A`](https://snowtrace.io/address/0xA4283D56f523d05bBd46e483f7861d6D10Cb330A) | [`0xAA6C…E870`](https://testnet.snowtrace.io/address/0xAA6C81c54ecA32e1949b9Ff80eAC21D03261E870) |
 
 `NameNFT` takes no constructor args; `SubdomainRegistrar`'s constructor takes the deployed `NameNFT` address.
 
-**Dapp:** [`gwei.domains`](https://gwei.domains) — source at `dapp/gweiNS.html` (a single self-contained, network-aware HTML file).
+**Dapp:** [`ethic.domains`](https://ethic.domains) — source at `dapp/deNS.html` (a single self-contained, network-aware HTML file).
 
-**JS SDK:** [`gns-utils`](sdk/) — resolve `.gwei` names, reverse-resolve, compute IDs and fees. `createGnsClient()` defaults to the mainnet deployment.
+**JS SDK:** [`dens-utils`](sdk/) — resolve `.avax` names, reverse-resolve, compute IDs and fees. `createDeNSClient()` defaults to the mainnet deployment.
 
-**MetaMask Snap:** [`@donnoh/gwei-name-service-snap`](https://www.npmjs.com/package/@donnoh/gwei-name-service-snap) — forward and reverse `.gwei` resolution in MetaMask. It reads GNS through MetaMask's Ethereum provider.
+**MetaMask Snap:** [`@babadev/decent-name-service-snap`](https://www.npmjs.com/package/@babadev/decent-name-service-snap) — forward and reverse `.avax` resolution in MetaMask. It reads DeNS through MetaMask's Avalanche provider.
 
-**Gateway:** `name.gwei.limo` (or the longer `name.gwei.domains`) resolves a name to its IPFS, IPNS, or Swarm content.
+**Gateway:** `name.ethic.domains` resolves a name to its IPFS, IPNS, or Swarm content.
 
-**Posts:** blog posts on `.gwei` names, carried by EIP-4844 blobs ([posts/SPEC.md](posts/SPEC.md)). To keep a copy of every post on your IPFS node, run [`gwei-mirror`](mirror/).
+**Posts:** blog posts on `.avax` names, carried by EIP-4844 blobs ([posts/SPEC.md](posts/SPEC.md)). To keep a copy of every post on your IPFS node, run [`dens-mirror`](mirror/).
 
 ---
 
 ## Overview
 
-GNS provides `.gwei` names as NFTs (ERC-721). Names can:
-- Resolve to an Ethereum address (receive payments)
+DeNS provides `.avax` names as NFTs (ERC-721). Names can:
+- Resolve to an Avalanche address (receive payments)
 - Host a website via IPFS, IPNS, or Swarm contenthash
 - Have unlimited free subdomains
 - Store multi-coin addresses and text records (ENS-compatible resolver)
@@ -62,7 +62,7 @@ NameNFT
   └── ReentrancyGuard (soledge) — reentrancy protection
 ```
 
-There is no `Ownable` (or any other access-control base): GNS has no privileged role.
+There is no `Ownable` (or any other access-control base): DeNS has no privileged role.
 
 ### Token ID = Namehash
 
@@ -70,27 +70,27 @@ Token IDs are computed as `uint256(namehash)`, following the ENS namehash algori
 
 ```
 namehash("") = bytes32(0)
-namehash("gwei") = keccak256(abi.encodePacked(namehash(""), keccak256("gwei")))
-namehash("alice.gwei") = keccak256(abi.encodePacked(namehash("gwei"), keccak256("alice")))
-namehash("sub.alice.gwei") = keccak256(abi.encodePacked(namehash("alice.gwei"), keccak256("sub")))
+namehash("avax") = keccak256(abi.encodePacked(namehash(""), keccak256("avax")))
+namehash("alice.avax") = keccak256(abi.encodePacked(namehash("avax"), keccak256("alice")))
+namehash("sub.alice.avax") = keccak256(abi.encodePacked(namehash("alice.avax"), keccak256("sub")))
 ```
 
 The precomputed constant:
 ```
-GWEI_NODE = namehash("gwei")
-         = keccak256(abi.encodePacked(bytes32(0), keccak256("gwei")))
-         = 0xcca9c7f2dbe2808af0de2982fc84314bfa68a82a6a60ad5cd757f91a233d7d7f
+DENS_NODE = namehash("avax")
+         = keccak256(abi.encodePacked(bytes32(0), keccak256("avax")))
+         = 0x2ba6dc9009f096e718259a7e6e8b474bb304f3ae4f690386b28475f07e63ca9b
 ```
 
 **JavaScript example:**
 ```javascript
 import { ethers } from 'ethers';
 
-const GWEI_NODE = '0xcca9c7f2dbe2808af0de2982fc84314bfa68a82a6a60ad5cd757f91a233d7d7f';
+const DENS_NODE = '0x2ba6dc9009f096e718259a7e6e8b474bb304f3ae4f690386b28475f07e63ca9b';
 
 function computeTokenId(label) {
   const labelHash = ethers.keccak256(ethers.toUtf8Bytes(label));
-  return BigInt(ethers.keccak256(ethers.concat([GWEI_NODE, labelHash])));
+  return BigInt(ethers.keccak256(ethers.concat([DENS_NODE, labelHash])));
 }
 
 function computeSubdomainId(label, parentId) {
@@ -108,7 +108,7 @@ All fee parameters are `constant`. There are no admin-settable fee variables, so
 
 | Constant | Value | Description |
 |---|---|---|
-| `GWEI_NODE` | `0xcca9...7d7f` | Namehash of the "gwei" TLD |
+| `DENS_NODE` | `0x2ba6...ca9b` | Namehash of the "avax" TLD |
 | `MAX_LABEL_LENGTH` | 255 bytes | Maximum label byte length |
 | `MIN_LABEL_LENGTH` | 1 byte | Minimum label byte length |
 | `MIN_COMMITMENT_AGE` | 60 seconds | Minimum wait before reveal |
@@ -129,7 +129,7 @@ All fee parameters are `constant`. There are no admin-settable fee variables, so
 
 ## Constructor
 
-There is **no constructor** — and no owner to initialize. All parameters are compile-time constants, so the contract deploys with no arguments and no privileged deployer state. (wei-names used `constructor() { _initializeOwner(tx.origin); ... }`; GNS removes it entirely.)
+There is **no constructor** — and no owner to initialize. All parameters are compile-time constants, so the contract deploys with no arguments and no privileged deployer state. (wei-names used `constructor() { _initializeOwner(tx.origin); ... }`; DeNS removes it entirely.)
 
 ---
 
@@ -193,7 +193,7 @@ Where `elapsed` is seconds since `expiresAt + GRACE_PERIOD`. After the decay per
 
 ### Fixed Length-Based Schedule, and Burned
 
-GNS keeps the **same length-based schedule the live wei-names uses** — shorter labels cost more, to make squatting premium names expensive — but freezes it into `constant`s:
+DeNS keeps the **same length-based schedule the live wei-names uses** — shorter labels cost more, to make squatting premium names expensive — but freezes it into `constant`s:
 
 | Label length (UTF-8 bytes) | Fee |
 |---|---|
@@ -214,10 +214,10 @@ getFee(length):
 
 The fee is keyed on `bytes(label).length` (UTF-8 byte length, not character count) — e.g. a 4-byte emoji pays the 4-byte tier.
 
-The two differences from wei-names are exactly what make GNS neutral:
+The two differences from wei-names are exactly what make DeNS neutral:
 
-- **The schedule cannot change.** Every tier is a `constant`. There is no `setDefaultFee`, no `setLengthFees`, no owner. wei-names' owner has already changed these values on-chain (the default was lowered from the source's 0.001 ETH to 0.0005 ETH, and the 1–4 byte tiers were added) — in GNS, nobody can.
-- **The fee is never collected.** Paid ETH stays in the contract permanently — there is no `withdraw()` and no owner, so the balance is unreachable. In effect, registering a `.gwei` name **burns** its fee (plus any expiry premium). The fee exists only to make mass-squatting cost something; nobody earns it.
+- **The schedule cannot change.** Every tier is a `constant`. There is no `setDefaultFee`, no `setLengthFees`, no owner. wei-names' owner has already changed these values on-chain (the default was lowered from the source's 0.001 ETH to 0.0005 ETH, and the 1–4 byte tiers were added) — in DeNS, nobody can.
+- **The fee is never collected.** Paid ETH stays in the contract permanently — there is no `withdraw()` and no owner, so the balance is unreachable. In effect, registering a `.avax` name **burns** its fee (plus any expiry premium). The fee exists only to make mass-squatting cost something; nobody earns it.
 
 ### Renewal Fee
 
@@ -227,7 +227,7 @@ Renewal costs the same length-based fee as registration. No premium is charged o
 
 ## Integration Voting
 
-The website can order its curated integration cards by `.gwei` voting power. Voting changes only the order; adding or removing an integration remains a curated decision.
+The website can order its curated integration cards by `.avax` voting power. Voting changes only the order; adding or removing an integration remains a curated decision.
 
 Voting power is proportional to the fixed annual registration price, with a 5+ byte name as one vote:
 
@@ -243,18 +243,18 @@ Only currently active, top-level names are eligible. Expired names and subdomain
 
 The website combines every eligible name owned by the connected address into one pool. The user allocates that pool directly on the integration cards, sees the remaining amount in a small fixed dock, and signs once. The dapp deterministically packs the pooled allocation into complete per-name ballots and calls `cast(...)` once. The practical name limit depends on the allocation shape, so the complete batch is gas-estimated before the wallet opens.
 
-[`GnsIntegrationVoting.sol`](src/GnsIntegrationVoting.sol) is an ownerless, non-upgradeable, stateless event emitter:
+[`DeNSIntegrationVoting.sol`](src/DeNSIntegrationVoting.sol) is an ownerless, non-upgradeable, stateless event emitter:
 
 - It reads ownership, activity, epoch, top-level status, and the immutable fee schedule directly from `NameNFT`.
 - It has no admin, allowlist, treasury, fees, or mutable storage.
 - Each `BallotCast` event is the complete replacement ballot for one `(tokenId, epoch)`; an empty allocation clears it.
 - Integration IDs are `keccak256` hashes of stable website slugs. The current tally is reconstructed from the latest event per token and checked against current `NameNFT` records, so expiry, transfer, and re-registration are reflected without a governance transaction. A ballot stops counting while its signer does not own the name or the name is expired. It can resume after a transfer back or renewal in the same registration epoch; re-registration increments the epoch and permanently invalidates the old ballot.
 - `NameNFT` renewal is permissionless: anyone may pay to keep a name and its already-signed ballot active. Expiry is therefore not revocation; the owner revokes with an empty replacement ballot.
-- A ballot cannot contain more nonzero allocations than its name has voting power, so oversized arrays fail before the contract walks them. The website estimates the complete batch before opening the wallet and refuses a batch at Ethereum's per-transaction gas cap. Tests cover 100-name batches with both one allocation per name and all 24 current integrations per name.
+- A ballot cannot contain more nonzero allocations than its name has voting power, so oversized arrays fail before the contract walks them. The website estimates the complete batch before opening the wallet and refuses a batch at Avalanche's per-transaction gas cap. Tests cover 100-name batches with both one allocation per name and all 24 current integrations per name.
 
 For fast wallet loading, the browser asks Blockscout's open API for candidate token IDs, then proves the result complete with `balanceOf` and `ownerOf` in same-block onchain multicalls. An unavailable, stalled, stale, truncated, or incorrect index response is rejected automatically and falls back to the complete direct-RPC event scanner. Blockscout is therefore an optional accelerator, not a voting authority or availability dependency. The query exposes the connected address and visitor IP to Blockscout; the fallback instead exposes the address filter to the configured public RPC providers. After a vote is mined, the UI validates and applies the canonical `BallotCast` receipt logs immediately, while a complete public-index reconciliation runs in the background.
 
-The contract is deployed and verified at the same address, [`0xaA2c…5005`](https://etherscan.io/address/0xaA2c0f39F0b1a62A8aEB359bCd67874D2D145005), on Ethereum mainnet from block `25,838,194` and on [Sepolia](https://sepolia.etherscan.io/address/0xaA2c0f39F0b1a62A8aEB359bCd67874D2D145005) from block `11,562,708`. The deployment script is [`DeployGnsIntegrationVoting.s.sol`](script/DeployGnsIntegrationVoting.s.sol).
+The contract is deployed and verified at the same address, [`0xaA2c…5005`](https://snowtrace.io/address/0xaA2c0f39F0b1a62A8aEB359bCd67874D2D145005), on Avalanche mainnet from block `25,838,194` and on [Fuji](https://testnet.snowtrace.io/address/0xaA2c0f39F0b1a62A8aEB359bCd67874D2D145005) from block `11,562,708`. The deployment script is [`DeployDeNSIntegrationVoting.s.sol`](script/DeployDeNSIntegrationVoting.s.sol).
 
 ---
 
@@ -314,7 +314,7 @@ Users set a **primary name** via `setPrimaryName(tokenId)`. The caller must be t
 ```
 reverseResolve(addr):
   if primaryName[addr] is 0, or name is not active, or resolve(tokenId) != addr → return ""
-  else → return "label.gwei" (or "sub.label.gwei" etc.)
+  else → return "label.avax" (or "sub.label.avax" etc.)
 ```
 
 Setting `primaryName` to `tokenId = 0` clears the primary name.
@@ -329,7 +329,7 @@ Standard key-value text records via `setText` / `text`. Common keys: `avatar`, `
 
 ### Contenthash
 
-`setContenthash` / `contenthash` for IPFS/Swarm/etc. content addressing. Used by the gateway (`gwei.domains`) to serve websites. A name can instead point at a contract-hosted site through the `contentcontract` text record — see [Contract-hosted websites](#contract-hosted-websites-web3).
+`setContenthash` / `contenthash` for IPFS/Swarm/etc. content addressing. Used by the gateway (`ethic.domains`) to serve websites. A name can instead point at a contract-hosted site through the `contentcontract` text record — see [Contract-hosted websites](#contract-hosted-websites-web3).
 
 ---
 
@@ -375,7 +375,7 @@ function normalizeLabel(label) {
 
 - `normalize(label)` — On-chain validation + ASCII lowercasing. Reverts on invalid input.
 - `isAsciiLabel(label)` — Returns `true` if label is pure ASCII. If true, on-chain normalization is sufficient.
-- `computeNamehash(fullName)` — Computes namehash for a full name (e.g., `"sub.name"` or `"sub.name.gwei"`). Lowercases ASCII but does not validate label characters (no UTF-8 check, no hyphen rules). Does reject empty labels (leading/trailing/consecutive dots). Strips `.gwei` suffix if present.
+- `computeNamehash(fullName)` — Computes namehash for a full name (e.g., `"sub.name"` or `"sub.name.avax"`). Lowercases ASCII but does not validate label characters (no UTF-8 check, no hyphen rules). Does reject empty labels (leading/trailing/consecutive dots). Strips `.avax` suffix if present.
 - `computeId(fullName)` — Returns `uint256(computeNamehash(fullName))`.
 
 ---
@@ -472,8 +472,8 @@ function supportsInterface(bytes4 interfaceId) view returns (bool)
 //            text [0x59d1d43c], contenthash [0xbc1c58d1]
 
 // ERC-721 read functions
-function name() pure returns (string)             // "Gwei Name Service"
-function symbol() pure returns (string)           // "GWEI"
+function name() pure returns (string)             // "Decent Name Service"
+function symbol() pure returns (string)           // "DENS"
 function tokenURI(uint256 tokenId) view returns (string)
 function ownerOf(uint256 tokenId) view returns (address)
 function balanceOf(address owner) view returns (uint256)
@@ -485,7 +485,7 @@ function records(uint256 tokenId) view returns (string label, uint256 parent, ui
 function recordVersion(uint256 tokenId) view returns (uint256)
 function commitments(bytes32) view returns (uint256)
 function primaryName(address) view returns (uint256)
-function GWEI_NODE() view returns (bytes32)
+function DENS_NODE() view returns (bytes32)
 ```
 
 > Removed vs wei-names: the `defaultFee`, `maxPremium`, `premiumDecayPeriod`, `lengthFees`, and `lengthFeeSet` storage getters no longer exist — those values are now `constant`s read via `getFee` / `getPremium` (or `DEFAULT_FEE` / `MAX_PREMIUM` / `PREMIUM_DECAY_PERIOD`).
@@ -565,7 +565,7 @@ event TextChanged(bytes32 indexed node, string indexed key, string value)
 | `AlreadyRegistered()` | Top-level name still active or in grace period |
 | `CommitmentNotFound()` | No matching commitment on-chain |
 
-`Unauthorized()` is now declared by `NameNFT` itself (wei-names inherited it from `Ownable`, which GNS no longer uses) and is used in `setAddr`, `setContenthash`, `setAddrForCoin`, `setText`, `setPrimaryName`, and `renew` (subdomains cannot be renewed). The `LengthMismatch` / `PremiumTooHigh` / `DecayPeriodTooLong` errors were removed along with the admin functions that raised them.
+`Unauthorized()` is now declared by `NameNFT` itself (wei-names inherited it from `Ownable`, which DeNS no longer uses) and is used in `setAddr`, `setContenthash`, `setAddrForCoin`, `setText`, `setPrimaryName`, and `renew` (subdomains cannot be renewed). The `LengthMismatch` / `PremiumTooHigh` / `DecayPeriodTooLong` errors were removed along with the admin functions that raised them.
 
 The contract also uses an inherited error:
 - `TokenDoesNotExist()` (from ERC721) — used in `tokenURI` and `renew` when the token has no record
@@ -607,7 +607,7 @@ struct NameRecord {
 
 ## IPFS and IPNS Contenthash
 
-To host a website at `name.gwei.limo`:
+To host a website at `name.ethic.domains`:
 
 1. Pin your site to IPFS (Pinata, web3.storage, etc.)
 2. Get the CID (`Qm...` or `baf...`)
@@ -643,10 +643,10 @@ contenthash; [ERC-6821](https://eips.ethereum.org/EIPS/eip-6821) puts it in a **
 text record** as an [ERC-3770](https://eips.ethereum.org/EIPS/eip-3770) chain-specific address.
 
 ```solidity
-setText(tokenId, "contentcontract", "eth:0x6485b8b75a8ad382340abe333e1f6ee10e39f818")
+setText(tokenId, "contentcontract", "avax:0x6485b8b75a8ad382340abe333e1f6ee10e39f818")
 ```
 
-Accepted values are `eth:0x…` (mainnet), `sep:0x…` (Sepolia), or a bare `0x…`, which ERC-6821 reads
+Accepted values are `avax:0x…` (mainnet), `fuji:0x…` (Fuji), or a bare `0x…`, which ERC-6821 reads
 as mainnet. In the dapp you paste the `web3://` URL into the same **Set Website** field used for
 IPFS/IPNS and `bzz://` references, and it writes this record for you.
 
@@ -659,21 +659,21 @@ in place.
 Two notes on how this differs from the spec and from other gateways:
 
 - ERC-6821 also says to fall back to the name's *resolved address* when no `contentcontract` record
-  exists. GNS `resolve()` falls back to `ownerOf`, so the gateway only takes that address as a site
+  exists. DeNS `resolve()` falls back to `ownerOf`, so the gateway only takes that address as a site
   when it is a contract that says it is one: its `resolveMode()` names a mode (`manual`, `auto` or
   `5219`), or its ERC-8244 `html()` returns a page. A wallet, a Safe, or a contract that answers any
   call keeps the name's profile page. This is how wei.limo serves `.wei` names, so a contract site
-  can be pointed at by a `.wei` and a `.gwei` name the same way. Both records still win over it.
+  can be pointed at by a `.wei` and a `.avax` name the same way. Both records still win over it.
 - w3link injects a script into pages it serves, to rewrite `web3://` links into gateway URLs. We
   serve the contract's bytes unmodified, the same as the IPFS path does.
 
 ---
 
-## Gateway (gwei.domains)
+## Gateway (ethic.domains)
 
-The gateway is a Cloudflare Worker (or equivalent) on the `gwei.limo` and `gwei.domains` wildcard domains that:
+The gateway is a Cloudflare Worker (or equivalent) on the `ethic.domains` wildcard domains that:
 
-1. Extracts name from subdomain (`name.gwei.limo` or `name.gwei.domains`)
+1. Extracts name from subdomain (`name.ethic.domains`)
 2. Queries contract for contenthash, falling back to the `contentcontract` text record
 3. Decodes the IPFS, IPNS, or Swarm reference and fetches it from the matching public gateway, or
    calls the contract directly for a `contentcontract` record
@@ -694,31 +694,31 @@ is dropped, and the standard security headers are applied on top. Chunked respon
 (`web3-next-chunk`) are refused with a 501 rather than served truncated. `resolveMode` is cached for
 24h, resolutions for 5 minutes, and content per URL, so a warm page costs no RPC calls at all.
 
-**Root domain** (`gwei.domains`) resolves to `gns.gwei` (the official dapp).
+**Root domain** (`ethic.domains`) resolves to `dens.avax` (the official dapp).
 
-> `gwei.domains` is the project's own gateway domain (the analogue of wei-names' `wei.domains`); it's the one piece of off-chain infrastructure GNS relies on. Until it's registered and the worker is deployed, name websites remain viewable through any public IPFS gateway (e.g. `https://ipfs.io/ipfs/<cid>`).
+> `ethic.domains` is the project's own gateway domain; it's the one piece of off-chain infrastructure DeNS relies on. Until it's registered and the worker is deployed, name websites remain viewable through any public IPFS gateway (e.g. `https://ipfs.io/ipfs/<cid>`).
 
 ---
 
 ## Universal Resolver (wallets & dapps)
 
-`NameNFT` implements the ENS resolver profile (`addr(bytes32)`, `text`, `contenthash`), but modern ENS tooling never calls resolver contracts directly: viem's `getEnsAddress` / `getEnsName` / `getEnsAvatar` (and everything built on them, including wagmi and wallets like Ambire) talk to a router contract, the "universal resolver", through `resolveWithGateways` / `reverseWithGateways`. `GnsUniversalResolver.sol` is that router for GNS: a stateless, ownerless adapter that forwards resolver-profile calls to `NameNFT` and wraps `reverseResolve` for reverse lookups.
+`NameNFT` implements the ENS resolver profile (`addr(bytes32)`, `text`, `contenthash`), but modern ENS tooling never calls resolver contracts directly: viem's `getEnsAddress` / `getEnsName` / `getEnsAvatar` (and everything built on them, including wagmi and wallets like Ambire) talk to a router contract, the "universal resolver", through `resolveWithGateways` / `reverseWithGateways`. `DeNSUniversalResolver.sol` is that router for DeNS: a stateless, ownerless adapter that forwards resolver-profile calls to `NameNFT` and wraps `reverseResolve` for reverse lookups.
 
-With it, any viem-based app resolves `.gwei` names by passing one option:
+With it, any viem-based app resolves `.avax` names by passing one option:
 
 ```javascript
 import { normalize } from 'viem/ens';
 
-const GNS_UNIVERSAL_RESOLVER = '0xD658131FFB6D732335d37f199374289F1b31564F'; // mainnet + Sepolia
+const DENS_UNIVERSAL_RESOLVER = '0xD658131FFB6D732335d37f199374289F1b31564F'; // mainnet + Fuji
 
 const address = await client.getEnsAddress({
-  name: normalize('alice.gwei'),
-  universalResolverAddress: GNS_UNIVERSAL_RESOLVER
+  name: normalize('alice.avax'),
+  universalResolverAddress: DENS_UNIVERSAL_RESOLVER
 });
-const name = await client.getEnsName({ address, universalResolverAddress: GNS_UNIVERSAL_RESOLVER });
+const name = await client.getEnsName({ address, universalResolverAddress: DENS_UNIVERSAL_RESOLVER });
 const avatar = await client.getEnsAvatar({
-  name: normalize('alice.gwei'),
-  universalResolverAddress: GNS_UNIVERSAL_RESOLVER
+  name: normalize('alice.avax'),
+  universalResolverAddress: DENS_UNIVERSAL_RESOLVER
 });
 ```
 
@@ -727,10 +727,10 @@ Behavior notes:
 - Unregistered/expired names and addresses without a primary name yield empty values, which viem maps to `null`. No reverts, so integrators need no error handling.
 - Reverse lookups inherit NameNFT's on-chain forward check (a name that no longer resolves back to the queried address is not returned) and answer coin type 60 (ETH) only.
 - `findResolver(bytes)` (used by viem's `getEnsResolver`) computes the EIP-137 namehash from the DNS-encoded name and always returns `NameNFT`.
-- Gateway parameters are ignored: GNS is fully on-chain, so there is never a CCIP-read round trip.
+- Gateway parameters are ignored: DeNS is fully on-chain, so there is never a CCIP-read round trip.
 - Requires the post-2025 universal resolver call shape (viem >= 2.23). ethers v6 walks the ENS registry directly and cannot be pointed at a custom name service; ethers-based integrators should call `NameNFT.resolve` / `reverseResolve` directly instead.
 
-Deployed and verified at [`0xD658131FFB6D732335d37f199374289F1b31564F`](https://etherscan.io/address/0xD658131FFB6D732335d37f199374289F1b31564F) on **Ethereum mainnet and Sepolia** (same address on both, same fresh-deployer/nonce trick as NameNFT; script: `script/DeployGnsUniversalResolver.s.sol`).
+Deployed and verified at [`0xD658131FFB6D732335d37f199374289F1b31564F`](https://snowtrace.io/address/0xD658131FFB6D732335d37f199374289F1b31564F) on **Avalanche mainnet and Fuji** (same address on both, same fresh-deployer/nonce trick as NameNFT; script: `script/DeployDeNSUniversalResolver.s.sol`).
 
 ---
 
@@ -754,9 +754,9 @@ For efficient batching, use Multicall3:
 const MULTICALL3 = '0xcA11bde05977b3631167028862bE2a173976CA11';
 
 const results = await multicall.aggregate3([
-  { target: GNS, callData: encodeFunctionData('isAvailable', [name, 0]) },
-  { target: GNS, callData: encodeFunctionData('getFee', [byteLength]) },
-  { target: GNS, callData: encodeFunctionData('getPremium', [tokenId]) }
+  { target: DeNS, callData: encodeFunctionData('isAvailable', [name, 0]) },
+  { target: DeNS, callData: encodeFunctionData('getFee', [byteLength]) },
+  { target: DeNS, callData: encodeFunctionData('getPremium', [tokenId]) }
 ]);
 ```
 
@@ -767,7 +767,7 @@ const results = await multicall.aggregate3([
 1. **Normalize input** with ENSIP-15 before registration (same as ENS)
 2. **Use the verification tool** or compute expected token IDs when buying on secondary markets
 3. **Display normalization warnings** for names that don't pass ENSIP-15
-4. **Link to the official dapp** (`gwei.domains/#name`) for name lookups
+4. **Link to the official dapp** (`ethic.domains/#name`) for name lookups
 5. **Check `isActive` state** before displaying resolver data — expired names return empty from all resolver reads
 6. **Handle refund failures** — if your contract calls `reveal` or `renew`, ensure it can receive ETH refunds
 
@@ -775,7 +775,7 @@ const results = await multicall.aggregate3([
 
 ## Audits
 
-> ⚠️ **These audits were performed on upstream [wei-names](https://github.com/z0r0z/wei-names), not on GNS.** They are kept here because GNS inherits the audited logic (commit-reveal, resolver, subdomain epochs, the SubdomainRegistrar) essentially unchanged. **GNS's own changes — removing `Ownable`/all admin functions, freezing the fee schedule into `constant`s, burning fees instead of collecting them, and the `.wei`→`.gwei` rename — have not been separately audited.** Removing code (the admin surface) generally shrinks attack surface rather than expanding it, but treat the fork as unaudited and review it yourself before relying on it.
+> ⚠️ **These audits were performed on upstream [wei-names](https://github.com/z0r0z/wei-names), not on DeNS.** They are kept here because DeNS inherits the audited logic (commit-reveal, resolver, subdomain epochs, the SubdomainRegistrar) essentially unchanged. **DeNS's own changes — removing `Ownable`/all admin functions, freezing the fee schedule into `constant`s, burning fees instead of collecting them, and the `.wei`→`.avax` rename — have not been separately audited.** Removing code (the admin surface) generally shrinks attack surface rather than expanding it, but treat the fork as unaudited and review it yourself before relying on it.
 
 AI-assisted audits performed on the upstream codebase:
 
@@ -789,16 +789,16 @@ AI-assisted audits performed on the upstream codebase:
 
 **Cantina Apex** found three valid dapp/integration issues: XSS via unescaped name in `innerHTML`, router commit-reveal frontrunning, and refund misdirection through router. All were patched in the dapp and zRouter. NameNFT contract was not affected. (SubdomainRegistrar not included.)
 
-**Zellic V12** reported two findings on SubdomainRegistrar, both self-invalidated: flash mode `transferFrom` does not trigger `onERC721Received` (incorrect premise), and `tx.origin` in constructor is intentional for CREATE2/CREATE3 deployment. (Note: GNS's `NameNFT` has **no constructor at all**, so the `tx.origin` finding is moot here; the `SubdomainRegistrar` takes the NameNFT address as a normal constructor argument.)
+**Zellic V12** reported two findings on SubdomainRegistrar, both self-invalidated: flash mode `transferFrom` does not trigger `onERC721Received` (incorrect premise), and `tx.origin` in constructor is intentional for CREATE2/CREATE3 deployment. (Note: DeNS's `NameNFT` has **no constructor at all**, so the `tx.origin` finding is moot here; the `SubdomainRegistrar` takes the NameNFT address as a normal constructor argument.)
 
 ---
 
 ## Links
 
-- **Dapp:** [gwei.domains](https://gwei.domains) (source: `dapp/gweiNS.html`)
-- **JS SDK:** [`gns-utils`](sdk/)
-- **Agent skill:** [`skills/gns`](skills/gns/SKILL.md), how to resolve, register and integrate `.gwei` names
-- **Deployment (mainnet):** [NameNFT](https://etherscan.io/address/0x9D51D507BC7264d4fE8Ad1cf7Fe191933A0a81d6) · [SubdomainRegistrar](https://etherscan.io/address/0xc1D5245bfd98dDB7E73B33209B346b4FC0E03f3c) · [Universal Resolver](https://etherscan.io/address/0xD658131FFB6D732335d37f199374289F1b31564F) · [HumanRegistrar](https://etherscan.io/address/0xA4283D56f523d05bBd46e483f7861d6D10Cb330A) · [Integration Voting](https://etherscan.io/address/0xaA2c0f39F0b1a62A8aEB359bCd67874D2D145005)
+- **Dapp:** [ethic.domains](https://ethic.domains) (source: `dapp/deNS.html`)
+- **JS SDK:** [`dens-utils`](sdk/)
+- **Agent skill:** [`skills/dens`](skills/dens/SKILL.md), how to resolve, register and integrate `.avax` names
+- **Deployment (mainnet):** [NameNFT](https://snowtrace.io/address/0x9D51D507BC7264d4fE8Ad1cf7Fe191933A0a81d6) · [SubdomainRegistrar](https://snowtrace.io/address/0xc1D5245bfd98dDB7E73B33209B346b4FC0E03f3c) · [Universal Resolver](https://snowtrace.io/address/0xD658131FFB6D732335d37f199374289F1b31564F) · [HumanRegistrar](https://snowtrace.io/address/0xA4283D56f523d05bBd46e483f7861d6D10Cb330A) · [Integration Voting](https://snowtrace.io/address/0xaA2c0f39F0b1a62A8aEB359bCd67874D2D145005)
 - **Upstream (wei-names):** https://github.com/z0r0z/wei-names
 - **ENSIP-15:** https://docs.ens.domains/ensip/15/
 - **ens-normalize:** https://github.com/adraffy/ens-normalize.js

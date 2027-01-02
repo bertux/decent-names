@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.30;
 
-interface IGnsVotingNameNFT {
+interface IDeNSVotingNameNFT {
     function ownerOf(uint256 tokenId) external view returns (address);
 
     function records(uint256 tokenId)
@@ -18,8 +18,8 @@ interface IGnsVotingNameNFT {
     function getFee(uint256 length) external view returns (uint256);
 }
 
-/// @title GNS Integration Voting
-/// @notice Emits price-weighted integration ballots for active top-level `.gwei` names.
+/// @title DeNS Integration Voting
+/// @notice Emits price-weighted integration ballots for active top-level `.avax` names.
 ///
 ///         A ballot is a complete replacement for one name's previous ballot. Clients reconstruct
 ///         the current result from the latest `BallotCast` event for each `(tokenId, epoch)`, then
@@ -30,8 +30,8 @@ interface IGnsVotingNameNFT {
 ///         and transaction gas are deliberately excluded.
 ///
 ///         The contract has no owner, admin, allowlist, treasury, fees, upgrades, or mutable state.
-///         `gns` and `baseFee` are immutable deployment parameters.
-contract GnsIntegrationVoting {
+///         `dens` and `baseFee` are immutable deployment parameters.
+contract DeNSIntegrationVoting {
     /*//////////////////////////////////////////////////////////////
                                  TYPES
     //////////////////////////////////////////////////////////////*/
@@ -46,7 +46,7 @@ contract GnsIntegrationVoting {
                                  ERRORS
     //////////////////////////////////////////////////////////////*/
 
-    error InvalidGns();
+    error InvalidDeNS();
     error EmptyBallots();
     error BallotsNotSorted();
     error NameDoesNotExist(uint256 tokenId);
@@ -79,16 +79,16 @@ contract GnsIntegrationVoting {
                               IMMUTABLES
     //////////////////////////////////////////////////////////////*/
 
-    IGnsVotingNameNFT public immutable gns;
+    IDeNSVotingNameNFT public immutable dens;
     uint256 public immutable baseFee;
 
     uint256 internal constant MAX_LABEL_LENGTH = 255;
 
-    constructor(IGnsVotingNameNFT gns_) {
-        if (address(gns_) == address(0)) revert InvalidGns();
-        uint256 baseFee_ = gns_.getFee(5);
+    constructor(IDeNSVotingNameNFT dens_) {
+        if (address(dens_) == address(0)) revert InvalidDeNS();
+        uint256 baseFee_ = dens_.getFee(5);
         if (baseFee_ == 0) revert InvalidFeeSchedule();
-        gns = gns_;
+        dens = dens_;
         baseFee = baseFee_;
     }
 
@@ -110,13 +110,13 @@ contract GnsIntegrationVoting {
             previousTokenId = ballot.tokenId;
 
             (string memory label, uint256 parent, uint64 expiresAt, uint64 epoch,) =
-                gns.records(ballot.tokenId);
+                dens.records(ballot.tokenId);
 
             uint256 labelLength = bytes(label).length;
             if (labelLength == 0) revert NameDoesNotExist(ballot.tokenId);
             if (parent != 0) revert SubdomainNotEligible(ballot.tokenId);
             if (block.timestamp > expiresAt) revert InactiveName(ballot.tokenId);
-            if (gns.ownerOf(ballot.tokenId) != msg.sender) {
+            if (dens.ownerOf(ballot.tokenId) != msg.sender) {
                 revert NotNameOwner(ballot.tokenId);
             }
 
@@ -158,7 +158,7 @@ contract GnsIntegrationVoting {
 
     /// @notice Current voting power for an active top-level name, or zero when ineligible.
     function votingPower(uint256 tokenId) external view returns (uint256) {
-        (string memory label, uint256 parent, uint64 expiresAt,,) = gns.records(tokenId);
+        (string memory label, uint256 parent, uint64 expiresAt,,) = dens.records(tokenId);
         uint256 labelLength = bytes(label).length;
         if (labelLength == 0 || parent != 0 || block.timestamp > expiresAt) return 0;
         return _votingPowerForLength(labelLength);
@@ -171,7 +171,7 @@ contract GnsIntegrationVoting {
     }
 
     function _votingPowerForLength(uint256 labelLength) internal view returns (uint256 power) {
-        uint256 fee = gns.getFee(labelLength);
+        uint256 fee = dens.getFee(labelLength);
         if (fee == 0 || fee % baseFee != 0) revert InvalidFeeSchedule();
         power = fee / baseFee;
         if (power == 0 || power > type(uint16).max) revert InvalidFeeSchedule();

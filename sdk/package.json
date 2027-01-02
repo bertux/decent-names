@@ -1,7 +1,7 @@
 {
-  "name": "@donnoh/gns-utils",
+  "name": "@babadev/dens-utils",
   "version": "0.3.0",
-  "description": "Utilities for the Gwei Name Service (GNS) — resolve .gwei names, reverse resolve addresses, and more.",
+  "description": "Utilities for the Decent Name Service (DeNS) — resolve .avax names, reverse resolve addresses, and more.",
   "publishConfig": {
     "access": "public"
   },
@@ -60,23 +60,22 @@
     "viem": "^2.45.2"
   },
   "keywords": [
-    "gwei",
-    "gns",
-    "gwei-name-service",
-    "ethereum",
+    "dens",
+    "decent-name-service",
+    "avalanche",
     "ens",
     "name-service",
     "web3"
   ],
   "license": "MIT",
-  "author": "lucadonnoh",
+  "author": "babadev",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/lucadonnoh/gwei-names.git",
+    "url": "git+https://github.com/bertux/decent-names.git",
     "directory": "sdk"
   },
   "bugs": {
-    "url": "https://github.com/lucadonnoh/gwei-names/issues"
+    "url": "https://github.com/bertux/decent-names/issues"
   },
-  "homepage": "https://gwei.domains"
+  "homepage": "https://ethic.domains"
 }

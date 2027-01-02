@@ -5,5 +5,5 @@
 !gateway/rpc-config.js
 !dapp/vendor/kzg.bundle.mjs
 !mirror/mirror.mjs
-!mirror/gwei-mirror.mjs
+!mirror/dens-mirror.mjs
 !mirror/entrypoint.sh

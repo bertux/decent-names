@@ -3,7 +3,7 @@
 //
 //   node scripts/verify-deploy.mjs <commit-sha> [--gateway] [--dapp]   (both when neither is given)
 //
-// The gateway reports its commit at gwei.domains/api/version, the dapp at gwei.domains/version.txt.
+// The gateway reports its commit at ethic.domains/api/version, the dapp at ethic.domains/version.txt.
 
 const TIMEOUT_MS = 10 * 60 * 1000;
 const args = process.argv.slice(2);
@@ -18,7 +18,7 @@ const want = (part) => only.size === 0 || only.has(`--${part}`);
 async function get(url) {
   // A fresh query string on every poll, so no cache in between can answer with an old copy.
   const bust = `${url.includes('?') ? '&' : '?'}verify=${Date.now()}`;
-  const res = await fetch(url + bust, { headers: { 'user-agent': 'gwei-names-deploy-check' }, redirect: 'manual' });
+  const res = await fetch(url + bust, { headers: { 'user-agent': 'decent-names-deploy-check' }, redirect: 'manual' });
   return { status: res.status, text: await res.text(), headers: res.headers };
 }
 
@@ -27,8 +27,8 @@ const read = (url, parse) => async () => {
   const r = await get(url);
   return r.status === 200 ? parse(r.text) : `HTTP ${r.status}`;
 };
-if (want('gateway')) checks.push(['gateway', read('https://gwei.domains/api/version', (t) => JSON.parse(t).commit)]);
-if (want('dapp')) checks.push(['dapp', read('https://gwei.domains/version.txt', (t) => t.trim())]);
+if (want('gateway')) checks.push(['gateway', read('https://ethic.domains/api/version', (t) => JSON.parse(t).commit)]);
+if (want('dapp')) checks.push(['dapp', read('https://ethic.domains/version.txt', (t) => t.trim())]);
 
 const deadline = Date.now() + TIMEOUT_MS;
 const pending = new Map(checks);
@@ -49,17 +49,15 @@ if (pending.size) {
 
 // The live pages a deploy must not break.
 const smoke = [
-  ['https://gwei.domains/', (r) => r.status === 200 && r.text.includes('og:title')],
-  ['https://gwei.domains/api/posts/recent', (r) => r.status === 200 && Array.isArray(JSON.parse(r.text).posts)],
-  ['https://donnoh.gwei.limo/', (r) => r.status === 200 && r.text.includes('<title>donnoh.gwei')],
-  ['https://donnoh.gwei.domains/', (r) => r.status === 200],
-  ['https://gwei.limo/', (r) => r.status === 302 && (r.headers.get('location') || '').startsWith('https://gwei.domains/?')],
+  ['https://ethic.domains/', (r) => r.status === 200 && r.text.includes('og:title')],
+  ['https://ethic.domains/api/posts/recent', (r) => r.status === 200 && Array.isArray(JSON.parse(r.text).posts)],
+  ['https://donnoh.ethic.domains/', (r) => r.status === 200 && r.text.includes('<title>donnoh.avax')],
 ];
 let broken = 0;
 for (const [url, ok] of smoke) {
   const r = await get(url).catch((error) => ({ status: 0, text: String(error), headers: new Headers() }));
   let pass = false;
-  try { pass = ok(r); } catch {}
+  try { pass = ok(r); } catch { }
   console.log(`${pass ? 'ok  ' : 'FAIL'} ${url} (${r.status})`);
   if (!pass) broken++;
 }

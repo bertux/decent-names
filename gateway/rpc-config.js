@@ -2,7 +2,7 @@
 //
 // A dedicated mainnet endpoint remains the preferred endpoint when RPC_URL is set; RPC_TOKEN, if set,
 // is sent to it (and only to it) as a Bearer token. Public
-// endpoints are rotated behind it and take over while it is cooling down. Sepolia currently uses
+// endpoints are rotated behind it and take over while it is cooling down. Fuji currently uses
 // only the public pool because RPC_URL has historically meant the mainnet name-resolution RPC.
 //
 // Workers share egress IPs, so a public endpoint that works from a browser can still reject every
@@ -10,27 +10,22 @@
 // candidates from a Worker, not from a laptop, before adding them here.
 
 export const RPCS = [
-  'https://eth.drpc.org',
-  'https://eth-mainnet.public.blastapi.io',
-  'https://eth-pokt.nodies.app',
-  'https://rpc.mevblocker.io',
-  'https://mainnet.rpc.buidlguidl.com',
-  'https://ethereum-json-rpc.stakely.io',
-  'https://eth.rpc.blxrbdn.com',
-  'https://ethereum-rpc.publicnode.com',
+  'https://avax.drpc.org',
+  'https://api.avax.network/ext/bc/C/rpc',
+  'https://avalanche-c-chain-rpc.publicnode.com',
+  'https://1rpc.io/avax/c',
+  'https://rpc.ankr.com/avalanche',
 ];
 
-export const SEPOLIA_RPCS = [
-  'https://ethereum-sepolia-rpc.publicnode.com',
-  // dRPC dropped Sepolia from its free plan (HTTP 400 "chain is not available on free plan", Nov 2026),
-  // and Tenderly's public gateway answers Workers with 429 (it failed every daily check). ethPandaOps
-  // passed 5/5 from a Worker preview on 2026-12-01 and serves 2000-block eth_getLogs.
-  'https://rpc.sepolia.ethpandaops.io',
+export const FUJI_RPCS = [
+  'https://avalanche-fuji-c-chain-rpc.publicnode.com',
+  'https://api.avax-test.network/ext/bc/C/rpc',
+  'https://avax-fuji.drpc.org',
 ];
 
 export const CHAINS = {
-  1: { short: 'eth', rpcs: RPCS },
-  11155111: { short: 'sep', rpcs: SEPOLIA_RPCS },
+  43114: { short: 'avax', rpcs: RPCS },
+  43113: { short: 'fuji', rpcs: FUJI_RPCS },
 };
 
 export const SHORT_TO_CHAIN = Object.fromEntries(
@@ -49,7 +44,7 @@ export function rpcEndpointConfig(chainId, env) {
   const chain = CHAINS[chainId];
   if (!chain) return null;
 
-  const configured = chainId === 1 && typeof env?.RPC_URL === 'string'
+  const configured = chainId === 43114 && typeof env?.RPC_URL === 'string'
     ? env.RPC_URL.trim()
     : '';
   const preferred = /^https?:\/\//i.test(configured) ? configured : null;

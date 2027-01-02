@@ -1,8 +1,8 @@
 // Generated from src/NameNFT.sol by scripts/generate-abi.mjs. Do not edit by hand.
-export const gnsAbi = [
+export const densAbi = [
   {
     type: 'function',
-    name: 'GWEI_NODE',
+    name: 'DENS_NODE',
     inputs: [],
     outputs: [
       {

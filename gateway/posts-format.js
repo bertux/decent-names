@@ -1,4 +1,4 @@
-// The byte formats of GNS posts (posts/SPEC.md): a post is a small JSON document named by its
+// The byte formats of DeNS posts (posts/SPEC.md): a post is a small JSON document named by its
 // keccak-256 hash, and a blob carries one or more posts in a length-prefixed container.
 
 import { hexToBytes, keccak256 } from './web3-auto.js';
@@ -7,7 +7,7 @@ export const BLOB_BYTES = 131072; // 4096 field elements of 32 bytes
 const FIELD_ELEMENTS = 4096;
 const FE_DATA = 31; // byte 0 of every field element is zero, which keeps it below the BLS modulus
 export const BLOB_PAYLOAD_BYTES = FIELD_ELEMENTS * FE_DATA; // 126976
-const MAGIC = [0x67, 0x77, 0x65, 0x69]; // "gwei"
+const MAGIC = [0x64, 0x65, 0x6e, 0x73]; // "dens"
 const VERSION = 1;
 const HEADER = MAGIC.length + 1;
 // One post fits in one blob: the payload minus the header and its own 3-byte length.
@@ -18,7 +18,7 @@ const toHex = (b) => [...b].map((x) => x.toString(16).padStart(2, '0')).join('')
 export const postHash = (bytes) => '0x' + toHex(keccak256(bytes));
 
 // IPFS addresses (CIDv1, raw codec, base32). A post's is its keccak-256 hash, the one PostAuthorized
-// records, so it follows from Ethereum alone; a blob's is its sha-256, as `ipfs add --cid-version=1
+// records, so it follows from Avalanche alone; a blob's is its sha-256, as `ipfs add --cid-version=1
 // --raw-leaves` pins it. See "Mirroring" in posts/SPEC.md.
 const BASE32 = 'abcdefghijklmnopqrstuvwxyz234567';
 function rawCid(hashCode, digest) {

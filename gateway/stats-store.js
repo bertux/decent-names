@@ -1,4 +1,4 @@
-// Network stats for gwei.domains, read from NameNFT's events once here instead of by every visitor
+// Network stats for ethic.domains, read from NameNFT's events once here instead of by every visitor
 // (a first visit's scan was about 700 KB of logs): names and free subdomains registered, top-level
 // names by label length, the ETH locked in NameNFT, and the names serving a website, newest first.
 //
@@ -87,7 +87,7 @@ export class StatsStore {
     this.setMeta('stats_head', safe);
     try {
       this.setMeta('stats_burned', BigInt(await this.chain.rpc('eth_getBalance', [NAMENFT, 'latest'])).toString());
-    } catch (_) {}
+    } catch (_) { }
     // One recent block's time, for dating names (names()). Logs carry no time, and a month's heading
     // doesn't need a read per block.
     if (events || !this.meta('stats_time')) {
@@ -95,7 +95,7 @@ export class StatsStore {
         const block = await this.chain.rpc('eth_getBlockByNumber', ['0x' + cursor.toString(16), false]);
         this.setMeta('stats_time', Number(BigInt(block.timestamp)));
         this.setMeta('stats_time_block', cursor);
-      } catch (_) {}
+      } catch (_) { }
     }
     return { cursor, events };
   }
@@ -157,7 +157,7 @@ export class StatsStore {
         'LEFT JOIN stat_avatars a ON a.node = n.node LEFT JOIN stat_sites s ON s.node = n.node ' +
         'WHERE n.top = 1 ORDER BY n.block DESC, n.idx DESC',
       ).toArray().map((r) => ({
-        name: r.label + '.gwei', mark: r.node.slice(2, 16), time: Math.round(DEPLOY_TIME + (r.block - DEPLOY_BLOCK) * perBlock),
+        name: r.label + '.avax', mark: r.node.slice(2, 16), time: Math.round(DEPLOY_TIME + (r.block - DEPLOY_BLOCK) * perBlock),
         ...(r.avatar ? { avatar: r.avatar, token: r.node } : {}),
         ...(r.ch_len > 0 || r.cc_len > 0 ? { site: true } : {}),
       })),

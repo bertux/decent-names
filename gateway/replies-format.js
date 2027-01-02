@@ -1,5 +1,5 @@
-// Replies to GNS posts (posts/SPEC.md, "Replies"). A reply is a calldata-chat message (the protocol
-// ethchat.gwei runs on) to the post's room: a successful top-level transaction from the replier to the
+// Replies to DeNS posts (posts/SPEC.md, "Replies"). A reply is a calldata-chat message (the protocol
+// ethchat.avax runs on) to the post's room: a successful top-level transaction from the replier to the
 // room's address, of exactly 1 wei, whose input is 0x01 + 1 to 1024 bytes of UTF-8. No contract and no
 // publisher: the transaction is the reply, and its sender is its author.
 
@@ -46,12 +46,12 @@ export function replyText(call, room) {
   return decodeReply(call.input);
 }
 
-// Whether a post takes replies. The name's `gwei-replies` text record decides first: space-separated
+// Whether a post takes replies. The name's `dens-replies` text record decides first: space-separated
 // `<post id>:on` or `:off` entries, where the post id is the 12 hex digits after 0x (as in its URL),
 // set by the name's current owner, the last entry for a post winning. Then the post itself: only
 // `"replies": true` takes them. Replies are opt-in, so posts written before they existed, or by a
 // publisher that doesn't know them, don't.
-export const REPLIES_RECORD = 'gwei-replies';
+export const REPLIES_RECORD = 'dens-replies';
 export function repliesOn(postHash, postReplies, record) {
   const id = postHash.slice(2, 14).toLowerCase();
   let setting = null;

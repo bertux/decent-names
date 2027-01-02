@@ -1,10 +1,10 @@
 {
   "version": "0.1.0",
-  "description": "Resolve Gwei Name Service names and addresses in MetaMask.",
-  "proposedName": "Gwei Name Service",
+  "description": "Resolve Decent Name Service names and addresses in MetaMask.",
+  "proposedName": "Decent Name Service",
   "repository": {
     "type": "git",
-    "url": "https://github.com/lucadonnoh/gwei-names.git",
+    "url": "https://github.com/bertux/decent-names.git",
     "directory": "snap"
   },
   "source": {
@@ -13,16 +13,16 @@
       "npm": {
         "filePath": "dist/bundle.js",
         "iconPath": "images/icon.svg",
-        "packageName": "@donnoh/gwei-name-service-snap",
+        "packageName": "@babadev/decent-name-service-snap",
         "registry": "https://registry.npmjs.org/"
       }
     }
   },
   "initialPermissions": {
     "endowment:name-lookup": {
-      "chains": ["eip155:1", "eip155:11155111"],
+      "chains": ["eip155:43114", "eip155:43113"],
       "matchers": {
-        "tlds": ["gwei"]
+        "tlds": ["avax"]
       }
     },
     "endowment:ethereum-provider": {}

@@ -20,7 +20,7 @@ const toHex = (b) => [...b].map((x) => x.toString(16).padStart(2, '0')).join('')
 const pad32 = (h) => h.padStart(64, '0');
 
 // --- formats -----------------------------------------------------------------------------------
-test('event topics are the keccak of the GnsPosts event signatures', () => {
+test('event topics are the keccak of the DeNSPosts event signatures', () => {
   const topic = (sig) => '0x' + toHex(keccak256(utf8(sig)));
   assert.equal(T_AUTHORIZED, topic('PostAuthorized(uint256,bytes32,address,bytes32,address,uint256)'));
   assert.equal(T_BLOB_PUBLISHED, topic('BlobPublished(bytes32,address,uint256)'));
@@ -68,8 +68,8 @@ test('IPFS CIDs are the ones Kubo gives: a post by its keccak hash, a blob by it
   // `ipfs add --cid-version=1 --raw-leaves` of its blob.
   const post = encodePost({ title: 'Mirrored', body: 'A post kept on IPFS.' });
   assert.equal(postCid(postHash(post)), 'bafkrwiedsdpoohpoxcmuqpr37c7cjfxktbwyera5s47yon7lznqbd3ls5y');
-  assert.equal(await blobCid(encodeBlob([post])), 'bafkreiccs2wl7aagsxbm63cbs6cbepjfc6r33eznmrqdxdttk4jc2fh4fi');
-  // donnoh.gwei's first post on mainnet, from its PostAuthorized event alone.
+  assert.equal(await blobCid(encodeBlob([post])), 'bafkreibbbubwhjswtxxaex6snlb4a2yh4efndkdx66ipq2y44zs5knqrve');
+  // donnoh.avax's first post on mainnet, from its PostAuthorized event alone.
   assert.equal(postCid('0x634cd7f83ccd7f1ee41766f919a1e43db9f099686aef408df0f460ac580d9830'), 'bafkrwiddjtl7qpgnp4poif3g7em2dzb5xhyjs2dk55ai34humcwfqdmyga');
 });
 
@@ -231,7 +231,7 @@ function fakeWorld() {
   const traces = (host) => (world.traceView[host] || ((t) => t))(world.traces || []);
   world.fetch = async (url, init) => {
     world.calls.push(url);
-    if (init?.method === 'POST' && /^https:\/\/(rpc\.test|eth\.drpc\.org|eth-mainnet\.public\.blastapi\.io|eth-pokt\.nodies\.app|rpc\.mevblocker\.io|mainnet\.rpc\.buidlguidl\.com|ethereum-json-rpc\.stakely\.io|eth\.rpc\.blxrbdn\.com|ethereum-rpc\.publicnode\.com)/.test(url)) {
+    if (init?.method === 'POST' && /^https:\/\/(rpc\.test|avax\.drpc\.org|api\.avax\.network|avalanche-c-chain-rpc\.publicnode\.com|1rpc\.io|rpc\.ankr\.com)/.test(url)) {
       const host = new URL(url).host;
       if (world.rpcDown.has(host)) return new Response('down', { status: 503 });
       const { method, params } = JSON.parse(init.body);
@@ -253,7 +253,7 @@ function fakeWorld() {
       }
       if (method === 'eth_call') return ok(answerMulticall(params[0].data, world));
       if (method === 'trace_filter') {
-        if (host !== 'rpc.test' && host !== 'eth.drpc.org') return new Response(JSON.stringify({ jsonrpc: '2.0', id: 1, error: { message: 'method not found' } }));
+        if (host !== 'rpc.test' && host !== 'avax.drpc.org') return new Response(JSON.stringify({ jsonrpc: '2.0', id: 1, error: { message: 'method not found' } }));
         const [{ fromBlock, toBlock, toAddress }] = params;
         world.traceCalls = (world.traceCalls || 0) + 1;
         // A block where a contract called a room many times with big inputs: the answer is too big.
@@ -308,7 +308,7 @@ function answerMulticall(data, world) {
       results.push(pad32(owner ? owner.slice(2) : '0'));
     } else if (sel === '6352211e') {
       results.push(pad32((owner || '0x0').slice(2)));
-    } else if (sel === '9af8b7aa') { // reverseResolve(address), on GNS or WNS
+    } else if (sel === '9af8b7aa') { // reverseResolve(address), on DeNS or WNS
       const names = target === '0x0000000000696760e15f265e828db644a0c242eb' ? world.wns : world.primary;
       const name = utf8((names || {})['0x' + call.slice(-40)] || '');
       let padded = toHex(name);
@@ -419,7 +419,7 @@ test('an authorized upload shows while pending, then drops out unless a blob car
   store.upload(a.bytes, 'ip');
   world.logs.push(authorized(500, 0, TOKEN, a.hash, ALICE));
   world.owners[TOKEN] = ALICE;
-  world.names[TOKEN] = 'alice.gwei';
+  world.names[TOKEN] = 'alice.avax';
   const result = await store.sync();
   assert.equal(result.cursor, 998, 'indexes up to head - 2');
   assert.equal(result.events, 1);
@@ -558,19 +558,19 @@ test('recent lists posts across names and drops names whose owner changed', asyn
   const b = postBytes('Bob post', 'b');
   const vh = serve(world, encodeBlob([a.bytes, b.bytes]));
   world.owners = { [TOKEN]: ALICE, [TOKEN2]: BOB };
-  world.names = { [TOKEN]: 'alice.gwei', [TOKEN2]: 'bob.gwei' };
+  world.names = { [TOKEN]: 'alice.avax', [TOKEN2]: 'bob.avax' };
   world.logs.push(
     authorized(500, 0, TOKEN, a.hash, ALICE), authorized(501, 0, TOKEN2, b.hash, BOB),
     published(502, 0, a.hash, vh), published(502, 1, b.hash, vh),
   );
   await store.sync();
   let recent = await store.recent(10);
-  assert.deepEqual(recent.map((p) => [p.name, p.title]), [['bob.gwei', 'Bob post'], ['alice.gwei', 'Alice post']]);
+  assert.deepEqual(recent.map((p) => [p.name, p.title]), [['bob.avax', 'Bob post'], ['alice.avax', 'Alice post']]);
 
-  world.owners[TOKEN2] = ALICE; // bob.gwei was sold
+  world.owners[TOKEN2] = ALICE; // bob.avax was sold
   store.advance(120);
   recent = await store.recent(10);
-  assert.deepEqual(recent.map((p) => p.name), ['alice.gwei']);
+  assert.deepEqual(recent.map((p) => p.name), ['alice.avax']);
 });
 
 test('sync resumes from its cursor and pages long ranges', async () => {
@@ -764,19 +764,19 @@ test('a token without a full name never holds up the others', async () => {
     world.logs.push(authorized(400, i, token, postBytes('x' + i).hash, BOB, BOB, 0n)); // no names
   }
   world.owners[TOKEN] = ALICE;
-  world.names[TOKEN] = 'alice.gwei';
+  world.names[TOKEN] = 'alice.avax';
   world.logs.push(authorized(500, 0, TOKEN, a.hash, ALICE), published(501, 0, a.hash, vh));
   await store.sync();
   store.advance(60);
   await store.sync();
-  assert.deepEqual((await store.recent(5)).map((p) => p.name), ['alice.gwei']);
+  assert.deepEqual((await store.recent(5)).map((p) => p.name), ['alice.avax']);
 });
 
 test('recent keeps one name from crowding out others, and fills spare room with more of its posts', async () => {
   const world = fakeWorld();
   const store = makeStore(world);
   world.owners = { [TOKEN]: ALICE, [TOKEN2]: BOB };
-  world.names = { [TOKEN]: 'alice.gwei', [TOKEN2]: 'bob.gwei' };
+  world.names = { [TOKEN]: 'alice.avax', [TOKEN2]: 'bob.avax' };
   const posts = Array.from({ length: 5 }, (_, i) => postBytes('alice ' + i, 'b'));
   const bob = postBytes('bob post', 'b');
   const vh = serve(world, encodeBlob([...posts.map((p) => p.bytes), bob.bytes]));
@@ -798,8 +798,8 @@ test('with the owner’s node down, events need two public endpoints to agree', 
   store.upload(fake.bytes, 'ip');
   world.owners[TOKEN] = ALICE;
   world.logs.push(authorized(500, 0, TOKEN, real.hash, ALICE));
-  world.extraLogs['eth.drpc.org'] = [authorized(500, 1, TOKEN, fake.hash, ALICE)];
-  world.extraHead['eth.drpc.org'] = 1_000_000; // and a head far in the future
+  world.extraLogs['avax.drpc.org'] = [authorized(500, 1, TOKEN, fake.hash, ALICE)];
+  world.extraHead['avax.drpc.org'] = 1_000_000; // and a head far in the future
   const result = await store.sync();
   assert.equal(result.cursor, world.head - 2, 'the lower head wins');
   assert.deepEqual(store.forToken(TOKEN, ALICE).map((p) => p.title), ['Real']);
@@ -818,7 +818,7 @@ test('with the owner’s node down, one public endpoint leaving a log out cannot
   // The first public endpoint omits the removal; the next two agree on the full set.
   const hidden = world.fetch;
   world.fetch = async (url, init) => {
-    if (init?.method === 'POST' && url.startsWith('https://eth.drpc.org') && JSON.parse(init.body).method === 'eth_getLogs') {
+    if (init?.method === 'POST' && url.startsWith('https://avax.drpc.org') && JSON.parse(init.body).method === 'eth_getLogs') {
       const res = await hidden(url, init);
       const json = await res.json();
       json.result = json.result.filter((l) => l !== removal && l.topics[0] !== T_REMOVED);
@@ -886,7 +886,7 @@ test('authorized bytes that never reach a blob expire; posts in a blob and the b
   assert.ok(store.raw(done.hash));
   assert.equal(toHex(store.blobBytes(vh)), toHex(blob), 'and so does the blob, padded back to its full size');
   assert.ok(store.rows('SELECT LENGTH(bytes) AS n FROM blob WHERE vh = ?', vh)[0].n < 1000, 'stored without the zero padding');
-  assert.ok(store.forToken(TOKEN, ALICE)[0].onchain, 'the post stays on Ethereum in the index');
+  assert.ok(store.forToken(TOKEN, ALICE)[0].onchain, 'the post stays on Avalanche in the index');
   const detail = store.detail(done.hash);
   assert.equal(detail.cid, postCid(done.hash));
   assert.equal(detail.onchain.cid, await blobCid(blob));
@@ -916,7 +916,7 @@ test('the archive lists every post a blob carries once, in the order the index f
   const [a, b, c] = ['First', 'Second', 'Late claim'].map((t) => postBytes(t));
   const vhA = serve(world, encodeBlob([a.bytes])), vhB = serve(world, encodeBlob([b.bytes]));
   const vhC = serve(world, encodeBlob([c.bytes, postBytes('not a claimed post').bytes]));
-  world.names[TOKEN] = 'alice.gwei';
+  world.names[TOKEN] = 'alice.avax';
   world.logs.push(
     authorized(500, 0, TOKEN, a.hash, ALICE, ALICE, 0n), published(500, 1, a.hash, vhA, ALICE),
     authorized(510, 0, TOKEN2, b.hash, BOB, BOB, 0n), published(510, 1, b.hash, vhB, BOB),
@@ -932,9 +932,9 @@ test('the archive lists every post a blob carries once, in the order the index f
   assert.equal(first.onchain.blob, vhA);
   assert.equal(first.onchain.cid, await blobCid(encodeBlob([a.bytes])));
   assert.equal(first.time, world.timestamp(500));
-  assert.deepEqual(first.authorizations, [{ token: TOKEN, name: 'alice.gwei', author: ALICE }, { token: TOKEN2, name: null, author: BOB }]);
+  assert.deepEqual(first.authorizations, [{ token: TOKEN, name: 'alice.avax', author: ALICE }, { token: TOKEN2, name: null, author: BOB }]);
   page = store.archive(page.next, 10);
-  assert.deepEqual(page.posts.map((p) => p.title), ['Second'], 'removed posts are listed too: they are on Ethereum');
+  assert.deepEqual(page.posts.map((p) => p.title), ['Second'], 'removed posts are listed too: they are on Avalanche');
   const cursor = page.next;
   assert.deepEqual(store.archive(cursor, 10), { posts: [], next: cursor }, 'caught up');
 
@@ -1106,15 +1106,15 @@ test('posts can carry their own pictures, and links work as people type them (fr
   assert.doesNotMatch(renderMarkdown('![x](data:image/svg+xml,<svg onload=alert(1)>)'), /<img|<svg/, 'not an image, and escaped');
   assert.equal(linkUrl('example.com/page'), 'https://example.com/page');
   assert.equal(linkUrl('www.example.com'), 'https://www.example.com/');
-  assert.equal(linkUrl('kenny.gwei'), 'https://kenny.gwei.limo/', 'a .gwei name links to its site');
-  assert.equal(linkUrl('Kenny.gwei/posts/abc'), 'https://kenny.gwei.limo/posts/abc');
-  assert.equal(linkUrl('dev.id.gwei'), 'https://posts.gwei.limo/dev.id.gwei/', 'a subname’s page is on the posts host');
-  assert.equal(linkUrl('Dev.ID.gwei/posts/abc'), 'https://posts.gwei.limo/dev.id.gwei/posts/abc');
-  assert.equal(linkUrl('dev.id.gwei?x=1'), 'https://posts.gwei.limo/dev.id.gwei/?x=1');
-  assert.equal(linkUrl('dé.id.gwei'), null, 'a name a URL could read differently is left as text');
+  assert.equal(linkUrl('kenny.avax'), 'https://kenny.ethic.domains/', 'a .avax name links to its site');
+  assert.equal(linkUrl('Kenny.avax/posts/abc'), 'https://kenny.ethic.domains/posts/abc');
+  assert.equal(linkUrl('dev.id.avax'), 'https://posts.ethic.domains/dev.id.avax/', 'a subname’s page is on the posts host');
+  assert.equal(linkUrl('Dev.ID.avax/posts/abc'), 'https://posts.ethic.domains/dev.id.avax/posts/abc');
+  assert.equal(linkUrl('dev.id.avax?x=1'), 'https://posts.ethic.domains/dev.id.avax/?x=1');
+  assert.equal(linkUrl('dé.id.avax'), null, 'a name a URL could read differently is left as text');
   // A /path link is one of the name's own pages, wherever they are served.
   assert.match(renderMarkdown('[more](/posts/abc)'), /<a href="\/posts\/abc"/);
-  assert.match(renderMarkdown('[more](/posts/abc) [x](#top)', { base: '/blog.alice.gwei/' }), /<a href="\/blog\.alice\.gwei\/posts\/abc"[^>]*>more<\/a> <a href="#top"/);
+  assert.match(renderMarkdown('[more](/posts/abc) [x](#top)', { base: '/blog.alice.avax/' }), /<a href="\/blog\.alice\.avax\/posts\/abc"[^>]*>more<\/a> <a href="#top"/);
   assert.match(renderMarkdown('[more](/posts/abc)'), /<a href="\/posts\/abc"/, 'the base lasts for one call');
   assert.equal(linkUrl('javascript:alert(1)'), null);
   assert.equal(linkUrl('/posts/x'), '/posts/x');
@@ -1171,13 +1171,13 @@ test('replies are indexed from the owner’s node: top-level 1-wei calls with a 
     call(703, 0, BOB, '0x02676d'), // another format version
     { ...call(704, 0, BOB, encodeReply('delegated')), action: { callType: 'delegatecall', from: BOB, to: room, value: '0x1', input: encodeReply('x') } },
   ];
-  world.primary = { [BOB]: 'bob.gwei' };
+  world.primary = { [BOB]: 'bob.avax' };
   const result = await store.sync();
   assert.equal(result.replies, 2);
   const { room: listed, replies } = await store.replies(a.hash);
   assert.equal(listed, room);
   assert.deepEqual(replies.map((r) => [r.text, r.from, r.name, r.time]), [
-    ['first!', BOB, 'bob.gwei', world.timestamp(600)],
+    ['first!', BOB, 'bob.avax', world.timestamp(600)],
     ['thanks', ALICE, null, world.timestamp(700)],
   ]);
   assert.equal(store.replyCount(a.hash), 2);
@@ -1220,7 +1220,7 @@ test('an index of rooms under the old derivation moves every post to its new roo
   assert.equal(open().meta('rooms'), moved.meta('rooms'), 'a restart keeps the rooms');
 });
 
-test('a reply’s sender shows by the name ethchat shows: GNS, else WNS, else a normalized ENS name, else none', async () => {
+test('a reply’s sender shows by the name ethchat shows: DeNS, else WNS, else a normalized ENS name, else none', async () => {
   const world = fakeWorld();
   const store = makeStore(world);
   const a = postBytes('Names');
@@ -1230,16 +1230,16 @@ test('a reply’s sender shows by the name ethchat shows: GNS, else WNS, else a 
   const senders = ['0x' + 'a1'.repeat(20), '0x' + 'a2'.repeat(20), '0x' + 'a3'.repeat(20), '0x' + 'a4'.repeat(20), '0x' + 'a5'.repeat(20), '0x' + 'a6'.repeat(20)];
   world.traces = senders.map((from, i) => ({ type: 'call', blockNumber: 600 + i, transactionPosition: 0, transactionHash: '0x' + pad32(`${600 + i}`), traceAddress: [],
     action: { callType: 'call', from, to: room, value: '0x1', input: encodeReply(`reply ${i}`) } }));
-  world.primary = { [senders[0]]: 'one.gwei' };
+  world.primary = { [senders[0]]: 'one.avax' };
   world.wns = { [senders[0]]: 'one.wei', [senders[1]]: 'two.wei' };
   world.ens = { [senders[0]]: 'one.eth', [senders[1]]: 'two.eth', [senders[2]]: 'three.eth', [senders[3]]: 'Four.eth', [senders[4]]: 'vitаlik.eth' };
-  // GNS takes any Unicode in a label: a look-alike, a fullwidth dot that a URL reads as ".", a "#".
-  world.primary[senders[3]] = 'vіtalik.gwei';
-  world.primary[senders[4]] = 'evil．com/.gwei';
+  // DeNS takes any Unicode in a label: a look-alike, a fullwidth dot that a URL reads as ".", a "#".
+  world.primary[senders[3]] = 'vіtalik.avax';
+  world.primary[senders[4]] = 'evil．com/.avax';
   world.wns = { ...world.wns, [senders[5]]: '16843009#.wei' };
   await store.sync();
   assert.deepEqual((await store.replies(a.hash)).replies.map((r) => [r.text, r.name, r.system]), [
-    ['reply 0', 'one.gwei', 'gns'],
+    ['reply 0', 'one.avax', 'dens'],
     ['reply 1', 'two.wei', 'wns'],
     ['reply 2', 'three.eth', 'ens'],
     ['reply 3', null, null], // not normalized (ENSIP-15 lowercases it)
@@ -1297,21 +1297,21 @@ test('/api/replies lists every reply in the order the index found them, each say
   const old = postBytes('From before replies');
   for (const bytes of [takes, old.bytes]) store.upload(bytes, 'ip');
   world.logs.push(authorized(500, 0, TOKEN, postHash(takes), ALICE), authorized(501, 0, TOKEN, old.hash, ALICE));
-  world.names = { ...world.names, [TOKEN]: 'alice.gwei' };
+  world.names = { ...world.names, [TOKEN]: 'alice.avax' };
   const [roomA, roomB] = [await replyRoom(postHash(takes)), await replyRoom(old.hash)];
   world.traces = [replyCall(roomA, 600, 0, BOB, 'first'), replyCall(roomB, 610, 0, BOB, 'to an old post')];
-  world.primary = { [BOB]: 'bob.gwei' };
+  world.primary = { [BOB]: 'bob.avax' };
   await store.sync();
   let page = await store.replyArchive(0, 50);
   assert.deepEqual(page.replies.map((r) => [r.seq, r.text, r.name, r.post.title, r.shown]), [
-    [1, 'first', 'bob.gwei', 'Takes replies', true],
-    [2, 'to an old post', 'bob.gwei', 'From before replies', false],
+    [1, 'first', 'bob.avax', 'Takes replies', true],
+    [2, 'to an old post', 'bob.avax', 'From before replies', false],
   ]);
-  assert.equal(page.replies[0].post.url, `https://alice.gwei.limo/posts/${postHash(takes).slice(2, 14)}-takes-replies`);
+  assert.equal(page.replies[0].post.url, `https://alice.ethic.domains/posts/${postHash(takes).slice(2, 14)}-takes-replies`);
   const h = '0x' + 'ab'.repeat(32);
-  assert.equal(postUrl('blog.alice.gwei', h, 'Hi'), 'https://posts.gwei.limo/blog.alice.gwei/posts/abababababab-hi', 'a subname’s posts are on the posts host');
-  assert.equal(postUrl('posts.gwei', h, 'Hi'), 'https://posts.gwei.limo/posts.gwei/posts/abababababab-hi');
-  assert.equal(postUrl('🦄.gwei', h, 'Hi'), null);
+  assert.equal(postUrl('blog.alice.avax', h, 'Hi'), 'https://posts.ethic.domains/blog.alice.avax/posts/abababababab-hi', 'a subname’s posts are on the posts host');
+  assert.equal(postUrl('posts.avax', h, 'Hi'), 'https://posts.ethic.domains/posts.avax/posts/abababababab-hi');
+  assert.equal(postUrl('🦄.avax', h, 'Hi'), null);
   assert.equal(page.next, 2);
   world.records = { [TOKEN]: `${old.hash.slice(2, 14)}:on` }; // the author turns the old post on
   world.traces.push(replyCall(roomA, 2300, 0, ALICE, 'later'));
@@ -1406,7 +1406,7 @@ test('a down node and fallback pause the reply scan without retrying it piece by
   const cursor = Number(store.meta('reply_cursor'));
   world.head = 3000;
   world.rpcDown.add('rpc.test');
-  world.rpcDown.add('eth.drpc.org');
+  world.rpcDown.add('avax.drpc.org');
   const before = world.traceCalls || 0;
   store.advance(60);
   await store.sync().catch(() => {});
@@ -1423,7 +1423,7 @@ test('replies show their senders’ names however many there are, and the newest
   world.logs.push(authorized(500, 0, TOKEN, a.hash, ALICE));
   const room = await replyRoom(a.hash);
   const senders = Array.from({ length: 25 }, (_, i) => '0x' + (i + 1).toString(16).padStart(2, '0').repeat(20));
-  world.primary = Object.fromEntries(senders.map((s, i) => [s, `user${i}.gwei`]));
+  world.primary = Object.fromEntries(senders.map((s, i) => [s, `user${i}.avax`]));
   world.traces = [
     ...senders.map((from, i) => replyCall(room, 600, i, from, `hi ${i}`)),
     ...Array.from({ length: 510 }, (_, i) => replyCall(room, 700 + Math.floor(i / 50), i % 50, senders[0], `spam ${i}`)),
@@ -1444,7 +1444,7 @@ test('replies show their senders’ names however many there are, and the newest
   await store.sync();
   const named = (await store.replies(b.hash)).replies;
   assert.equal(named.length, 25);
-  assert.ok(named.every((r, i) => r.name === `user${i}.gwei`), 'every sender named, past one multicall’s 64 calls');
+  assert.ok(named.every((r, i) => r.name === `user${i}.avax`), 'every sender named, past one multicall’s 64 calls');
 });
 
 test('without the owner’s node, replies come from the fallback, each confirmed by another endpoint’s block', async () => {
@@ -1458,7 +1458,7 @@ test('without the owner’s node, replies come from the fallback, each confirmed
   const kind = replyCall(room, 620, 1, BOB, 'kind words');
   world.traces = [replyCall(room, 600, 0, BOB, 'real'), kind];
   // dRPC makes one up and changes another; no other endpoint's blocks hold either.
-  world.traceView['eth.drpc.org'] = (traces) => [
+  world.traceView['avax.drpc.org'] = (traces) => [
     ...traces.map((t) => t === kind ? { ...t, action: { ...t.action, input: encodeReply('altered') } } : t),
     replyCall(room, 610, 0, ALICE, 'invented'),
   ];
@@ -1483,7 +1483,7 @@ test('a reply the fallback finds waits while no other endpoint can confirm it', 
   let others = false;
   world.fetch = async (url, init) => {
     const call = init?.method === 'POST' && JSON.parse(init.body);
-    if (!others && call?.method === 'eth_getBlockByNumber' && call.params[1] && !url.startsWith('https://eth.drpc.org')) return new Response('down', { status: 503 });
+    if (!others && call?.method === 'eth_getBlockByNumber' && call.params[1] && !url.startsWith('https://avax.drpc.org')) return new Response('down', { status: 503 });
     return base(url, init);
   };
   store.fetchImpl = world.fetch;
@@ -1507,7 +1507,7 @@ test('blocks the fallback covered are read again from the owner’s node once it
   const room = await replyRoom(a.hash);
   const hidden = replyCall(room, 700, 0, BOB, 'hidden by the fallback');
   world.traces = [replyCall(room, 600, 0, BOB, 'seen'), hidden];
-  world.traceView['eth.drpc.org'] = (traces) => traces.filter((t) => t !== hidden);
+  world.traceView['avax.drpc.org'] = (traces) => traces.filter((t) => t !== hidden);
   await store.sync();
   assert.deepEqual((await store.replies(a.hash)).replies.map((r) => r.text), ['seen']);
   assert.ok(Number(store.meta('reply_unsure_from')) > 0);

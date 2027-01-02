@@ -77,7 +77,7 @@ const utf8 = (s) => new TextEncoder().encode(s);
 const toHex = (b) => [...b].map((x) => x.toString(16).padStart(2, '0')).join('');
 const pad32 = (h) => h.padStart(64, '0');
 // Table lookup rather than parseInt per byte: web3:// bodies reach megabytes, and on the 1.3 MB
-// privacypools.gwei page this is several times faster, which matters under the Worker CPU limit.
+// privacypools.avax page this is several times faster, which matters under the Worker CPU limit.
 const HEX_VALUES = new Uint8Array(128);
 for (let i = 0; i < 10; i++) HEX_VALUES[48 + i] = i;
 for (let i = 0; i < 6; i++) HEX_VALUES[65 + i] = HEX_VALUES[97 + i] = 10 + i;
@@ -335,7 +335,7 @@ function decodeReturn(types, hex) {
 }
 
 // JSON body for a `returns` attribute: `()` is the raw return data, anything else is ABI-decoded
-// with quantities as compact hex, as in the Ethereum JSON-RPC encoding.
+// with quantities as compact hex, as in the Avalanche JSON-RPC encoding.
 export function encodeAutoReturn(resultHex, returns) {
   const hex = (resultHex || '0x').slice(2);
   if (returns === '()') return JSON.stringify(['0x' + hex]);

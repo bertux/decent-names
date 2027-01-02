@@ -70,7 +70,7 @@ test('stats count names and subdomains, bucket lengths, and list websites newest
     registered(DEPLOY + 4, 4, 'x'.repeat(30)),
     registered(DEPLOY + 5, 5, '🦄'),
     contenthash(DEPLOY + 10, 1, [0xe3, 1, 2]),
-    text(DEPLOY + 20, 2, 'contentcontract', 'eth:0x' + 'ab'.repeat(20)),
+    text(DEPLOY + 20, 2, 'contentcontract', 'avax:0x' + 'ab'.repeat(20)),
     text(DEPLOY + 21, 5, 'description', 'not a website'),
     contenthash(DEPLOY + 22, 3, [0xe3, 1]), // subdomains have no gateway host
     { ...contenthash(DEPLOY + 23, 4, [0xe3]), removed: true },
@@ -102,7 +102,7 @@ test('names lists every top-level name, newest first, each with what its mark is
   await store.sync();
   const { ready, names } = store.names();
   assert.equal(ready, true);
-  assert.deepEqual(names.map((n) => n.name), ['back.gwei', 'third.gwei', 'second.gwei', 'first.gwei'], 'no subnames, and a tie goes by log order');
+  assert.deepEqual(names.map((n) => n.name), ['back.avax', 'third.avax', 'second.avax', 'first.avax'], 'no subnames, and a tie goes by log order');
   assert.equal(names.at(-1).mark, '9e0f6f68e7256d', 'all a generated avatar reads');
   assert.equal(names.at(-1).time, T0 + 10 * 13, 'dated from one recent block, not 12 seconds a block');
   assert.equal(names[0].time, T0 + 50 * 13);
@@ -127,7 +127,7 @@ test('names says which have a picture or a website, and a record cleared, too lo
     registered(DEPLOY + 6, c2, 'huge'),
     text(DEPLOY + 7, c2, 'avatar', 'x'.repeat(2001)),
     registered(DEPLOY + 8, d, 'again'),
-    text(DEPLOY + 9, d, 'avatar', 'eip155:1/erc721:0x' + 'ab'.repeat(20) + '/1'),
+    text(DEPLOY + 9, d, 'avatar', 'eip155:43114/erc721:0x' + 'ab'.repeat(20) + '/1'),
     registered(DEPLOY + 10, d, 'again'),
     registered(DEPLOY + 11, e, 'site'),
     contenthash(DEPLOY + 12, e, [0xe3, 1, 2]),
@@ -147,7 +147,7 @@ test('the record a site is dated by is the one the gateway serves, and clearing 
   const c = chain([
     registered(DEPLOY + 1, 1, 'both'),
     contenthash(DEPLOY + 2, 1, [0xe3, 1]),
-    text(DEPLOY + 9, 1, 'contentcontract', 'eth:0x' + 'ab'.repeat(20)), // shadowed: dated by the contenthash
+    text(DEPLOY + 9, 1, 'contentcontract', 'avax:0x' + 'ab'.repeat(20)), // shadowed: dated by the contenthash
     registered(DEPLOY + 3, 2, 'newer'),
     contenthash(DEPLOY + 5, 2, [0xe3, 2]),
     registered(DEPLOY + 4, 3, 'cleared'),

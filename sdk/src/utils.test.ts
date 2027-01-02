@@ -1,18 +1,18 @@
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
-import { isAddress, isGwei, normalizeName, parseLabel } from './utils.js'
+import { isAddress, isAvax, normalizeName, parseLabel } from './utils.js'
 
-describe('isGwei', () => {
-  it('returns true for .gwei names', () => {
-    assert.equal(isGwei('alice.gwei'), true)
-    assert.equal(isGwei('ALICE.GWEI'), true)
-    assert.equal(isGwei('test.Gwei'), true)
+describe('isAvax', () => {
+  it('returns true for .avax names', () => {
+    assert.equal(isAvax('alice.avax'), true)
+    assert.equal(isAvax('ALICE.AVAX'), true)
+    assert.equal(isAvax('test.Avax'), true)
   })
 
-  it('returns false for non-.gwei strings', () => {
-    assert.equal(isGwei('alice.eth'), false)
-    assert.equal(isGwei('alice'), false)
-    assert.equal(isGwei(''), false)
+  it('returns false for non-.avax strings', () => {
+    assert.equal(isAvax('alice.eth'), false)
+    assert.equal(isAvax('alice'), false)
+    assert.equal(isAvax(''), false)
   })
 })
 
@@ -31,29 +31,29 @@ describe('isAddress', () => {
 })
 
 describe('normalizeName', () => {
-  it('adds .gwei suffix if missing', () => {
-    assert.equal(normalizeName('alice'), 'alice.gwei')
+  it('adds .avax suffix if missing', () => {
+    assert.equal(normalizeName('alice'), 'alice.avax')
   })
 
   it('lowercases and trims', () => {
-    assert.equal(normalizeName('  ALICE.GWEI  '), 'alice.gwei')
+    assert.equal(normalizeName('  ALICE.AVAX  '), 'alice.avax')
   })
 
-  it('keeps .gwei suffix if present', () => {
-    assert.equal(normalizeName('alice.gwei'), 'alice.gwei')
+  it('keeps .avax suffix if present', () => {
+    assert.equal(normalizeName('alice.avax'), 'alice.avax')
   })
 })
 
 describe('parseLabel', () => {
-  it('strips .gwei suffix', () => {
-    assert.equal(parseLabel('alice.gwei'), 'alice')
+  it('strips .avax suffix', () => {
+    assert.equal(parseLabel('alice.avax'), 'alice')
   })
 
-  it('returns input if no .gwei suffix', () => {
+  it('returns input if no .avax suffix', () => {
     assert.equal(parseLabel('alice'), 'alice')
   })
 
   it('lowercases and trims', () => {
-    assert.equal(parseLabel('  ALICE.GWEI  '), 'alice')
+    assert.equal(parseLabel('  ALICE.AVAX  '), 'alice')
   })
 })

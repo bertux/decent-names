@@ -5,15 +5,15 @@ and the dapp from that commit and checks that the live sites serve it.
 
 | Part | Where it runs | How it ships | How to see what's live |
 |---|---|---|---|
-| Gateway (`gateway/`) | Cloudflare Worker `gwei-gateway` on `*.gwei.domains`, `*.gwei.limo`, `gwei.domains/api/*` | `deploy.yml` after CI on main | `https://gwei.domains/api/version` |
-| Dapp (`dapp/`, `Dockerfile`) | Railway service `gwei-dapp` (nginx, `dapp/nginx.conf.template`), `gwei.domains` | `deploy.yml` after CI on main | `https://gwei.domains/version.txt` |
-| Publisher (`posts/poster/`) | Docker on eth-node | `posts/poster/deploy.sh`, by hand | `gwei_poster.py status` on eth-node |
-| Mirror (`mirror/`) on our node | Docker on eth-node, against its Kubo | `mirror/deploy-eth-node.sh`, by hand | `docker logs gwei-mirror` on eth-node |
-| Mirror image | `ghcr.io/lucadonnoh/gwei-mirror` | the `mirror` job in `ci.yml`, on main | GHCR |
-| Contracts (`src/`) | Ethereum | `forge script`, by hand; immutable | Etherscan, Sourcify |
+| Gateway (`gateway/`) | Cloudflare Worker `dens-gateway` on `*.ethic.domains`, `ethic.domains/api/*` | `deploy.yml` after CI on main | `https://ethic.domains/api/version` |
+| Dapp (`dapp/`, `Dockerfile`) | Railway service `dens-dapp` (nginx, `dapp/nginx.conf.template`), `ethic.domains` | `deploy.yml` after CI on main | `https://ethic.domains/version.txt` |
+| Publisher (`posts/poster/`) | Docker on eth-node | `posts/poster/deploy.sh`, by hand | `dens_poster.py status` on eth-node |
+| Mirror (`mirror/`) on our node | Docker on eth-node, against its Kubo | `mirror/deploy-eth-node.sh`, by hand | `docker logs dens-mirror` on eth-node |
+| Mirror image | `ghcr.io/bertux/dens-mirror` | the `mirror` job in `ci.yml`, on main | GHCR |
+| Contracts (`src/`) | Avalanche | `forge script`, by hand; immutable | Snowtrace, Sourcify |
 | SDK, snap, mirror | npm | `pnpm pub`, `npm publish` (`mirror/`: `npm ci && npm publish`, which bundles it first), by hand | npm |
 
-The dapp's network stats come from the gateway (`gwei.domains/api/stats`, `gateway/stats-store.js`),
+The dapp's network stats come from the gateway (`ethic.domains/api/stats`, `gateway/stats-store.js`),
 which indexes NameNFT's events next to the post index; after a gateway deploy that resets the index,
 the stats section stays hidden until it has caught up (a few minutes).
 
@@ -23,7 +23,7 @@ the stats section stays hidden until it has caught up (a few minutes).
 (`.github/workflows/ci.yml`) has the same suites: contracts (minus the mainnet-fork suites), gateway,
 dapp, SDK (checks and offline tests), snap (and that its committed manifest matches the build), and the
 publisher (including its anvil end-to-end test). A nightly run adds the suites that need live networks:
-the fork tests and the SDK's Sepolia tests.
+the fork tests and the SDK's Fuji tests.
 
 A push or pull request runs only the suites whose inputs changed (`scripts/ci-changes.mjs` lists them
 and follows imports across directories, so a change to `gateway/posts-format.js` also runs the dapp and
@@ -50,7 +50,7 @@ contracts' invariant test runs 256 runs on a push and the full 1000 nightly.
 
 Secrets live in the repository's `production` environment, readable only by jobs on main:
 `CLOUDFLARE_API_TOKEN` (Workers Scripts edit, Workers Routes edit on both zones), `RAILWAY_TOKEN`
-(project token, gwei-names / production), optional `NTFY_URL` and `NTFY_TOKEN`. The variable
+(project token, decent-names / production), optional `NTFY_URL` and `NTFY_TOKEN`. The variable
 `CLOUDFLARE_ACCOUNT_ID` names the account. A part whose secret is missing is skipped with a warning.
 
 Run it again by hand from the Actions tab (Deploy, "Run workflow"): it redeploys both parts from

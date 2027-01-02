@@ -29,15 +29,15 @@ function readPng(png) {
 
 const SEED = '4af9471d1f0ffa0a3f725e0f0932984bb35187d5da3e24a9a55c9754aa9c0a01';
 const profile = (text = {}, extra = {}) => ({ registered: true, seed: SEED, text, ...extra });
-const PAGE = 'https://alice.gwei.limo/';
+const PAGE = 'https://alice.ethic.domains/';
 
 test('cards are valid 1200x630 indexed PNGs, small enough for every platform', async () => {
   const cards = [
-    profileCard('alice.gwei', profile({ display: 'Alice', description: 'builds things' }, { primary: true }), PAGE),
-    profileCard('alice.gwei', profile({ avatar: 'https://example.com/a.jpg' }), PAGE),
-    postCard('alice.gwei', profile(), { title: 'Exploring the blobspace', time: 1667844963 }, PAGE),
-    unregisteredCard('nobody.gwei', 'https://nobody.gwei.domains/'),
-    { kind: 'site', title: 'yourname.gwei', lead: 'The ownerless and unruggable ENS alternative on Ethereum.', footer: 'gwei.domains' },
+    profileCard('alice.avax', profile({ display: 'Alice', description: 'builds things' }, { primary: true }), PAGE),
+    profileCard('alice.avax', profile({ avatar: 'https://example.com/a.jpg' }), PAGE),
+    postCard('alice.avax', profile(), { title: 'Exploring the blobspace', time: 1667844963 }, PAGE),
+    unregisteredCard('nobody.avax', 'https://nobody.ethic.domains/'),
+    { kind: 'site', title: 'yourname.avax', lead: 'The ownerless and unruggable ENS alternative on Avalanche.', footer: 'ethic.domains' },
   ];
   for (const card of cards) {
     const png = await renderCard(card);
@@ -58,19 +58,19 @@ test('the text takes the colour readable on the background, the mark stays white
     const { palette } = readPng(await renderCard(card));
     return { bg: [...palette.subarray(0, 3)], ink: [...palette.subarray(6, 9)], mark: [...palette.subarray(9, 12)] };
   };
-  const light = await colorsOf(profileCard('a.gwei', profile({}, { page: { color: '#e6a800' } }), PAGE));
+  const light = await colorsOf(profileCard('a.avax', profile({}, { page: { color: '#e6a800' } }), PAGE));
   assert.deepEqual(light.bg, [0xe6, 0xa8, 0x00], 'the accent colour is the background');
   assert.deepEqual(light.ink, [0, 0, 0], 'black text on a light accent');
   assert.ok(light.mark.every((v) => v >= 0.92 * 255), 'a white mark, as in the avatar');
-  const dark = await colorsOf(unregisteredCard('a.gwei', PAGE));
+  const dark = await colorsOf(unregisteredCard('a.avax', PAGE));
   assert.deepEqual(dark.ink, [255, 255, 255]);
 });
 
 test('names in any script, emoji and hostile text render without breaking the image', async () => {
   const names = [
-    '🦄.gwei', '👩‍💻🇮🇹.gwei', '1️⃣.gwei', '三三三.gwei', '한국어.gwei', 'привет.gwei', 'שלום.gwei', 'مرحبا.gwei', 'नमस्ते.gwei',
-    'ภาษาไทย.gwei', 'e\u0301cole.gwei', '\u200d\ufe0f.gwei', '\u{10fffd}\u{e0001}.gwei',
-    'a'.repeat(250) + '.gwei', `${'x'.repeat(60)}.${'y'.repeat(60)}.${'z'.repeat(60)}.gwei`, '🦄'.repeat(62) + '.gwei',
+    '🦄.avax', '👩‍💻🇮🇹.avax', '1️⃣.avax', '三三三.avax', '한국어.avax', 'привет.avax', 'שלום.avax', 'مرحبا.avax', 'नमस्ते.avax',
+    'ภาษาไทย.avax', 'e\u0301cole.avax', '\u200d\ufe0f.avax', '\u{10fffd}\u{e0001}.avax',
+    'a'.repeat(250) + '.avax', `${'x'.repeat(60)}.${'y'.repeat(60)}.${'z'.repeat(60)}.avax`, '🦄'.repeat(62) + '.avax',
   ];
   const hostile = ['\u202egnp.exe', '<script>alert(1)</script>', '\u0000\u0001\t\n\r', '🦄'.repeat(250), 'w'.repeat(500), ' '.repeat(300)];
   for (const name of names) {
@@ -82,25 +82,25 @@ test('names in any script, emoji and hostile text render without breaking the im
     }
   }
   const title = '𝕏'.repeat(200);
-  assert.equal(readPng(await renderCard(postCard('a.gwei', profile(), { title, time: 0 }, PAGE))).height, CARD_HEIGHT);
+  assert.equal(readPng(await renderCard(postCard('a.avax', profile(), { title, time: 0 }, PAGE))).height, CARD_HEIGHT);
 });
 
 test('the font has emoji and the common scripts; anything else is a box, never a crash', async () => {
-  const pixels = async (name) => readPng(await renderCard(unregisteredCard(name, 'https://x.gwei.limo/'))).pixels;
+  const pixels = async (name) => readPng(await renderCard(unregisteredCard(name, 'https://x.ethic.domains/'))).pixels;
   // Two cards that differ in one character are different images only if the font draws both.
-  for (const [a, b] of [['🦄.gwei', '🐴.gwei'], ['三.gwei', '二.gwei'], ['가.gwei', '나.gwei'], ['ж.gwei', 'з.gwei'], ['א.gwei', 'ב.gwei'], ['é.gwei', 'è.gwei']]) {
+  for (const [a, b] of [['🦄.avax', '🐴.avax'], ['三.avax', '二.avax'], ['가.avax', '나.avax'], ['ж.avax', 'з.avax'], ['א.avax', 'ב.avax'], ['é.avax', 'è.avax']]) {
     assert.notDeepEqual(await pixels(a), await pixels(b), `${a} and ${b} are drawn`);
   }
   // Characters outside the subset are drawn as the same empty box.
-  assert.deepEqual(await pixels('\u{10fffd}.gwei'), await pixels('\u{10fffc}.gwei'));
+  assert.deepEqual(await pixels('\u{10fffd}.avax'), await pixels('\u{10fffc}.avax'));
   // A ZWJ sequence draws its first emoji, and invisible characters nothing at all.
-  assert.deepEqual(await pixels('👩‍💻.gwei'), await pixels('👩.gwei'));
-  assert.deepEqual(await pixels('a\u200b\ufe0f.gwei'), await pixels('a.gwei'));
+  assert.deepEqual(await pixels('👩‍💻.avax'), await pixels('👩.avax'));
+  assert.deepEqual(await pixels('a\u200b\ufe0f.avax'), await pixels('a.avax'));
 });
 
 test('a post title shows in full at a smaller size before it is cut short', () => {
   const textWidth = CARD_WIDTH - 72 - 288 - 64 - 72; // beside the mark
-  const titleOf = (title) => textRows(postCard('donnoh.gwei', profile(), { title, time: 1761350400 }, PAGE), textWidth).find((r) => r.fits);
+  const titleOf = (title) => textRows(postCard('donnoh.avax', profile(), { title, time: 1761350400 }, PAGE), textWidth).find((r) => r.fits);
   const shown = (row) => row.lines.map((line) => line.map((c) => c.text).join('')).join(' ');
   // At the size it first fits by line count, with the byline and date it was 18 px too tall and lost
   // its last line (2026-10-25, on X).
@@ -113,18 +113,18 @@ test('a post title shows in full at a smaller size before it is cut short', () =
 });
 
 test('a card’s version follows what it shows, and only that', () => {
-  const base = profileCard('alice.gwei', profile({ description: 'hi', 'com.twitter': 'alice' }), PAGE);
+  const base = profileCard('alice.avax', profile({ description: 'hi', 'com.twitter': 'alice' }), PAGE);
   const v = cardVersion(base);
   assert.match(v, /^[0-9a-f]{8}$/);
-  assert.equal(cardVersion(profileCard('alice.gwei', profile({ description: 'hi', 'com.twitter': 'alice' }), PAGE)), v, 'deterministic');
-  assert.equal(cardVersion(profileCard('alice.gwei', profile({ description: 'hi', 'com.twitter': 'bob' }), PAGE)), v, 'records the card leaves out');
-  assert.notEqual(cardVersion(profileCard('alice.gwei', profile({ description: 'hello' }), PAGE)), v, 'the bio');
-  assert.notEqual(cardVersion(profileCard('alice.gwei', profile({ description: 'hi' }, { page: { color: '#175640' } }), PAGE)), v, 'the accent');
-  assert.notEqual(cardVersion(profileCard('alice.gwei', profile({ description: 'hi' }), 'https://alice.gwei.domains/')), v, 'the host it shows');
+  assert.equal(cardVersion(profileCard('alice.avax', profile({ description: 'hi', 'com.twitter': 'alice' }), PAGE)), v, 'deterministic');
+  assert.equal(cardVersion(profileCard('alice.avax', profile({ description: 'hi', 'com.twitter': 'bob' }), PAGE)), v, 'records the card leaves out');
+  assert.notEqual(cardVersion(profileCard('alice.avax', profile({ description: 'hello' }), PAGE)), v, 'the bio');
+  assert.notEqual(cardVersion(profileCard('alice.avax', profile({ description: 'hi' }, { page: { color: '#175640' } }), PAGE)), v, 'the accent');
+  assert.notEqual(cardVersion(profileCard('alice.avax', profile({ description: 'hi' }), 'https://posts.ethic.domains/alice.avax/')), v, 'the host it shows');
   // What the card shows: the name's own labels on the page's domain, not the Punycode host.
-  assert.equal(profileCard('🦄.gwei', profile(), 'https://xn--4s9h.gwei.limo/').host, '🦄.gwei.limo');
-  assert.equal(profileCard('alice.gwei', profile({ display: 'Alice' }), PAGE).display, '', 'a display name repeating the label');
-  assert.deepEqual(profileCard('bob.zkpassport.gwei', profile({}, { primary: true }), PAGE).badges, ['Proof of humanity', 'Primary name']);
-  assert.equal(profileCard('alice.gwei', profile({ avatar: 'ipfs://bafybeif4fkci4bylob5wmge5mwavvzuk6mjjq6cj2f46egyuqt5on5e644/me.png' }), PAGE).mark, false,
+  assert.equal(profileCard('🦄.avax', profile(), 'https://xn--4s9h.ethic.domains/').host, '🦄.ethic.domains');
+  assert.equal(profileCard('alice.avax', profile({ display: 'Alice' }), PAGE).display, '', 'a display name repeating the label');
+  assert.deepEqual(profileCard('bob.zkpassport.avax', profile({}, { primary: true }), PAGE).badges, ['Proof of humanity', 'Primary name']);
+  assert.equal(profileCard('alice.avax', profile({ avatar: 'ipfs://bafybeif4fkci4bylob5wmge5mwavvzuk6mjjq6cj2f46egyuqt5on5e644/me.png' }), PAGE).mark, false,
     'an owner’s own avatar replaces the generated mark');
 });

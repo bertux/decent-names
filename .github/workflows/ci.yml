@@ -1,6 +1,6 @@
 # The test suites a push or pull request can affect, and every suite nightly and on a manual run. A green
 # run on main is what deploys production (deploy.yml). The nightly run adds the suites that need live
-# networks (mainnet forks, Sepolia RPC), which can fail on a flaky public endpoint and so don't gate deploys.
+# networks (mainnet forks, Fuji RPC), which can fail on a flaky public endpoint and so don't gate deploys.
 name: CI
 
 on:
@@ -124,7 +124,7 @@ jobs:
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: ${{ env.NODE_VERSION }}
-      - run: node --test gweiNS.test.js
+      - run: node --test deNS.test.js
         working-directory: dapp
 
   # The dapp's container (root Dockerfile, dapp/nginx.conf.template): built, started, and checked for
@@ -138,17 +138,17 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - run: docker build --build-arg RAILWAY_GIT_COMMIT_SHA=$GITHUB_SHA -t gwei-dapp .
+      - run: docker build --build-arg RAILWAY_GIT_COMMIT_SHA=$GITHUB_SHA -t dens-dapp .
       - run: |
-          docker run -d --name dapp -p 8080:8080 gwei-dapp
+          docker run -d --name dapp -p 8080:8080 dens-dapp
           for i in $(seq 1 30); do curl -fsS -o /dev/null http://localhost:8080/ && break; sleep 1; done
       - run: scripts/check-dapp-image.sh http://localhost:8080 "$GITHUB_SHA"
       - if: failure()
         run: docker logs dapp
 
-  # gwei-mirror (mirror/): its tests, then its image, started offline: the container's own IPFS node must
+  # dens-mirror (mirror/): its tests, then its image, started offline: the container's own IPFS node must
   # come up and the mirror reach it, before the dead RPC fails the check. A push to main publishes the
-  # image as ghcr.io/<owner>/gwei-mirror for amd64 and arm64 (Raspberry Pis, Macs).
+  # image as ghcr.io/<owner>/dens-mirror for amd64 and arm64 (Raspberry Pis, Macs).
   mirror:
     needs: changes
     if: needs.changes.outputs.mirror == 'true'
@@ -167,14 +167,14 @@ jobs:
       - run: node --test *.test.mjs
         working-directory: mirror
       # The npm package is one bundled file: it must build and start on its own.
-      - run: npm ci --no-audit --no-fund && npm run build && cp dist/gwei-mirror.mjs "$RUNNER_TEMP/" && node "$RUNNER_TEMP/gwei-mirror.mjs" --help > /dev/null
+      - run: npm ci --no-audit --no-fund && npm run build && cp dist/dens-mirror.mjs "$RUNNER_TEMP/" && node "$RUNNER_TEMP/dens-mirror.mjs" --help > /dev/null
         working-directory: mirror
-      - run: docker build -f mirror/Dockerfile -t gwei-mirror .
+      - run: docker build -f mirror/Dockerfile -t dens-mirror .
       - run: |
           status=0
-          timeout 180 docker run --name mirror gwei-mirror --once --rpc http://127.0.0.1:9 > mirror.log 2>&1 || status=$?
+          timeout 180 docker run --name mirror dens-mirror --once --rpc http://127.0.0.1:9 > mirror.log 2>&1 || status=$?
           cat mirror.log
-          [ "$status" = 1 ] && grep -q 'pinning .gwei posts on IPFS node' mirror.log && grep -q 'the check failed' mirror.log
+          [ "$status" = 1 ] && grep -q 'pinning .avax posts on IPFS node' mirror.log && grep -q 'the check failed' mirror.log
       - name: Publish the image
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         env:
@@ -183,7 +183,7 @@ jobs:
           echo "$GH_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
           docker run --privileged --rm tonistiigi/binfmt@sha256:400a4873b838d1b89194d982c45e5fb3cda4593fbfd7e08a02e76b03b21166f0 --install arm64
           docker buildx create --use --driver docker-container
-          image=ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/gwei-mirror
+          image=ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/dens-mirror
           docker buildx build -f mirror/Dockerfile --platform linux/amd64,linux/arm64 \
             --label "org.opencontainers.image.revision=$GITHUB_SHA" -t "$image:latest" -t "$image:${GITHUB_SHA::12}" --push .
 
@@ -214,7 +214,7 @@ jobs:
           version: ${{ env.FOUNDRY_VERSION }}
       - run: pnpm install --frozen-lockfile --ignore-scripts
       - run: pnpm check
-      # client.test.ts calls a live Sepolia RPC; it runs in the nightly `live` job instead.
+      # client.test.ts calls a live Fuji RPC; it runs in the nightly `live` job instead.
       - run: pnpm exec tsx --test $(ls src/*.test.ts | grep -v client.test.ts)
 
   snap:
@@ -267,7 +267,7 @@ jobs:
           node-version: ${{ env.NODE_VERSION }}
       # The end-to-end test deploys these two on anvil. Built on their own they take seconds, so this
       # job doesn't wait for (or need) the contracts job.
-      - run: forge build src/NameNFT.sol src/GnsPosts.sol
+      - run: forge build src/NameNFT.sol src/DeNSPosts.sol
         working-directory: ${{ github.workspace }}
       - run: pip install -r requirements.txt
       # The mainnet KZG trusted setup, pinned by hash as in the Dockerfile.
